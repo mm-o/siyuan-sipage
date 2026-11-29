@@ -4,18 +4,30 @@
 
 *Read whichever page the wind turns to.*
 
-> The package name `siyuan-sipage` matches the repository name, which the bazaar requires. Nothing has ever been published, so the install folder `data/plugins/siyuan-sipage`, the data folder `data/storage/petal/siyuan-sipage` and the favorites folder `data/public/siyuan-sipage` are final from day one — no legacy baggage.
+> Published on the SiYuan marketplace since 1.1.0 (current: **1.3.0**). Package name `siyuan-sipage` = repository name, which the bazaar requires; data lives in `data/storage/petal/siyuan-sipage` and favorites in `data/public/siyuan-sipage`.
 
 **Changelog (online)**: [CHANGELOG.md](https://github.com/mm-o/siyuan-sipage/blob/main/CHANGELOG.md) — also linked at the top-right of the About page
 
-## Install & enable
+## Install
 
-1. Download `package.zip` from a release, or run `pnpm build` in the repo and use `dist/`.
-2. Unzip / copy it into `<workspace>/data/plugins/siyuan-sipage/` — you should see `plugin.json`, `index.js`, `index.css` inside.
-3. Open **SiYuan → Settings → Marketplace → Downloaded**, find "SiPage" and switch it on.
-4. Reload the page (or restart SiYuan). A "SiPage" icon appears on the right of the top bar.
+From the SiYuan marketplace — no manual copying:
 
-To upgrade, replace `index.js` / `index.css` and reload — layout, wallpaper and favorites are kept.
+1. **SiYuan → Settings → Marketplace → Plugins**, search for **SiPage** (思页).
+2. Click **Install**, then switch it on in the same panel.
+3. A **SiPage** icon appears on the right of the top bar; click it (or run the “Open SiPage” command) to open the desk.
+
+Upgrades arrive through the marketplace too. Your layout, wallpaper, card data and favorites live in the workspace and are kept across upgrades.
+
+<details>
+<summary>Building from source (development only)</summary>
+
+```bash
+pnpm install --frozen-lockfile
+pnpm build            # writes dist/ (plugin.json, index.js, index.css)
+```
+
+Copy the content of `dist/` into `<workspace>/data/plugins/siyuan-sipage/`, then **Settings → Marketplace → Downloaded → SiPage** and switch it on. This path is only for developing the plugin; regular users should install from the marketplace.
+</details>
 
 ## Open the desk
 
@@ -57,7 +69,7 @@ The desk has its own clock panel on the left (same grid layer as the tool group)
 
 **Tidy up** in the toolbar (or right-click the desk → Tidy up): cards are packed in order using 2D fitting — two empty cells are kept below the clock, one cell between cards, one cell on each side; rows that don't fit stay empty and cards are never stretched. A toast reports how many cards were arranged.
 
-## Cards
+## 19 cards
 
 | Card | What it does |
 | --- | --- |
@@ -118,7 +130,7 @@ SiYuan assets / covers show **3 rows × 4 = 12 per screen**: "Load more" adds a 
 Applies to the whole desk:
 
 - **Style**: Liquid Glass (default) / SiYuan native / Material 3. Each style only swaps material and control geometry — layout, type scale, spacing and motion stay the same; the native one renders SiYuan’s own `b3-*` components, so hover / focus / disabled follow the theme.
-- **Layout**: cell size 24–36px, controls grid density.
+- **Layout**: cell size 24–36px, controls grid density; **show caption under cards** (on by default — the card name plus its current state, drawn outside the card so it never takes room from the content).
 - **Motion**: entrance animation switch, duration, per-block stagger, per-character stagger.
 - **Cards**: radius, glass blur, glass opacity, shadow, hover lift.
 - **Panels**: pane opacity.
