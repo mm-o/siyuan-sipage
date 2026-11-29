@@ -69,7 +69,7 @@ The desk has its own clock panel on the left (same grid layer as the tool group)
 
 **Tidy up** in the toolbar (or right-click the desk → Tidy up): cards are packed in order using 2D fitting — two empty cells are kept below the clock, one cell between cards, one cell on each side; rows that don't fit stay empty and cards are never stretched. A toast reports how many cards were arranged.
 
-## 19 cards
+## 20 cards
 
 | Card | What it does |
 | --- | --- |
@@ -92,6 +92,7 @@ The desk has its own clock panel on the left (same grid layer as the tool group)
 | Condition docs | Turn a query into a card — eleven built-in views (stale, created/updated today, new in 7 days, untagged, unfinished tasks, most referenced) or your own read-only SELECT |
 | Shortcuts | Reuses common toolbar actions, one per cell |
 | SiYuan block | Renders any SiYuan block as-is (document block / custom block) |
+| Habit tracker | One habit per row — tap the circle to check in today; details hold a 28-day grid, streaks and a weekly target |
 
 Sizes: 2×2 cells by default. Calendar / weather / daily note can be dragged between 2 and 16 cells, clock between 3 and 16; doc stats moves in steps of 3 (from 3×3); shortcuts move in steps of 2 (from 2×2). The pixel size of one cell comes from **Settings → Cards → Cell size** (24–36px).
 
@@ -188,7 +189,7 @@ Copy `.env.example` to `.env` and set the workspace path (Windows accepts forwar
 
 **Before every release**, run the 2-minute real-SiYuan smoke checklist in [`docs/SMOKE.md`](docs/SMOKE.md) — the browser suites run against mocks and cannot catch real-app issues.
 
-Layout: `src/core` (state / schema migrations / images / registry), `src/cards` (19 cards, styles in per-card CSS), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (global tokens + shared components).
+Layout: `src/core` (state / schema migrations / images / registry), `src/cards` (20 cards, styles in per-card CSS), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (global tokens + shared components).
 
 ## Releasing and listing in the bazaar
 

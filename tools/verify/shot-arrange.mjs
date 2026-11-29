@@ -1,7 +1,7 @@
 /** 整理模式的真实浏览器回归；使用隔离验证页与固定数据，不写思源工作空间。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block']
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut', 'block', 'habit']
 import { openBrowser, out, report } from './browser.mjs'
 
 const harness = await openBrowser()
@@ -39,7 +39,7 @@ try {
       { uid: 'countdown', cardId: 'countdown', w: 12, h: 8, x: 34, y: 8 },
       { uid: 'heatmap', cardId: 'heatmap', w: 16, h: 6, x: 1, y: 17 },
       { uid: 'shortcut', cardId: 'shortcut', w: 8, h: 6, x: 18, y: 17 },
-    ], known: ["clock","calendar","english","yiyan","shici","weather","countdown","heatmap","pomodoro","daily","quicknote","memo","docstats","quickopen","recent","quicksearch","condition","shortcut","block"] }))
+    ], known: ["clock","calendar","english","yiyan","shici","weather","countdown","heatmap","pomodoro","daily","quicknote","memo","docstats","quickopen","recent","quicksearch","condition","shortcut","block","habit"] }))
     const today = new Date()
     const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
     localStorage.setItem('siyuan-sipage-petal:agenda', JSON.stringify({ group: 'today', seeded: true, items: [

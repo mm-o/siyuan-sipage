@@ -141,3 +141,24 @@ pnpm check:browser  # 独立验证页与 6 组浏览器回归
 产物守卫要求入口、样式、清单非空，版本与源码一致；入口唯一宿主依赖为 `siyuan`。浏览器回归使用隔离数据与 API 替身；真实天气、Protyle、自定义块、原生菜单和持久化需在思源内复核，详见 `tools/verify/README.md`。
 
 `release.js` 只更新版本；显式运行 `release:ship` 才进入检查、提交、标签、推送与 GitHub Release 管线。
+
+## 新增一张卡（checklist）
+
+按顺序做，每步都有守卫盯着；全部完成再跑 `pnpm check && pnpm check:browser`。
+
+| # | 做什么 | 守卫 / 验收 |
+| --- | --- | --- |
+| 1 | 建目录 `src/cards/<id>/`，**目录名 = 卡片 id** | `check:card`（目录一一对应） |
+| 2 | `<id>.ts`：模型 + 读写（走 `stateOf` / `saveXxx`，不自己开存储） | `check:arch`（卡片之间零依赖） |
+| 3 | `<Name>Card.vue`：根节点挂 `desk-card-col`（内容卡）或 `desk-card-bleed`（出血卡） | 见 `CARD-SYSTEM.md §7` |
+| 4 | 用骨架：`desk-card-rows/row`、`desk-card-body`、`desk-card-head`、`desk-card-foot` | `check:css`（类名必须带前缀、卡片样式作用域 = 卡片 id） |
+| 5 | 三态：`data-state="empty/loading/error"`，空态/错态共用 `desk-empty` | `check:card`（每张卡都要声明 states） |
+| 6 | 标题写进 `setCaption(uid, 状态)`，**卡片内部不再画标题行** | 桌面 `.desk-caption-layer` |
+| 7 | 样式放 `<dir>/<Component>.css`，只用 `--c-*` 令牌，不写字面量颜色 | `check:css`（颜色棘轮） |
+| 8 | registry 里用 `card({...})` 声明 `kind/skeleton/scope/states/...` | `check:card` |
+| 9 | 中英词条各一份（`card.<id>.*`） | `check:i18n` |
+| 10 | README 卡片表加一行、内嵌 id 列表加一个 | `check:card`（README 行存在） |
+| 11 | 浏览器回归 `tools/verify/shot-<id>.mjs`，加进 `package.json` 的 `check:browser` | 跑绿即通过 |
+| 12 | 若用 Protyle / 观察者 / 定时器：Protyle 走 `ui/DocPane`、观察者走 `ui/observe`、定时器必须清理 | `check:perf` |
+
+**不要做的事**：不要自己 `new ResizeObserver`、不要监听 `scroll`、不要在渲染阶段写文档（`ensureDaily` 之类只能放在交互里）、不要给照片卡的背景层挂布局类（`.desk-photo` 必须保持 `absolute`）。

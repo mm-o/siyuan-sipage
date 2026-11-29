@@ -1,0 +1,152 @@
+/* 习惯打卡详情：三栏骨架在 index.css（desk-pane-col / desk-pane-main / desk-card-rows / desk-card-row） */
+:is([data-card="habit"][data-view="detail"]) .hb-panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-body {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--c-gap);
+  min-height: 0;
+  padding: var(--c-pad);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-col {
+  flex: 0 0 220px;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-habits {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-pick {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  text-align: left;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-pick.is-on {
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  color: var(--c-text);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-count {
+  flex: none;
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-new {
+  flex: none;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-new-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-main {
+  flex: 1 1 auto;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-head {
+  flex: none;
+  justify-content: space-between;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-title {
+  font-size: var(--desk-fs-body);
+}
+
+/* 28 天格子：7 列，行高按剩余空间均分，点一下就补卡 */
+:is([data-card="habit"][data-view="detail"]) .hb-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--desk-sp-1);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cell {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-sm);
+  background: transparent;
+  color: var(--c-text-3);
+  font: inherit;
+  font-size: var(--desk-fs-caption);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cell:hover {
+  border-color: var(--c-accent);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cell.is-done {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 22%, transparent);
+  color: var(--c-accent);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cell.is-today {
+  box-shadow: 0 0 0 1px var(--c-accent) inset;
+  color: var(--c-text);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-side {
+  flex: 0 0 240px;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-field {
+  flex: none;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-stats {
+  display: flex;
+  gap: var(--desk-sp-2);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-stat {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--desk-sp-1h) 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--c-radius-sm);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-stat b {
+  font-size: var(--desk-fs-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-stat span {
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-actions {
+  margin-top: auto;
+  justify-content: flex-end;
+}

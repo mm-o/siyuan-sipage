@@ -12,13 +12,13 @@
 
 | 项 | 数值 | 备注 |
 | --- | --- | --- |
-| 卡片数 | 19 | 见下表（含阶段 1 新增的「快速记录」） |
+| 卡片数 | 20 | 见下表（含阶段 1 新增的「快速记录」） |
 | `src/cards/**` 代码量 | 约 8 100 行（.vue） | 含模板、脚本、样式 |
 | 其中样式行数 | 约 4 100 行 | 独立 `styles.css` 3 个（calendar / heatmap / quicknote） |
-| 单文件入口 | 641.4 KB（gzip 210.9 KB） | 无分包 |
-| 词条 | 643 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
+| 单文件入口 | 649.5 KB（gzip 213.2 KB） | 无分包 |
+| 词条 | 660 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
-| 浏览器回归 | 18 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
+| 浏览器回归 | 19 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
 
 现有 19 张卡（含快速搜索 / 条件文档）：`clock` 时钟、`calendar` 日历、`weather` 天气、`daily` 日记、`quicknote` 快速记录、
 `memo` 日程备忘、`countdown` 倒数日、`heatmap` 写作热力图、`pomodoro` 番茄钟、`docstats` 文档统计、
@@ -205,16 +205,17 @@
 - [x] **阶段 4**：17 张卡样式全部外置到 `<dir>/<Component>.css`，用 `[data-card][data-view]` 作用域隔离；`.vue` 内样式 4 100 → 0 行 —— **已完成**（`data-part="item"` 语义部件随样式外置一起落，行高走 `--c-item-h`）
 - [x] **阶段 5**：可见性门控（`ui/visible`）+ 错误边界（`ui/CardBoundary`）+ 共享观察者（`ui/observe`）+ `check:perf` —— **已完成**
 - [x] **阶段 6**：删 `surface` 与 `--dg-surface-fill` / `--dg-card-regular` 间接、护栏与文档同步 —— **代码已完成**（版本与发布待确认）
-- [ ] 验收指标：`src/cards/**/*.vue` 样式行数 < **500**；新增第四套材质只改 `shell.ts` + 令牌表
+- [x] 验收指标：`src/cards/**/*.vue` 内联样式 **0 行**（目标 <500，已达标）；新增第四套材质只改 `shell.ts` + 令牌表 —— **已完成**
 
 验收：`pnpm check` 全绿 + 三种材质下每张卡外观与改造前一致（截图对比）。工作量：M–L（约 12–14 小时，分六个可发布小步）。
 
 ### 阶段 5 — 可选扩展 + 工程护栏
 
-- [ ] 收藏文档卡、子文档卡、便签卡、习惯打卡卡（按 A 档清单，逐张独立发布）
-- [ ] 把截图回归纳入护栏：装 chromium（`pnpm exec playwright install chromium`），
-      `pnpm check:browser` 跑中英 × 亮暗共 4 套截图，产物入 `docs/screens/`（已 gitignore）
-- [ ] 新卡 checklist 写进 `docs/ARCHITECTURE.md`，与分层守卫一起生效
+- [x] 习惯打卡卡（1.4.0 落地：卡片圆圈打卡 + 详情 28 天格子 / 连续 / 每周目标）—— **已完成**
+- [ ] 子文档卡、便签卡（按 A 档清单，逐张独立发布）
+- [ ] ~~收藏文档卡~~ —— 与「快捷打开」重复，不单独做
+- [x] 截图回归纳入护栏：CI 里装 Chromium 并跑 `pnpm check:browser`（18 个脚本，含中英 × 亮暗）—— **已完成**
+- [x] 新卡 checklist 写进 `docs/ARCHITECTURE.md`，与分层守卫一起生效 —— **已完成**
 
 验收：截图基线可复现；新加一张卡只需按 checklist 走一遍，不再需要临时决策。工作量：M。
 

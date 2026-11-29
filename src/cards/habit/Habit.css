@@ -1,0 +1,61 @@
+/* 习惯打卡卡：骨架（列 / 行 / 空态）在 index.css，这里只有本卡独有的部分 */
+:is([data-card="habit"][data-view="card"]) .hb-emoji {
+  flex: none;
+  width: 1.4em;
+  font-size: var(--desk-fs-body);
+  text-align: center;
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-name {
+  font-size: var(--desk-fs-sm);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-meta {
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+}
+
+/* 打卡圆圈：未打是描边，打过是实心 */
+:is([data-card="habit"][data-view="card"]) .hb-check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--c-field-rim);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-accent);
+  cursor: pointer;
+  transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-check:hover {
+  border-color: var(--c-accent);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-check.is-done {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 18%, transparent);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-check:focus-visible {
+  outline: var(--desk-ring);
+  outline-offset: 2px;
+}
+
+@container (max-height: 120px) {
+  :is([data-card="habit"][data-view="card"]) .hb-meta {
+    display: none;
+  }
+}
