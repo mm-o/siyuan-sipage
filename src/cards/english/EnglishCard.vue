@@ -34,6 +34,7 @@
       v-if="!isDetail"
       class="play"
       mini
+      data-no-expand
       :icon="playing ? Pause : Play"
       :label="playing ? t('card.english.pauseRead') : t('card.english.read')"
       @click="togglePlay"

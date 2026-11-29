@@ -1,6 +1,7 @@
 /** 校验快捷方式图标为描边、弹层无描边、下拉为玻璃面。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block']
 import { openBrowser, out, report } from './browser.mjs'
 
 const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: [
@@ -8,7 +9,7 @@ const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { car
   { uid: 'panel-tools', cardId: '@tools', w: 2, h: 2, x: 49, y: 0, auto: true },
   { uid: 'shortcut', cardId: 'shortcut', w: 8, h: 8, x: 1, y: 8 },
   { uid: 'calendar', cardId: 'calendar', w: 12, h: 8, x: 11, y: 8 },
-] },
+], known: ALL_CARDS },
   /* 右栏文档来自 /api/query/sql，静态预览取不到；这里预置两个相同占位用于「重复占位」。 */
   'siyuan-sipage-petal:cardState': { data: { qp: { docs: [{ id: 'seed-doc', title: '验证文档' }, { id: 'seed-doc', title: '验证文档' }] } } },
 } })

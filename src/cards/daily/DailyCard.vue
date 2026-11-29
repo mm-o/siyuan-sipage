@@ -1,9 +1,6 @@
 <template>
   <div class="dl-card">
-    <header class="dl-head">
-      <span class="dl-title">{{ label }}</span>
-      <span class="dl-meta">{{ meta }}</span>
-    </header>
+    
 
     <!-- 正文就是思源渲染出来的那篇日记，只读、不拦点击（与快速记录卡共用 ui/DocPane） -->
     <DocPane v-if="preview" class="dl-body" compact plain :id="preview.id" :active="active" />
@@ -18,11 +15,12 @@
  * 和日历、日程同一套日期：每张日记卡可以看不同的一天（实例状态 offset），
  * 顶部给「字 · 待办」，正文给前几行。
  */
-import { computed, onBeforeUnmount, onMounted } from "vue"
+import { computed, onBeforeUnmount, onMounted, watchEffect } from "vue"
 import { EmptyArt } from "@/ui/controls"
 import DocPane from "@/ui/DocPane.vue"
 import { useCardVisible } from "@/ui/visible"
 import { dateKey, dayLabel, itemsOf, weekdayOf } from "@/core/agenda"
+import { setCaption } from "@/core/store"
 import { useDailyView } from "./useDailyView"
 import { t } from "@/core/i18n"
 import "./DailyCard.css"
@@ -47,6 +45,11 @@ const meta = computed(() => {
     itemsOf(dateKey(date.value)).filter((item) => !item.done).length +
     (p?.todos.filter((todo) => !todo.done).length ?? 0)
   return [t("common.words", { n: p?.words ?? 0 }), open ? t("card.daily.openTodos", { n: open }) : ""].filter(Boolean).join(" · ")
+})
+
+/* 标题写到卡片下方（桌面统一渲染），卡片里不再占一行 */
+watchEffect(() => {
+  setCaption(props.uid || "daily", [label.value, meta.value].filter(Boolean).join(" · "))
 })
 
 let timer = 0

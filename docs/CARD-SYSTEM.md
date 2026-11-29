@@ -329,3 +329,74 @@ export function useCardLifecycle(spec: CardSpec, opts: { heavy?: boolean }) {
 | 落点 | 6 种 | 3 种（desk/embed/preview），按需扩 |
 | 性能手段 | 运行期 host + premium gate | desk 级观察者共享 + Protyle 惰性 + 静态样式 |
 | 规范 | 契约版本 + validate | 类型 + 4 道护栏 + MUST/SHOULD 清单 |
+
+---
+
+## 7. 卡片布局契约（标题外置之后）
+
+标题搬到卡片下方之后，卡片内部只剩"内容"，所以版式可以收敛成**两个根变体 + 四个插槽 + 一套令牌**。所有卡片都按这张表来，不再各写一套。
+
+### 7.1 两个根变体（必须二选一）
+
+| 类 | 用于 | 提供什么 |
+| --- | --- | --- |
+| `desk-card-col` | **内容卡**：日记 / 快速记录 / 备忘 / 快速搜索 / 条件文档 / 番茄钟 | `container-type`、纵向 flex、整格尺寸、`--c-pad` 内边距、`--c-gap` 间距、正文色 |
+| `desk-card-bleed` | **出血卡**：时钟 / 天气 / 图文四张 / 日历 / 倒数日 / 热力图 / 思源块 / 快捷方式 / 快捷打开 / 最近文档 | 只负责 `container-type` 与整格尺寸；内边距与间距由各卡自己声明（照片类的背景层必须保持 `absolute`，不要给它挂布局类） |
+
+### 7.2 四个插槽（按顺序，都可选）
+
+| 插槽 | 类 | 说明 |
+| --- | --- | --- |
+| 顶部一行 | `desk-card-head` + `desk-card-name` / `desk-card-count` | 只放"这一卡当下很重要"的一行（视图名 + 条数、阶段 + 轮次）；标题本身在卡片下方，不再重复 |
+| 主体 | `desk-card-body` 或 `desk-card-rows` | 吃掉剩余高度；列表用 `desk-card-rows` + `desk-card-row`（行高 `--c-item-h`，悬停/选中统一） |
+| 底部操作 | `desk-card-foot` | 靠底的行内按钮组（番茄钟、图文卡的悬浮操作条） |
+| 状态 | `desk-state`（`data-state`） | 空 / 加载 / 错误三态共用一份视觉，由 `desk-empty` 承担 |
+
+### 7.3 标题（卡片外）
+
+- 卡片用 `setCaption(uid, text)` 公布一行摘要；没公布就回落到 registry 里的卡片名。
+- 桌面在 `.desk-caption-layer` 里统一画（绝对定位、`z-index: 6`、不参与布局、不改卡片尺寸）；
+- 字号/颜色/阴影与时钟日期一致（`rgba(255,255,255,.78)` + `0 2px 12px rgb(0 0 0 / 38%)`），主题背景自动换 `--desk-text-3`；
+- 设置项 `appearance.cardCaptions` 控制整层显示。
+
+### 7.4 全部卡片对照表
+
+| 卡片 | 根变体 | 标题（卡片下方） | 内部结构 |
+| --- | --- | --- | --- |
+| clock 时钟 | bleed | 卡片名 | 大时间 + 日期（自绘） |
+| calendar 日历 | bleed | `29 · 周六` | 今日格 + 月网格 |
+| weather 天气 | bleed | `北京 · 18° · 多云` | 天空背景 + 主温度 + 预报 |
+| countdown 倒数日 | bleed | 事件名 | 主事件 + 列表 |
+| heatmap 热力图 | bleed | 卡片名 | 年格 + 统计（自绘） |
+| docstats 文档统计 | bleed | 卡片名 | 四宫格（数据色自绘） |
+| shortcut 快捷方式 | bleed | 卡片名 | 九宫格瓷贴 |
+| quickopen 快捷打开 | bleed | 卡片名 | `desk-card-rows` 文档行 |
+| recent 最近文档 | bleed | 卡片名 | `desk-card-rows` 文档行 |
+| block 思源块 | bleed | 卡片名 | 文档 / 提示 |
+| english / yiyan / shici | bleed | 卡片名 | 照片 + 文字 + 底部操作条（`data-no-expand`） |
+| daily 日记 | col | `今天 · 周日 · 128 字 · 2 待办` | 文档本体（DocPane） |
+| quicknote 快速记录 | col | `今天 · 0 条` | 输入条 + 文档本体 |
+| memo 日程备忘 | col | `今天 · 周日 · 1 项` | `desk-card-rows` + 输入条 |
+| quicksearch 快速搜索 | col | 卡片名 | 输入条 + `desk-card-rows` |
+| condition 条件文档 | col | `7 天没更新 · 2 篇` | `desk-card-rows` |
+| pomodoro 番茄钟 | col | 阶段 · 第几轮 | 圆盘 + 底部操作条 |
+
+### 7.5 新增一张卡时照抄的骨架
+
+```vue
+<template>
+  <div class="xx-card desk-card-col">
+    <!-- 需要才留：<header class="xx-head desk-card-head"> … </header> -->
+    <ul class="xx-list desk-card-rows">
+      <li class="xx-row desk-card-row" data-part="item">…</li>
+    </ul>
+    <!-- 需要才留：<footer class="xx-foot desk-card-foot"> … </footer> -->
+  </div>
+</template>
+```
+
+配套规则：
+1. `setCaption(uid, text)` 公布一行摘要，别在卡片里再画标题；
+2. 行高用 `--c-item-h`，间距用 `--c-gap`，内边距用 `--c-pad`，不写字面量；
+3. 状态用 `data-state` + `desk-empty`；
+4. 卡片 CSS 只写本卡独有的：根变体 + 独有类（前缀必须有连字符）。

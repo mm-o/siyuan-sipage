@@ -48,8 +48,8 @@ try {
   await page.waitForSelector('.desk-root')
   await page.waitForTimeout(600)
 
-  const dailyTitleBefore = (await page.locator('.dl-card .dl-title').first().textContent())?.trim()
-  const qnTargetBefore = (await page.locator('.qn-card .qn-target').first().textContent())?.trim()
+  const dailyTitleBefore = (await page.locator('.desk-caption-layer [data-uid="daily"]').first().textContent())?.trim()
+  const qnTargetBefore = (await page.locator('.desk-caption-layer [data-uid="qn"]').first().textContent())?.trim()
   checks.push(`初始：日记=${dailyTitleBefore} · 快速记录目标=${qnTargetBefore}`)
 
   /* 打开日历详情，点一个"非今天"的日期格 */
@@ -65,8 +65,8 @@ try {
   await page.keyboard.press('Escape')
   await page.waitForTimeout(600)
 
-  const dailyTitleAfter = (await page.locator('.dl-card .dl-title').first().textContent())?.trim()
-  const qnTargetAfter = (await page.locator('.qn-card .qn-target').first().textContent())?.trim()
+  const dailyTitleAfter = (await page.locator('.desk-caption-layer [data-uid="daily"]').first().textContent())?.trim()
+  const qnTargetAfter = (await page.locator('.desk-caption-layer [data-uid="qn"]').first().textContent())?.trim()
   checks.push(`选中后：日记=${dailyTitleAfter} · 快速记录目标=${qnTargetAfter}`)
   assert.notEqual(dailyTitleAfter, dailyTitleBefore, '日记卡标题应跟随焦点日期变化')
   assert.notEqual(qnTargetAfter, qnTargetBefore, '快速记录的目标应跟随焦点日期变化')

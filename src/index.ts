@@ -3,6 +3,7 @@ import { Plugin, openTab } from "siyuan"
 import { createApp, type App } from "vue"
 import { SIPAGE_ICON } from "@/ui/controls"
 import { bootStore, useStorage } from "@/core/store"
+import { CARDS } from "@/core/registry"
 import DeskShell from "@/ui/DeskShell.vue"
 import { hydrateCards, startCardObserver, stopCardObserver, pickCardToInsert } from "@/embed/cards"
 import { t } from "@/core/i18n"
@@ -22,7 +23,7 @@ export default class SiPagePlugin extends Plugin {
     /* 存储失败不能连累插件：拿不到已保存的状态就用默认值，
        否则 onload 抛错 → 页签类型没注册 → 刷新后思源会把恢复的页签标成「不可用」 */
     try {
-      await bootStore()
+      await bootStore(CARDS.map((def) => def.id))
     } catch (error) {
       console.error("[siyuan-sipage] 读取插件状态失败，改用默认值", error) // i18n-keep
     }

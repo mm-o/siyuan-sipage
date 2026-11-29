@@ -175,6 +175,8 @@ interface Appearance {
   shadow: number
   lift: number
   paneOpacity: number
+  /** 卡片下方显示标题（卡片名 / 日期 / 视图名…）；关掉后卡片占满整格 */
+  cardCaptions: boolean
   /** 材质风格：整套材质令牌在 index.css 里按 data-desk-style 覆盖 */
   style: DeskStyle
   /* 动效 */
@@ -185,6 +187,7 @@ interface Appearance {
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
+  cardCaptions: true,
   cell: 27,
   radius: 18,
   blur: 18,
@@ -224,6 +227,15 @@ function applyAppearanceVars() {
 
 export function resetAppearance() {
   Object.assign(appearance, DEFAULT_APPEARANCE)
+}
+
+/* ── 卡片下方的标题文本 ──
+ * 卡片把自己的"标题行"（日期 / 视图名 / 目标文档…）写进这里，由桌面统一显示在卡片下方，
+ * 卡片内部就不用再占一行。没写的卡片回落到 registry 里的名字。 */
+export const captions = reactive<Record<string, string>>({})
+
+export function setCaption(uid: string, text: string) {
+  captions[uid] = text
 }
 
 /* ── 卡片实例状态（每张卡一份）────────────────────────────
@@ -275,6 +287,10 @@ interface CardInstance {
 
 interface DeskState {
   cards: CardInstance[]
+  /** 已经"认领"过的卡片 id：新版本新增的卡会自动补一张，用户删过的不会再回来 */
+  known?: string[]
+  /** 最近一次列数（添加卡片时用它跑一遍一键整理） */
+  cols?: number
 }
 
 /** 单格宽度区间：只有这个范围参与列数计算 */
@@ -293,10 +309,38 @@ const ADD_H = 6
 let seq = 0
 
 /** 同一张卡可以重复添加：每次生成独立 uid，互不影响 */
-export function addToDesk(cardId: string, w = ADD_W, h = ADD_H) {
-  /* 新卡追加到最下面一行，不搜索、不避让（用户自己拖到位） */
-  const y = desk.cards.reduce((m, c) => Math.max(m, c.y + c.h), 0)
-  desk.cards.push({ uid: `${cardId}-${Date.now().toString(36)}-${(seq++).toString(36)}`, cardId, w, h, x: 0, y })
+/** 往桌面插一张卡（唯一实现）：先落左上角，再交给 flowDesk 找空位 */
+function pushCard(cardId: string, w = ADD_W, h = ADD_H) {
+  desk.cards.push({ uid: `${cardId}-${Date.now().toString(36)}-${(seq++).toString(36)}`, cardId, w, h, x: 0, y: 0 })
+}
+
+export function addToDesk(cardId: string) {
+  /* 添加卡片与「一键整理」共用同一套摆放：插入后交给 flowDesk 找空位 */
+  pushCard(cardId)
+  flowDesk(desk.cols ?? 0)
+}
+
+/**
+ * 新版本里新增的卡片：自动补一张到桌面。
+ * 用 `known` 记住"认领过"的卡——用户删掉的不会再回来，只有真正新加的才会出现。
+ */
+export function adoptNewCards(ids: readonly string[]) {
+  /* 全新安装：默认桌面已经摆好，整份标记为「认领」即可，不额外补卡 */
+  if (!desk.known && seededNow) {
+    desk.known = [...ids]
+    return
+  }
+  const known = new Set(desk.known ?? [])
+  let added = false
+  for (const id of ids) {
+    if (known.has(id)) continue
+    known.add(id)
+    added = true
+    if (desk.cards.some((c) => c.cardId === id)) continue
+    pushCard(id)
+  }
+  if (added) desk.known = [...known]
+  flowDesk(desk.cols ?? 0)
 }
 
 /** 某张卡当前在桌面上有几个实例 */
@@ -309,6 +353,7 @@ export function removeFromDesk(uid: string) {
   const i = desk.cards.findIndex((c) => c.uid === uid)
   if (i >= 0) desk.cards.splice(i, 1)
   dropState(uid)
+  delete captions[uid]
 }
 
 /** 改尺寸（格）：只钳制范围，不做任何避让（自由摆放） */
@@ -361,8 +406,21 @@ const SEED: [string, number, number, number, number][] = [
   ["block", 8, 6, 17, 13],
 ]
 
+/** 是否刚刚才种下默认桌面（全新安装）：这种情况下不额外补卡 */
+let seededNow = false
+
+/** 没设置地点时给一个默认城市（北京），避免天气卡永远"加载中" */
+/** 没设置地点时给一个默认城市（北京），避免天气卡永远"加载中" */
+function seedWeather() {
+  if (weather.locations.length) return
+  const place = { id: placeId(39.9042, 116.4074), name: "北京", lat: 39.9042, lon: 116.4074, admin: "" }
+  weather.locations = [place]
+  weather.activeId = place.id
+}
+
 function seedDefaultDesk() {
   if (desk.cards.length) return
+  seededNow = true
   desk.cards = [
     { uid: "panel-clock", cardId: PANEL_CLOCK, w: 12, h: 4, x: 0, y: 0, auto: true },
     { uid: "panel-tools", cardId: PANEL_TOOLS, w: 2, h: 2, x: 0, y: 0, auto: true },
@@ -568,7 +626,7 @@ export function persisted<T extends object>(key: string, defaults: T): T {
 }
 
 /* ── 启动 ── */
-export async function bootStore() {
+export async function bootStore(cardIds: readonly string[] = []) {
   if (G.__sipageBooted) return
   G.__sipageBooted = true
   await migrateSchema()
@@ -585,7 +643,11 @@ export async function bootStore() {
   /* 单格只允许落在细网格区间内，越界值直接归位到默认 */
   appearance.cell = Math.min(CELL_MAX, Math.max(CELL_MIN, appearance.cell || DEFAULT_CELL))
   desk.cards = Array.isArray(d.cards) ? d.cards : []
+  /* known（认领过的卡）与 cols（最近列数）也要跟着恢复：漏了它们会重复补卡 / 摆放丢参考 */
+  desk.known = Array.isArray(d.known) ? d.known : undefined
+  desk.cols = typeof d.cols === "number" ? d.cols : undefined
   weather.locations = Array.isArray(wx.locations) ? wx.locations : []
+  seedWeather()
   weather.activeId = wx.activeId || weather.locations[0]?.id || ""
   countdown.events = Array.isArray(cd.events) ? cd.events : []
   cardStates.data = cs?.data && typeof cs.data === "object" ? cs.data : {}
@@ -604,6 +666,8 @@ export async function bootStore() {
   seedCountdown()
   countdown.seeded = true
   seedDefaultDesk()
+  /* 新版本新增的卡片自动补到桌面（用户删掉过的不会再回来） */
+  if (cardIds.length) adoptNewCards(cardIds)
   ready = true
 }
 

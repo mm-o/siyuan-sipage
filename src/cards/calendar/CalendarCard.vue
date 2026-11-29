@@ -19,14 +19,17 @@
  * 日历卡（对齐 iTab：CalendarDay + widget-calendar）
  * 字号全部 cqmin → 8x4 / 10x5 / 12x6 等比例放大时是同一套版式。
  */
-import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import { watchEffect, computed, onBeforeUnmount, onMounted, ref  } from "vue"
 import { SolarDay } from "tyme4ts"
 import { itemsOf, todayKey } from "@/core/agenda"
+import { setCaption } from "@/core/store"
 import { t, weekdayFull } from "@/core/i18n"
 
 import MiniCalendar from "@/ui/MiniCalendar.vue"
 import { calendarOf } from "./calendar"
 import "./CalendarCard.css"
+
+/* 标题：日期 · 星期 */
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
 /* 每张日历卡一份：看哪个月、一周从哪天开始 */
@@ -58,6 +61,10 @@ const v = computed(() => {
     lunar: `${lunar.getLunarMonth().getName()}${lunar.getName()}`,
   }
 })
+/* 标题：日期 · 星期（卡片内部不再占一行） */
+watchEffect(() => setCaption(props.uid || "calendar", [`${v.value.day}`, v.value.week].filter(Boolean).join(" · ")))
+
+
 
 /** 今天的日程：只报还没做的条数，做完了就不出声 */
 const today = computed(() => {

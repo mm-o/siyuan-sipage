@@ -1,12 +1,12 @@
 <template>
   <div class="cd-panel desk-seq desk-panel-row">
-    <section class="cd-col desk-pane is-left">
+    <section class="cd-col desk-pane-col desk-pane is-left">
       <h4 class="cd-sub desk-note">{{ t("card.condition.views") }}</h4>
-      <ul class="cd-views desk-seq">
+      <ul class="cd-views desk-card-rows">
         <li
           v-for="def in list"
           :key="def.id"
-          class="cd-view"
+          class="cd-view desk-card-row"
           :class="{ 'is-on': def.id === state.activeId }"
           @click="state.activeId = def.id"
         >
@@ -18,34 +18,34 @@
       <GlassButton text :icon="Plus" :label="t('card.condition.new')" @click="create" />
     </section>
 
-    <section class="cd-main desk-pane is-right">
-      <header class="cd-head">
+    <section class="cd-main desk-pane-main desk-pane is-right">
+      <header class="cd-head desk-inline">
         <span class="cd-title desk-ellipsis">{{ draft.name }}</span>
         <GlassButton text :icon="Play" :label="t('common.refresh')" @click="run" />
       </header>
 
-      <div v-if="loading" class="cd-state desk-empty is-tight" data-state="loading">
+      <div v-if="loading" class="cd-state desk-card-body desk-empty is-tight" data-state="loading">
         <span>{{ t("common.loading") }}</span>
       </div>
-      <div v-else-if="error" class="cd-state desk-empty is-tight" data-state="error">
+      <div v-else-if="error" class="cd-state desk-card-body desk-empty is-tight" data-state="error">
         <span>{{ error }}</span>
       </div>
-      <div v-else-if="!rows.length" class="cd-state desk-empty is-tight" data-state="empty">
+      <div v-else-if="!rows.length" class="cd-state desk-card-body desk-empty is-tight" data-state="empty">
         <EmptyArt />
         <span>{{ t("card.condition.empty") }}</span>
       </div>
       <ul v-else class="cd-rows desk-seq">
-        <li v-for="row in rows" :key="row.id" class="cd-row" data-part="item" @click="open($event, row)">
+        <li v-for="row in rows" :key="row.id" class="cd-row desk-card-row" data-part="item" @click="open($event, row)">
           <FileText :size="14" :stroke-width="2" />
           <span class="desk-ellipsis">{{ row.title }}</span>
         </li>
       </ul>
 
-      <div class="cd-editor">
+      <div class="cd-editor desk-stack">
         <template v-if="editing">
           <GlassField v-model="draft.name" :label="t('card.condition.viewName')" />
           <GlassField v-model="draft.stmt" class="cd-stmt" as="textarea" :label="t('card.condition.stmt')" />
-          <div class="cd-editor-foot">
+          <div class="cd-editor-foot desk-inline">
             <GlassField v-model.number="draft.limit" class="cd-limit" type="number" :label="t('card.condition.limit')" />
             <GlassButton text variant="primary" :icon="Save" :label="t('common.save')" @click="save" />
             <GlassButton text :label="t('common.cancel')" @click="cancelEdit" />
@@ -54,11 +54,11 @@
           </div>
         </template>
         <template v-else>
-          <div class="cd-preview">
+          <div class="cd-preview desk-stack">
             <span class="cd-preview-name desk-ellipsis">{{ active?.name }}</span>
             <code class="cd-sql">{{ active?.stmt }}</code>
           </div>
-          <div class="cd-editor-foot">
+          <div class="cd-editor-foot desk-inline">
             <GlassButton text :icon="Pencil" :label="t('card.condition.edit')" @click="beginEdit" />
             <GlassButton v-if="restorable" text :icon="RotateCcw" :label="t('common.restoreDefault')" @click="restore" />
             <GlassButton v-if="canDelete && !restorable" text :icon="Trash2" :label="t('common.delete')" @click="remove" />

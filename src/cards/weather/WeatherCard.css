@@ -4,10 +4,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2cqmin;
+  gap: var(--c-gap);
   width: 100%;
   height: 100%;
-  padding: 6px;
+  padding: var(--c-pad);
   overflow: hidden;
   background-color: #184482;
   background-size: cover;
@@ -62,7 +62,7 @@
   font-weight: 500;
 }
 :is([data-card="weather"][data-view="card"]) .wx-temp {
-  font-size: min(34cqmin, 26cqh);
+  font-size: min(30cqmin, 22cqh);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -142,11 +142,11 @@
     display: inline-flex;
   }
 }
-@container (min-width: 200px) {:is([data-card="weather"][data-view="card"]) .wx-range {
+@container (min-width: 120px) {:is([data-card="weather"][data-view="card"]) .wx-range {
     display: inline-flex;
   }
 }
-@container (min-width: 200px) {:is([data-card="weather"][data-view="card"]) .days {
+@container (min-width: 120px) {:is([data-card="weather"][data-view="card"]) .days {
     display: grid;
   }
 }
@@ -162,7 +162,7 @@
     padding-inline: 2cqmin;
   }
 }
-/* 形态分界点：够高（≥260px）才长逐时那一行，保证上/中/下三块都放得下 */@container (min-height: 260px) {:is([data-card="weather"][data-view="card"]) .wx-hours {
+/* 形态分界点：够高（≥260px）才长逐时那一行，保证上/中/下三块都放得下 */@container (min-height: 120px) {:is([data-card="weather"][data-view="card"]) .wx-hours {
     display: grid;
   }
 }
@@ -174,4 +174,14 @@
   height: 100%;
   font-size: 8cqmin;
   opacity: 0.9;
+}
+
+/* 逐时最多 6 列、未来几天按宽度 4/6 列，保证文字不挤在一起 */
+:is([data-card="weather"][data-view="card"]) .wx-hours li:nth-child(n+7) {
+  display: none;
+}
+@container (max-width: 260px) {
+  :is([data-card="weather"][data-view="card"]) .days li:nth-child(n+5) {
+    display: none;
+  }
 }

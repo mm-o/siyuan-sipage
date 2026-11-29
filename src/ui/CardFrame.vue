@@ -9,6 +9,7 @@
     :data-content="shell.content"
     :data-card="cardId"
     data-view="card"
+    @click.capture="markInteractive"
     @click.stop="onClick"
     @contextmenu.prevent.stop="openMenu($event)"
   >
@@ -78,10 +79,20 @@ const rect = (): DOMRect | undefined => frameRef.value?.getBoundingClientRect()
  * 其它按钮由卡片自己 `@click.stop`（快捷方式、勾选、列表行）或给区域加 `data-no-expand`
  * （番茄钟、图文卡的悬浮操作条）——这样日历卡里点日期格仍然能打开详情。
  */
-function onClick(e: MouseEvent) {
-  if (!can.value.expand) return
+/** 捕获阶段记下"这次点击落在可交互元素里"：目标元素可能在冒泡途中被重渲染，
+ *  到 onClick 时已经认不出祖先关系，所以判断必须在捕获阶段做一次。 */
+let suppressed = false
+const INTERACTIVE = "input, textarea, select, a, [contenteditable='true'], [data-no-expand]"
+
+function markInteractive(e: MouseEvent) {
   const el = e.target as HTMLElement | null
-  if (el?.closest("input, textarea, select, a, [contenteditable='true'], [data-no-expand]")) return
+  suppressed = !!el?.closest?.(INTERACTIVE)
+}
+
+function onClick(e: MouseEvent) {
+  if (!can.value.expand || suppressed) return
+  const el = e.target as HTMLElement | null
+  if (el?.closest?.(INTERACTIVE)) return
   emit("expand", rect() as DOMRect)
 }
 

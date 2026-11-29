@@ -1,6 +1,7 @@
 /** 当前 UI 回归：设置/卡片库/材质/全部卡片/详情全屏/文档内嵌生命周期。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block']
 import { openBrowser, panels, out, report } from './browser.mjs'
 
 const cards = [
@@ -10,7 +11,7 @@ const cards = [
   ['memo', '日程备忘', true], ['docstats', '文档统计', true], ['quickopen', '快捷打开', true],
   ['recent', '最近文档', true], ['quicksearch', '快速搜索', true], ['condition', '条件文档', true], ['shortcut', '快捷方式', true], ['block', '思源块', true],
 ]
-const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels } } })
+const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels, known: ALL_CARDS } } })
 const { page, errors } = harness
 const checks = []
 const screenshots = process.env.VERIFY_NO_SCREENSHOTS ? [] : ['ui-library.png', 'ui-desktop-dark.png']

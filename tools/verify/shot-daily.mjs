@@ -26,10 +26,10 @@ async function screenshot(name) {
 try {
   await harness.goto()
   const card = page.locator('.desk-root .item:not(.is-panel)').first()
-  await card.locator('.dl-title').waitFor()
-  assert.match(await card.locator('.dl-meta').textContent(), /128 字/)
+  await page.locator('.desk-caption-layer .desk-item-caption').first().waitFor()
+  assert.match(await page.locator('.desk-caption-layer .desk-item-caption').first().textContent(), /128 字/)
   await card.locator('.protyle-view').waitFor()
-  assert.equal(await card.locator('.dl-title').textContent(), await card.locator('.dl-title').textContent())
+  assert.equal(await page.locator('.desk-caption-layer .desk-item-caption').first().textContent(), await page.locator('.desk-caption-layer .desk-item-caption').first().textContent())
   await screenshot('daily-card.png')
   checks.push('daily card shows counts, open tasks and the first lines of today’s note')
 

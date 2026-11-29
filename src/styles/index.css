@@ -1522,6 +1522,144 @@ html.dark,
   -webkit-backdrop-filter: blur(var(--c-surface-blur, var(--c-panel-blur))) saturate(1.35);
 }
 .desk-pane { border: 0; }
+
+/* ── 列表型卡片的共享骨架 ────────────────────────────────────
+ * 卡片正文（列）/ 顶部一行 / 行容器 / 行；详情里（栏 / 主栏）也复用同一套，
+ * 卡片自己只写"这一张卡独有"的东西（搜索框、SQL 预览、范围按钮…）。 */
+
+/* 通用小骨架：横排（图标 + 文本 + 计数）与竖排（一组控件） */
+.desk-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  min-width: 0;
+}
+.desk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1h);
+  min-width: 0;
+}
+
+.desk-caption-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.desk-item-caption {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--desk-sp-1h);
+  overflow: hidden;
+  color: rgb(255 255 255 / 88%);
+  font-size: var(--desk-fs-body);
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: .01em;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 42%);
+}
+
+/* 卡片名：主信息，加粗 —— 一眼就知道这张卡是干什么的 */
+.desk-caption-name {
+  flex: none;
+  font-weight: var(--desk-fw-semibold);
+}
+
+/* 卡片自己公布的状态（日期 / 视图名 / 城市温度…）：次信息 */
+.desk-caption-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: rgb(255 255 255 / 66%);
+  font-size: var(--desk-fs-caption);
+  text-overflow: ellipsis;
+}
+
+.desk-root.is-theme .desk-item-caption {
+  color: var(--desk-text-3);
+  text-shadow: none;
+}
+
+.desk-card-col {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--c-gap);
+  height: 100%;
+  min-height: 0;
+  padding: var(--c-pad);
+  color: var(--c-text);
+}
+.desk-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+  flex: none;
+  min-width: 0;
+}
+.desk-card-name {
+  font-size: var(--desk-fs-caption);
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+.desk-card-count {
+  flex: none;
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+/* 填满剩余高度的那一块（列表或空/错态） */
+.desk-card-body { flex: 1 1 auto; min-height: 0; }
+.desk-card-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.desk-card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  min-height: var(--c-item-h);
+  padding: 0 6px;
+  border-radius: var(--c-radius-sm);
+  cursor: pointer;
+}
+.desk-card-row:hover { background: color-mix(in srgb, var(--c-text) 7%, transparent); }
+.desk-card-row.is-on { background: color-mix(in srgb, var(--c-text) 7%, transparent); }
+.desk-pane-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1h);
+  padding: var(--desk-sp-3);
+  min-height: 0;
+  overflow: auto;
+}
+.desk-pane-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3);
+  min-width: 0;
+  min-height: 0;
+}
+@container (max-width: 200px) {
+  .desk-card-count { display: none; }
+}
 /* 内容行不叠加背景模糊，视觉层次由共享浅面与高光表达。 */
 .desk-content-surface {
   border: 1px solid var(--c-content-rim);

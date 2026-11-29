@@ -1,8 +1,8 @@
 <template>
   <div class="qsp desk-seq desk-panel-row">
-    <section class="qsp-col desk-pane is-left">
+    <section class="qsp-col desk-pane-col desk-pane is-left">
       <h4 class="qsp-sub desk-note">{{ t("card.quicksearch.recent") }}</h4>
-      <ul class="qsp-recent desk-seq">
+      <ul class="qsp-recent desk-card-rows">
         <li
           v-for="word in state.recent"
           :key="word"
@@ -19,8 +19,8 @@
       <GlassButton v-if="state.recent.length" text :icon="Trash2" :label="t('common.clear')" @click="clearRecent(state)" />
     </section>
 
-    <section class="qsp-main desk-pane is-right">
-      <header class="qsp-head">
+    <section class="qsp-main desk-pane-main desk-pane is-right">
+      <header class="qsp-head desk-stack">
         <GlassField
           v-model="keyword"
           class="qsp-input"
@@ -46,13 +46,13 @@
         </div>
       </header>
 
-      <div v-if="loading" class="qsp-state desk-empty is-tight" data-state="loading">
+      <div v-if="loading" class="qsp-state desk-card-body desk-empty is-tight" data-state="loading">
         <span>{{ t("card.quicksearch.loading") }}</span>
       </div>
-      <div v-else-if="error" class="qsp-state desk-empty is-tight" data-state="error">
+      <div v-else-if="error" class="qsp-state desk-card-body desk-empty is-tight" data-state="error">
         <span>{{ t("card.quicksearch.error") }}</span>
       </div>
-      <div v-else-if="!hits.length" class="qsp-state desk-empty is-tight" data-state="empty">
+      <div v-else-if="!hits.length" class="qsp-state desk-card-body desk-empty is-tight" data-state="empty">
         <EmptyArt />
         <span>{{ keyword.trim() ? t("card.quicksearch.empty") : t("card.quicksearch.hint") }}</span>
       </div>
@@ -60,18 +60,18 @@
         <li
           v-for="(hit, i) in hits"
           :key="hit.id"
-          class="qsp-row"
+          class="qsp-row desk-card-row"
           :class="{ 'is-on': i === cursor }"
           data-part="item"
           @click="open($event, hit)"
           @mouseenter="cursor = i"
         >
-          <FileText class="qsp-ic" :size="14" :stroke-width="2" />
-          <span class="qsp-text">
-            <span class="qsp-name desk-ellipsis">{{ hit.title }}</span>
-            <span v-if="hit.snippet && hit.snippet !== hit.title" class="qsp-snippet desk-ellipsis">{{ hit.snippet }}</span>
+          <FileText class="qs-ic" :size="14" :stroke-width="2" />
+          <span class="qs-text">
+            <span class="qs-name desk-ellipsis">{{ hit.title }}</span>
+            <span v-if="hit.snippet && hit.snippet !== hit.title" class="qs-snippet desk-ellipsis">{{ hit.snippet }}</span>
           </span>
-          <span class="qsp-path desk-ellipsis">{{ hit.path }}</span>
+          <span class="qs-path desk-ellipsis">{{ hit.path }}</span>
         </li>
       </ul>
     </section>
@@ -91,7 +91,7 @@ import { EmptyArt, GlassButton, GlassField } from "@/ui/controls"
 import { openDocRow } from "@/core/quickdocs"
 import { t } from "@/core/i18n"
 import { clearRecent, rememberKeyword, runSearch, searchOf, type SearchHit, type SearchMode } from "./quicksearch"
-import "./QuickSearchPanel.css"
+import "./QuickSearch.css"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
 

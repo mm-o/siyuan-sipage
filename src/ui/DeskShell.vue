@@ -85,6 +85,19 @@
           <span v-if="arranging" class="arrange-caption" aria-hidden="true">{{ itemName(inst) }}<span>{{ inst.w }} × {{ inst.h }}</span></span>
         </div>
 
+        <!-- 卡片标题：浮在卡片下方（不参与布局、不改卡片尺寸） -->
+        <div v-if="a.cardCaptions" class="desk-caption-layer" aria-hidden="true">
+          <span
+            v-for="inst in captionCards"
+            :key="inst.uid"
+            class="desk-item-caption"
+            :data-uid="inst.uid"
+            :style="captionStyle(inst)"
+          >
+            <b class="desk-caption-name">{{ itemName(inst) }}</b>
+            <span v-if="captions[inst.uid]" class="desk-caption-note">{{ captions[inst.uid] }}</span>
+          </span>
+        </div>
       </div>
 
       <div v-if="!cardCount" class="empty">
@@ -150,7 +163,7 @@ import { syncDeskStyle } from "@/ui/style"
 import { Check, LayoutGrid, Maximize2, Minimize2, Move, MoveHorizontal, MoveVertical, Plus, Settings } from "lucide-vue-next"
 import { Menu } from "siyuan"
 import { getCard, type CardSize } from "@/core/registry"
-import { PANEL_CLOCK, PANEL_TOOLS, desk, favoriteWallpaper, flowDesk, removeFromDesk, wallpaper } from "@/core/store"
+import { PANEL_CLOCK, PANEL_TOOLS, captions, desk, favoriteWallpaper, flowDesk, removeFromDesk, wallpaper } from "@/core/store"
 import { wallpaperBg } from "@/core/image"
 import { useDeskGrid, normalizeSizes } from "./arrange"
 import DeskClock from "./DeskClock.vue"
@@ -180,6 +193,7 @@ const maskStyle = computed(() => ({ background: `rgba(4, 8, 16, ${wallpaper.mask
 
 /* 网格 */
 const rootRef = ref<HTMLElement>()
+const a = appearance
 const scrollRef = ref<HTMLElement>()
 const viewport = ref(0)
 /** 入场动效开关：失活一帧再激活 = 重放动画 */
@@ -200,7 +214,13 @@ const canvasStyle = computed(() => ({
   height: `${grid.value.height + grid.value.unit * 6}px`,
 }))
 const panel = (c: { cardId: string }) => c.cardId.startsWith("@")
+const captionCards = computed(() => desk.cards.filter((c) => !panel(c)))
+const captionStyle = (c: { x: number; y: number; w: number; h: number }) => {
+  const u = grid.value.unit
+  return { left: `${c.x * u}px`, top: `${(c.y + c.h) * u + 2}px`, width: `${c.w * u}px` }
+}
 const cardCount = computed(() => desk.cards.filter((c) => !panel(c)).length)
+/** 卡片下方那行字：卡片自己写的（日期 / 视图名 / 目标…）优先，没写就用卡片名 */
 const itemName = (c: { cardId: string }) => c.cardId === PANEL_CLOCK ? t("ui.desk.panelClock") : panel(c) ? t("ui.desk.panelTools") : getCard(c.cardId)?.name || t("common.card")
 const arrangeFeedback = ref("")
 let feedbackTimer = 0
@@ -394,6 +414,7 @@ function measure() {
   if (grid.value.cols !== lastCols) {
     lastCols = grid.value.cols
     /* 列数变了（开关侧栏、改窗口宽）→ 自动补位：卡片保持尺寸、按行重排 */
+    desk.cols = lastCols
     normalizeSizes()
     flowDesk(lastCols)
   }

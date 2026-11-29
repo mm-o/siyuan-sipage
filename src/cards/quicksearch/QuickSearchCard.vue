@@ -1,7 +1,7 @@
 <template>
-  <div class="qs-card">
+  <div class="qs-card desk-card-col">
     <!-- 输入区自己吃掉点击：点输入框只聚焦，不会打开详情（和快速记录一致） -->
-    <div class="qs-search" @click.stop @pointerdown.stop>
+    <div class="qs-search desk-inline" @click.stop @pointerdown.stop>
       <GlassField
         v-model="keyword"
         class="qs-input"
@@ -13,24 +13,24 @@
         @keydown.esc.prevent="reset"
         @update:model-value="onInput"
       />
-      <span class="qs-count">{{ status }}</span>
+      <span class="qs-count desk-card-count">{{ status }}</span>
     </div>
 
-    <div v-if="loading" class="qs-state desk-empty is-tight" data-state="loading">
+    <div v-if="loading" class="qs-state desk-card-body desk-empty is-tight" data-state="loading">
       <span>{{ t("card.quicksearch.loading") }}</span>
     </div>
-    <div v-else-if="error" class="qs-state desk-empty is-tight" data-state="error">
+    <div v-else-if="error" class="qs-state desk-card-body desk-empty is-tight" data-state="error">
       <span>{{ t("card.quicksearch.error") }}</span>
     </div>
-    <div v-else-if="!hits.length" class="qs-state desk-empty is-tight" data-state="empty">
+    <div v-else-if="!hits.length" class="qs-state desk-card-body desk-empty is-tight" data-state="empty">
       <EmptyArt />
       <span>{{ keyword.trim() ? t("card.quicksearch.empty") : t("card.quicksearch.hint") }}</span>
     </div>
-    <ul v-else class="qs-list">
+    <ul v-else class="qs-list desk-card-rows">
       <li
         v-for="(hit, i) in hits"
         :key="hit.id"
-        class="qs-row"
+        class="qs-row desk-card-row"
         :class="{ 'is-on': i === cursor }"
         data-part="item"
         @click="open($event, hit)"
@@ -60,7 +60,7 @@ import { EmptyArt, GlassField } from "@/ui/controls"
 import { openDocRow } from "@/core/quickdocs"
 import { t } from "@/core/i18n"
 import { rememberKeyword, runSearch, searchOf, type SearchHit } from "./quicksearch"
-import "./QuickSearchCard.css"
+import "./QuickSearch.css"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 

@@ -17,6 +17,8 @@
   position: absolute;
   right: 8px;
   bottom: 8px;
+  /* 正文层是 z-index: 1，朗读键必须更高，否则点不到、会冒泡成打开详情 */
+  z-index: 2;
 }
 /* 1×1 / 2×1 空间不够：不显示朗读键（详情里仍可朗读） */:is([data-card="english"][data-view="card"]) .is-mini .play,
 :is([data-card="english"][data-view="card"]) .is-wide:not(.is-big) .play {

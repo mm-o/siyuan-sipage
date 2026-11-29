@@ -1,16 +1,9 @@
+/* 骨架全在 index.css（desk-pane-col / desk-pane-main / desk-card-rows / desk-card-row /
+   desk-stack / desk-inline / desk-card-body）；这里只有条件文档独有的部分。 */
 :is([data-card="condition"][data-view="detail"]) .cd-panel {
   display: flex;
   height: 100%;
   min-height: 0;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1h);
-  padding: var(--desk-sp-3);
-  min-height: 0;
-  overflow: auto;
 }
 
 :is([data-card="condition"][data-view="detail"]) .cd-col.is-left {
@@ -21,32 +14,12 @@
   margin: 0;
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-views {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
 :is([data-card="condition"][data-view="detail"]) .cd-view {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-1h);
-  min-height: var(--c-item-h);
-  padding: 0 6px;
-  border-radius: var(--c-radius-sm);
   font-size: var(--desk-fs-sm);
   color: var(--c-text-2);
-  cursor: pointer;
 }
 
 :is([data-card="condition"][data-view="detail"]) .cd-view.is-on {
-  background: color-mix(in srgb, var(--c-text) 7%, transparent);
   color: var(--c-text);
 }
 
@@ -56,22 +29,9 @@
   color: var(--c-text-3);
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-main {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-2);
-  padding: var(--desk-sp-3);
-  min-width: 0;
-  min-height: 0;
-}
-
 :is([data-card="condition"][data-view="detail"]) .cd-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--desk-sp-2);
   flex: none;
+  justify-content: space-between;
 }
 
 :is([data-card="condition"][data-view="detail"]) .cd-title {
@@ -79,55 +39,10 @@
   font-weight: 600;
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-state {
-  flex: 1 1 auto;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-rows {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-row {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-2);
-  min-height: var(--c-item-h);
-  padding: 0 8px;
-  border-radius: var(--c-radius-sm);
-  cursor: pointer;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-row:hover {
-  background: color-mix(in srgb, var(--c-text) 7%, transparent);
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-editor {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1h);
-  padding-top: var(--desk-sp-2);
-  border-top: 1px solid var(--c-border);
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-preview-name {
-  font-size: var(--desk-fs-sm);
-  font-weight: 600;
+/* SQL：预览与编辑共用等宽字体 */
+:is([data-card="condition"][data-view="detail"]) :is(.cd-sql, .cd-stmt) {
+  font-family: var(--desk-font-mono, ui-monospace, monospace);
+  font-size: var(--desk-fs-caption);
 }
 
 :is([data-card="condition"][data-view="detail"]) .cd-sql {
@@ -138,28 +53,22 @@
   border-radius: var(--c-radius-sm);
   background: color-mix(in srgb, var(--c-text) 4%, transparent);
   color: var(--c-text-2);
-  font-family: var(--desk-font-mono, ui-monospace, monospace);
-  font-size: var(--desk-fs-caption);
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-stmt {
-  font-family: var(--desk-font-mono, ui-monospace, monospace);
-  font-size: var(--desk-fs-caption);
+:is([data-card="condition"][data-view="detail"]) .cd-preview-name {
+  font-size: var(--desk-fs-sm);
+  font-weight: 600;
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-editor-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-1h);
+:is([data-card="condition"][data-view="detail"]) .cd-editor {
+  flex: none;
+  padding-top: var(--desk-sp-2);
+  border-top: 1px solid var(--c-border);
 }
 
 :is([data-card="condition"][data-view="detail"]) .cd-limit {
   flex: 0 0 90px;
-}
-
-:is([data-card="condition"][data-view="detail"]) .cd-hint {
-  margin: 0;
 }

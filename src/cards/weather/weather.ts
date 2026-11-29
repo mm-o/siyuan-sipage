@@ -489,8 +489,17 @@ export async function preciseLocate(): Promise<WeatherPlace> {
 /** 某个地点的当前天气 + 24 小时 + 7 日（10 分钟内直接吃缓存） */
 
 /* ══ 5. Vue 钩子 ═════════════════════════════════════════ */
+/** 一个地点都没设时的默认地点：北京（别让卡片永远停在"加载中"） */
+const FALLBACK_PLACE: WeatherPlace = {
+  id: placeId(39.9042, 116.4074),
+  name: "北京",
+  lat: 39.9042,
+  lon: 116.4074,
+  admin: "",
+}
+
 export function useWeather() {
-  const place = computed(() => weather.locations.find((p) => p.id === weather.activeId) || weather.locations[0])
+  const place = computed(() => weather.locations.find((p) => p.id === weather.activeId) || weather.locations[0] || FALLBACK_PLACE)
   const data = ref<WeatherData | null>(null)
   const error = ref("")
   const loading = ref(false)

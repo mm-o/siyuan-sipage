@@ -15,12 +15,12 @@
 | 卡片数 | 19 | 见下表（含阶段 1 新增的「快速记录」） |
 | `src/cards/**` 代码量 | 约 8 100 行（.vue） | 含模板、脚本、样式 |
 | 其中样式行数 | 约 4 100 行 | 独立 `styles.css` 3 个（calendar / heatmap / quicknote） |
-| 单文件入口 | 637.5 KB（gzip 209.7 KB） | 无分包 |
-| 词条 | 640 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
+| 单文件入口 | 641.4 KB（gzip 210.9 KB） | 无分包 |
+| 词条 | 643 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
-| 浏览器回归 | 17 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
+| 浏览器回归 | 18 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
 
-现有 17 张卡：`clock` 时钟、`calendar` 日历、`weather` 天气、`daily` 日记、`quicknote` 快速记录、
+现有 19 张卡（含快速搜索 / 条件文档）：`clock` 时钟、`calendar` 日历、`weather` 天气、`daily` 日记、`quicknote` 快速记录、
 `memo` 日程备忘、`countdown` 倒数日、`heatmap` 写作热力图、`pomodoro` 番茄钟、`docstats` 文档统计、
 `yiyan` 每日一言、`english` 每日英语、`shici` 每日诗词、`recent` 最近文档、
 `quickopen` 快捷打开、`shortcut` 快捷方式、`block` 思源块。

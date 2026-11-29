@@ -52,12 +52,13 @@
  *   4x2  左侧主事件、右侧 3 行
  *   2x4  主事件 + 5 行
  */
-import { computed } from "vue"
+import { watchEffect, computed  } from "vue"
+import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { countdown } from "@/core/store"
 import { categoryOf, coverStyleOf, sortViews, softOf } from "./countdown"
 import "./CountdownCard.css"
-const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number }>(), { size: "2x2", w: 4, h: 2 })
+const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; uid?: string }>(), { size: "2x2", w: 4, h: 2 })
 
 interface Plan {
   /** 显示目标日 */
@@ -82,6 +83,12 @@ const plan = computed<Plan>(() => {
 
 const ordered = computed(() => sortViews(countdown.events))
 const hero = computed(() => ordered.value[0] ?? null)
+
+/* 标题：事件名（卡片内部不再占一行） */
+watchEffect(() => {
+  const h = hero.value
+  if (h) setCaption(props.uid || "countdown", h.event.title || t("card.countdown.name"))
+})
 const rows = computed(() => (plan.value.rows ? ordered.value.slice(1, 1 + plan.value.rows) : []))
 </script>
 

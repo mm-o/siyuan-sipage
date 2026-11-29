@@ -1,10 +1,5 @@
 <template>
   <div class="qn-card">
-    <header class="qn-head">
-      <span class="qn-target desk-ellipsis" :title="targetLabel">{{ targetLabel }}</span>
-      <span class="qn-count">{{ t("card.quicknote.count", { n: count }) }}</span>
-    </header>
-
     <!-- 输入条与详情共用：写一行 → 点三个动作之一直接落盘 -->
     <QuickNoteComposer :uid="uid" @written="onWritten" />
 
@@ -30,9 +25,9 @@
  *
  * 预览不做任何"自动创建"：没有日记就显示提示，渲染阶段绝不调 ensureDaily。
  */
-import { computed, onMounted, ref } from "vue"
+import { computed, onMounted, ref, watchEffect } from "vue"
 import { dayLabel } from "@/core/agenda"
-import { focus } from "@/core/store"
+import { focus, setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import DocPane from "@/ui/DocPane.vue"
 import { useCardVisible } from "@/ui/visible"
@@ -53,6 +48,9 @@ const active = computed(() => visible.value && (props.w ?? 2) * (props.h ?? 2) >
 
 const targetLabel = computed(() => state.target?.title || dayLabel(focus.date))
 const count = computed(() => todayCount(state))
+
+/* 标题交给卡片下方：目标文档 · 今天几条 */
+watchEffect(() => setCaption(uid.value, [targetLabel.value, t("card.quicknote.count", { n: count.value })].join(" · ")))
 
 const onWritten = () => revealEnd(pane.value)
 

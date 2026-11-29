@@ -91,6 +91,8 @@ src/styles/index.css     设计令牌、共享控件、设置骨架、整理模�
 
 ## 状态与资源
 
+列表型卡片的布局由 `index.css` 的共享骨架承担（`desk-card-col/head/body/rows/row`、`desk-pane-col/main`、`desk-inline/stack`）；卡片 CSS 只写本卡独有的部分。
+
 样式令牌只有两套：`--c-*`（颜色 / 面 / 字段 / 圆角 / 阴影）与 `--desk-*`（布局 / 字号 / 层级 / 动效）；卡片只允许引用 `--c-*`。
 
 `store.ts` 的 reactive 是状态来源；思源插件存储通过 `loadData/saveData` 读取与防抖写入。先完成启动读取，再允许写盘。桌面、壁纸、外观、天气地点、倒数日与各卡状态（含 `persisted()` 的 agenda / docstats / pomodoro）**全部**走思源 petal，跟工作空间一起同步。
@@ -104,6 +106,9 @@ src/styles/index.css     设计令牌、共享控件、设置骨架、整理模�
 状态复用 `globalThis` 避免重复 bundle 的多份默认状态。修改兼容或持久化逻辑时，要额外验证思源整页重载与已有数据恢复。
 
 日程与备忘共用 `core/agenda.ts` 的一份状态：卡片、详情、日历只读模型与派生分组，写操作也只有一个入口。写日记只是可选出口（默认关），失败不影响本地条目。
+
+卡片标题不占卡片内部：卡片用 `setCaption(uid, text)` 把标题写到 `store.captions`，桌面在卡片下方统一渲染（`appearance.cardCaptions` 可关）。
+桌面用 `desk.known` 记录"认领过"的卡：升级后新增的卡片自动补一张，用户删掉的不会再回来。
 
 跨卡联动靠一处全局状态：store.focus.date（焦点日期）。日历点哪天、日记翻到哪天都写这里，其它卡默认跟随；
 

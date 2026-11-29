@@ -11,6 +11,13 @@
 
     <div class="desk-set-group">
       <h4 class="desk-set-group-title">{{ t('common.layout') }}</h4>
+      <div class="desk-set-row">
+        <div class="desk-set-label">
+          <b>{{ t('ui.cards.cardCaptions') }}</b>
+          <small class="desk-note">{{ t("ui.cards.cardCaptionsHint") }}</small>
+        </div>
+        <GlassSwitch v-model="a.cardCaptions" :label="t('ui.cards.cardCaptions')" />
+      </div>
       <Slider v-model="a.cell" :label="t('ui.cards.cell')" :min="CELL_MIN" :max="CELL_MAX" :step="1" suffix="px" :default-value="D.cell" />
     </div>
 

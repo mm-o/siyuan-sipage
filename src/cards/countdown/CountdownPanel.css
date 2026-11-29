@@ -34,7 +34,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--desk-sp-0);
+  gap: var(--desk-sp-1h);
   overflow-y: auto;
 }
 :is([data-card="countdown"][data-view="detail"]) .cd-nav
@@ -116,15 +116,13 @@
   min-height: 0;
   overflow-y: auto;
 }
-:is([data-card="countdown"][data-view="detail"]) .cd-scroll
-
-.cd-items {
+:is([data-card="countdown"][data-view="detail"]) .cd-items {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: var(--desk-sp-2);
   margin: 0;
-  padding: 0 var(--desk-sp-3) var(--desk-sp-3);
+  padding: var(--desk-sp-1) var(--desk-sp-3) var(--desk-sp-3);
   list-style: none;
 }
 /* 主事件大卡：照片封面，圆角与内容行一致。 */:is([data-card="countdown"][data-view="detail"]) .cd-item.is-hero {
@@ -266,3 +264,4 @@
     width: auto;
   }
 }
+

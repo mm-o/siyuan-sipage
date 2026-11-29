@@ -1,10 +1,7 @@
 <template>
   <div class="mm-card">
     <div class="mm-body">
-      <header class="mm-head">
-        <span class="mm-title">{{ t("common.today") }}</span>
-        <span class="mm-count">{{ meta }}</span>
-      </header>
+      
 
       <ul ref="list" class="mm-list desk-seq">
         <template v-for="row in rows" :key="row.key">
@@ -43,11 +40,11 @@
  * 收件箱条目在这里只读，安排日期在详情里做（卡片只留一个输入框，永远加到今天）。
  * 行数按列表实测高度切：一格 28px 命中区 + 间距，装不下就少显示几行，绝不把一行切成两半。
  */
-import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue"
 import { GlassField } from "@/ui/controls"
 import { addItem, counts, inbox, itemsOf, overdue, todayKey, toggleItem, weekdayOf } from "@/core/agenda"
 import { t } from "@/core/i18n"
-import { requestDetail } from "@/core/store"
+import { requestDetail, setCaption } from "@/core/store"
 import { EmptyArt } from "@/ui/controls"
 import { observeSize } from "@/ui/observe"
 import "./MemoCard.css"
@@ -112,6 +109,9 @@ const meta = computed(() => {
   if (hit.late) parts.push(t("card.memo.metaLate", { n: hit.late }))
   return parts.join(" · ")
 })
+
+/* 标题（今天 · 几条）交给卡片下方 */
+watchEffect(() => setCaption(props.uid || "memo", [t("common.today"), meta.value].filter(Boolean).join(" · ")))
 
 const empty = computed(() => t("card.memo.emptyToday"))
 

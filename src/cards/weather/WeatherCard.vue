@@ -44,13 +44,23 @@
  * 天气卡（对齐 iTab app-weather）
  * 上：地名 + 大温度 / 天气 + 高低温；下：未来 6 天。字号全部 cqmin，等比放大不变形。
  */
-import { computed } from "vue"
+import { watchEffect, computed  } from "vue"
 import { MapPin, RotateCcw } from "lucide-vue-next"
+import { setCaption } from "@/core/store"
 import { t, weekdayFull } from "@/core/i18n"
 import { GlassButton } from "@/ui/controls"
 import { describe, skyBackdrop, useWeather } from "./weather"
 import "./WeatherCard.css"
+const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
+
 const { place, data, error, reload } = useWeather()
+
+/* 标题：城市 · 温度 · 天气 */
+watchEffect(() => {
+  const d = data.value?.now
+  const parts = [place.value?.name, d ? `${Math.round(d.temp)}°` : "", d ? describe(d.code).label : ""].filter(Boolean)
+  if (parts.length) setCaption(props.uid || "weather", parts.join(" · "))
+})
 
 const cond = computed(() => describe(data.value?.now.code ?? 0, false))
 const sky = computed(() => skyBackdrop(data.value?.now.code ?? 0, data.value?.now.isDay ?? true))

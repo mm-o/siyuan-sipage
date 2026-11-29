@@ -21,14 +21,14 @@ try {
   await page.waitForTimeout(600)
 
   /* 1) 卡片：默认视图 7 天没更新，出 2 行 */
-  const cardName = (await page.locator('.cdt-card .cdt-name').textContent())?.trim()
+  const cardName = (await page.locator('.desk-caption-layer .desk-item-caption').first().textContent())?.trim()
   const cardRows = await page.locator('.cdt-card .cdt-row').count()
   checks.push(`卡片视图: ${cardName} · 行数 ${cardRows}`)
-  assert.equal(cardName, '7 天没更新', '默认应是内置的第一套视图')
+  assert.ok(cardName?.includes('7 天没更新'), '默认应是内置的第一套视图')
   assert.equal(cardRows, 2, '应显示 2 篇文档')
 
   /* 2) 打开详情：三个内置视图 + 只读提示 */
-  await page.click('.cdt-card .cdt-head')
+  await page.evaluate(() => document.querySelector('.item:has(.cdt-card) .frame')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
   await page.waitForSelector('.desk-expanded .cd-panel', { timeout: 8000 })
   const views = await page.locator('.desk-expanded .cd-view').count()
   const builtinStmt = (await page.locator('.desk-expanded .cd-sql').textContent())?.trim() || ''

@@ -1,25 +1,20 @@
 <template>
-  <div class="cdt-card">
-    <header class="cdt-head">
-      <span class="cdt-name desk-ellipsis">{{ active?.name }}</span>
-      <span class="cdt-count">{{ status }}</span>
-    </header>
-
-    <div v-if="loading" class="cdt-state desk-empty is-tight" data-state="loading">
+  <div class="cdt-card desk-card-col">
+    <div v-if="loading" class="cdt-state desk-card-body desk-empty is-tight" data-state="loading">
       <span>{{ t("common.loading") }}</span>
     </div>
-    <div v-else-if="error" class="cdt-state desk-empty is-tight" data-state="error">
+    <div v-else-if="error" class="cdt-state desk-card-body desk-empty is-tight" data-state="error">
       <span class="desk-ellipsis">{{ error }}</span>
     </div>
-    <div v-else-if="!rows.length" class="cdt-state desk-empty is-tight" data-state="empty">
+    <div v-else-if="!rows.length" class="cdt-state desk-card-body desk-empty is-tight" data-state="empty">
       <EmptyArt />
       <span>{{ t("card.condition.empty") }}</span>
     </div>
-    <ul v-else class="cdt-list">
+    <ul v-else class="cdt-list desk-card-rows">
       <li
         v-for="row in rows"
         :key="row.id"
-        class="cdt-row"
+        class="cdt-row desk-card-row"
         data-part="item"
         @click="open($event, row)"
       >
@@ -37,13 +32,13 @@
  * 显示"当前视图"的前几条结果；点行打开文档，点卡片其它地方打开详情换视图 / 改查询。
  * 查询只读（`checkStatement` 白名单），失败落到错误态而不是空列表——空和错不一样。
  */
-import { computed, onBeforeUnmount, ref, watch } from "vue"
+import { computed, onBeforeUnmount, ref, watch, watchEffect } from "vue"
 import { FileText } from "lucide-vue-next"
 import { EmptyArt } from "@/ui/controls"
 import { openDocRow } from "@/core/quickdocs"
+import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { allConditions, conditionOf, findCondition, runCondition, type ConditionRow } from "./condition"
-import "./ConditionCard.css"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
@@ -54,6 +49,9 @@ const loading = ref(false)
 const error = ref("")
 
 const status = computed(() => (loading.value ? t("common.loading") : t("card.condition.count", { n: rows.value.length })))
+
+/* 视图名 + 条数交给卡片下方 */
+watchEffect(() => setCaption(props.uid || "condition", [active.value?.name, status.value].filter(Boolean).join(" · ")))
 
 let seq = 0
 async function run() {

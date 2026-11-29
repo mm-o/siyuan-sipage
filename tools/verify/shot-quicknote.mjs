@@ -99,7 +99,7 @@ try {
   shots.push(await page.screenshot({ path: 'docs/screens/quicknote-card.png' }))
 
   /* 5) 详情：左目标 + 输入条（三动作）+ 文档本体（与日记详情共用 DocPane） */
-  await page.click('.qn-card .qn-head')
+  await page.evaluate(() => document.querySelector('.qn-card')?.closest('.item')?.querySelector('.frame')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
   await page.waitForSelector('.qnp', { timeout: 8000 })
   checks.push(`详情文档区: ${await page.locator('.qnp-doc .doc-pane').count()} 个`)
   checks.push(`详情动作按钮: ${await page.locator('.qnp-doc-compose .qn-act').count()} 个`)

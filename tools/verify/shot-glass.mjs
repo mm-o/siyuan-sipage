@@ -1,9 +1,10 @@
 /** 公共液态玻璃按钮：真实设置/倒数日表单、主题、材质降级与 DOM 契约。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block']
 import { openBrowser, panels, out, report } from './browser.mjs'
 
-const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels } } })
+const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels, known: ALL_CARDS } } })
 const { page, errors } = harness
 const checks = []
 const screenshots = []

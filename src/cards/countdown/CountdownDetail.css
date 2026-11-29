@@ -43,7 +43,7 @@
 :is([data-card="countdown"][data-view="detail"]) .cd-detail-days {
   display: flex;
   align-items: baseline;
-  gap: var(--desk-sp-0);
+  gap: var(--desk-sp-1);
   margin: 0 0 4px;
   line-height: 1;
   color: var(--desk-accent);

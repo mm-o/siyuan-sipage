@@ -2,6 +2,7 @@
 import "@/styles/index.css"
 import { createApp } from "vue"
 import { bootStore, useStorage } from "@/core/store"
+import { CARDS } from "@/core/registry"
 import DeskShell from "@/ui/DeskShell.vue"
 import { hydrateCards, startCardObserver } from "@/embed/cards"
 import { SIPAGE_ICON } from "@/ui/controls"
@@ -18,7 +19,7 @@ useStorage({
   save: async (key, value) => localStorage.setItem(PETAL + key, JSON.stringify(value)),
 })
 
-await bootStore()
+await bootStore(CARDS.map((def) => def.id))
 
 createApp(DeskShell).mount("#app")
 
