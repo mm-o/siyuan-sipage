@@ -1,7 +1,7 @@
 <template>
   <section ref="rootRef" class="doc-pane" :class="{ 'desk-pane is-right': !plain }">
     <ProtyleView
-      v-if="id"
+      v-if="id && active !== false"
       ref="view"
       class="doc-pane-view"
       :class="{ 'is-compact': compact }"
@@ -10,6 +10,8 @@
       :full="full"
       :on-input="onInput"
     />
+    <!-- 门控关闭（卡片不可见 / 太小）时不挂 Protyle：省掉整棵编辑器 -->
+    <div v-else-if="id" class="doc-pane-idle" aria-hidden="true" />
     <div v-else class="doc-pane-empty desk-empty">
       <EmptyArt />
       <span>{{ emptyText }}</span>
@@ -30,7 +32,7 @@ import { ref } from "vue"
 import { EmptyArt } from "@/ui/controls"
 import ProtyleView from "@/ui/ProtyleView.vue"
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   id: string
   /** 就地编辑（默认只读） */
   editable?: boolean
@@ -43,7 +45,12 @@ const props = defineProps<{
   plain?: boolean
   /** 卡片里用：去掉弹窗级的大内边距 */
   compact?: boolean
-}>()
+  /**
+   * 是否挂载 Protyle（默认挂载）。卡片传"可见且够大"，
+   * 同屏编辑器实例就不会无上限增长（预算 ≤ 2，见 CARD-SYSTEM.md §7）。
+   */
+  active?: boolean
+}>(), { active: true })
 
 const rootRef = ref<HTMLElement>()
 const view = ref<InstanceType<typeof ProtyleView>>()
@@ -88,6 +95,11 @@ defineExpose({ reveal, scrollToEnd })
 
 .doc-pane-view.is-compact {
   padding: 0;
+}
+
+.doc-pane-idle {
+  width: 100%;
+  height: 100%;
 }
 
 .doc-pane-empty {

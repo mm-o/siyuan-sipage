@@ -8,7 +8,7 @@
         :class="{ 'is-more': !doc }"
         type="button"
         :style="{ '--bg': docColor(i).bg, '--line': docColor(i).line, '--ink': docColor(i).ink }"
-        @click="doc && onRow(doc, $event)"
+        @click="openDocRow($event, doc)"
       >
         <component :is="doc ? FileText : Ellipsis" :size="16" :stroke-width="1.8" />
         <span class="desk-doc-title">{{ doc ? doc.title : t("common.more") }}</span>
@@ -24,7 +24,7 @@
  */
 import { computed } from "vue"
 import { Ellipsis, FileText } from "lucide-vue-next"
-import { openDoc, quickOf } from "@/core/quickdocs"
+import { openDocRow, quickOf  } from "@/core/quickdocs"
 import { docColor, docRows } from "@/ui/controls"
 import { t } from "@/core/i18n"
 
@@ -36,9 +36,4 @@ const state = quickOf(props.uid || "quickopen")
 const rowsMax = computed(() => Math.max(1, Math.floor(props.h ?? 2)))
 const rows = docRows(computed(() => state.docs), computed(() => props.h))
 
-function onRow(doc: { id?: string } | undefined, e: MouseEvent) {
-  if (!doc?.id) return
-  e.stopPropagation()
-  void openDoc(doc.id)
-}
 </script>

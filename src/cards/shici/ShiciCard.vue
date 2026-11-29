@@ -31,7 +31,7 @@
         <SeriesNav :series="series" />
         <div class="desk-fab">
           <GlassButton :icon="copied ? Check : Copy" :label="t('card.shici.copyAll')" @click="copyPoem" />
-          <GlassButton :icon="ImageIcon" :label="t('card.shici.shuffleCover')" @click="series.shuffleCover" />
+          <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />
         </div>
       </div>
     </div>
@@ -62,7 +62,7 @@ import { dailySeries } from "@/core/daily"
 import { API_BASE } from "@/core/api"
 import { pad } from "@/core/util"
 import { t } from "@/core/i18n"
-
+import "./ShiciCard.css"
 const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; mode?: "card" | "detail" }>(), { size: "2x2", mode: "card" })
 
 interface Poem {
@@ -131,121 +131,3 @@ async function copyPoem() {
 }
 </script>
 
-<style scoped>
-/* 结构来自 styles/index.css 的 .desk-photo-*；这里只管字号与行数 */
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-0);
-}
-
-.lines {
-  white-space: pre-line;
-  word-break: break-word;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-
-.title {
-  font-size: var(--desk-fs-card-title);
-}
-
-.meta {
-  font-size: var(--desk-fs-card-meta);
-}
-
-/* 1×1：标题 + 作者，标题收到 11px 让五六个字排一行 */
-.is-mini .desk-photo-body {
-  padding: var(--desk-card-pad-y) 10px;
-}
-
-.is-mini .title {
-  font-size: var(--desk-fs-card-title);
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.is-mini .meta {
-  font-size: var(--desk-fs-card-sub);
-}
-
-.is-mini .lines {
-  display: none;
-}
-
-/* 2×1：高度只有 88px —— 标题 + 两句诗，朝代·作者让位给正文 */
-.is-wide:not(.is-big) .meta {
-  display: none;
-}
-
-.is-wide:not(.is-big) .lines {
-  -webkit-line-clamp: 2;
-  font-size: var(--desk-fs-card-text);
-}
-
-.is-wide:not(.is-big) .title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* 宽卡：，诗行 4 行（字号由 styles/index.css 的 .is-wide.is-big .desk-photo-text 统一给） */
-.is-wide.is-big .lines {
-  -webkit-line-clamp: 4;
-  line-height: 1.7;
-}
-
-.is-wide.is-big .title {
-  font-size: var(--desk-fs-card-title-wide);
-}
-
-.is-wide.is-big .meta {
-  font-size: var(--desk-fs-card-meta);
-}
-
-/* ── 详情 ─────────────────────────────────────────────── */
-.desk-detail .head {
-  gap: var(--desk-sp-1);
-}
-
-.desk-detail .title {
-  font-size: var(--desk-fs-large);
-}
-
-.tabs {
-  flex: 0 0 auto;
-}
-
-.desk-detail .desk-detail-body {
-  gap: var(--desk-sp-0);
-}
-
-.verse {
-  margin: 0;
-  font-size: var(--desk-fs-headline);
-  line-height: 1.9;
-  letter-spacing: 0.06em;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--desk-sp-1h);
-}
-
-.tag {
-  padding: 1px 8px;
-  border-radius: var(--desk-r-pill);
-  font-size: var(--desk-fs-caption);
-  background: rgb(255 255 255 / 12%);
-  color: rgb(255 255 255 / 78%);
-}
-</style>

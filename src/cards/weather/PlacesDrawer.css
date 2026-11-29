@@ -1,0 +1,157 @@
+/* 由 PlacesDrawer.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="weather"][data-view="detail"]) */
+:is([data-card="weather"][data-view="detail"]) .wx-places {
+  flex: 0 0 var(--desk-aside-w);
+  width: var(--desk-aside-w);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2h);
+  padding: var(--desk-sp-4) var(--desk-sp-3);
+  /* 与左栏同一套底：同色 + 同背景图定位，深浅只靠一层薄纱拉开层次 */
+  background-color: #184482;
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-places-title {
+  margin: 0;
+  font-size: var(--desk-fs-lg);
+  font-weight: 400;
+  color: #efefef;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-search {
+  flex: 0 0 auto;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-places-hint {
+  margin: 0;
+  font-size: var(--desk-fs-sm);
+  color: rgb(255 255 255 / 65%);
+}
+:is([data-card="weather"][data-view="detail"]) .wx-hits {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-hits
+
+.wx-hit {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-2);
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  font: inherit;
+  font-size: var(--desk-fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-hit-name {
+  flex: 0 0 auto;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-hit-region {
+  min-width: 0;
+  color: rgb(255 255 255 / 60%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 地点列表滚动条与悬浮动作。 */:is([data-card="weather"][data-view="detail"]) .wx-locs
+
+.wx-loc-acts {
+  position: absolute;
+  top: var(--desk-sp-1);
+  right: var(--desk-sp-1);
+  display: flex;
+  gap: var(--desk-sp-0);
+  opacity: 0;
+  transition: opacity var(--desk-dur-fast) var(--desk-ease);
+}
+/* 只有鼠标悬停才出现（选中态不显示，保持干净） */:is([data-card="weather"][data-view="detail"]) .wx-loc:hover .wx-loc-acts,
+:is([data-card="weather"][data-view="detail"]) .wx-loc:focus-within .wx-loc-acts {
+  opacity: 1;
+}
+:is([data-card="weather"][data-view="detail"]) .wx-locate {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-top: var(--desk-sp-1h);
+}
+:is([data-card="weather"][data-view="detail"]) .wx-loc {
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: rgb(21 66 128 / 58%);
+  border: 1px solid rgb(255 255 255 / 10%);
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc.is-active {
+  background: rgb(21 66 128 / 82%);
+  border-color: rgb(255 255 255 / 55%);
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-pick {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+  width: 100%;
+  padding: var(--desk-sp-0) 12px 10px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: #d5d5d5;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+  min-width: 0;
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-name {
+  font-size: var(--desk-fs-lg);
+  line-height: 35px;
+  color: #efefef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-cond {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1);
+  font-size: var(--desk-fs-sm);
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--desk-sp-0);
+  flex: 0 0 auto;
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-deg {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 35px;
+  }
+:is([data-card="weather"][data-view="detail"]) .wx-loc-range {
+  font-size: var(--desk-fs-caption);
+  white-space: nowrap;
+  }
+/* 窄屏（<720px）收进抽屉，由「管理地点」按钮切换 */@container (max-width: 720px) {:is([data-card="weather"][data-view="detail"]) .wx-places {
+      display: none;
+      flex: 0 0 auto;
+      width: auto;
+      background: rgb(255 255 255 / 7%);
+    }
+:is([data-card="weather"][data-view="detail"]) .wx-places.is-open {
+      display: flex;
+    }
+}
+:is([data-card="weather"][data-view="detail"]) .wx-locs {
+  flex: 0 0 auto;
+  }

@@ -1,5 +1,60 @@
 # Changelog
 
+## v1.1.0 — 卡片体系：定义驱动 + 单一令牌 + 统一生命周期
+
+> ### 升级注意（1.0.4 → 1.1.0）
+>
+> 这一版把卡片的样式与字段做了统一命名，**如果你自己写过自定义 CSS 或基于旧类名做过主题，升级后会失效**，按下面四条改名即可：
+>
+> | 旧 | 新 | 说明 |
+> | --- | --- | --- |
+> | `--dg-*`（如 `--dg-panel-fill`） | `--c-*`（如 `--c-panel-fill`） | 令牌只剩一套颜色命名空间；`--desk-*` 仍管布局/字号/层级 |
+> | `.frame` 内的短类名（`.row` / `.num` / `.time` …） | `bk-row` / `cal-num` / `clk-time` 等带卡片前缀 | 卡片样式外置为全局 CSS，类名必须带前缀 |
+> | 卡片样式覆盖（如 `.dl-card { … }`） | `[data-card="daily"] .dl-card { … }` | 卡片现在按 `data-card` + `data-view="card\|detail"` 作用域生效 |
+> | 快速记录的 `history` 字段 | `marks: number[]` | 已内置**自动迁移**（`schema` 版本 1），旧数据不会丢 |
+>
+> 另外：卡片定义里的 `surface` 字段已删除（材质由 `skeleton` 派生）；部分词条从 `card.*` 合并进了 `common.*`，覆盖过旧词条的自定义翻译需要改键。
+
+按 `docs/CARD-SYSTEM.md` 的六阶段改造完成前两步：**只加约束，不改行为**（17 张卡视觉与交互零变化）。
+
+- **阶段 0 `src/core/card.ts`**：卡片契约——`CardKind`（业务功能）/ `CardSkeleton`（视觉骨架 6 种）/ `CardScope` / `CardPlacement` / `CardState` / `CardSpec` / `card()` / `CARD_SPEC_VERSION`。
+  `card()` 只合并默认值并冻结，**不做运行期校验**：字段错误由 `check:types` 拦、登记遗漏由新护栏 `check:card` 拦。
+- **阶段 1 17 张卡标注**：`kind`（list / task / stat / calendar / note / utility / embed…）、`skeleton`（collection / metrics / editorial / visual / control / document）、`scope`（`daily` / `quicknote` / `block` 为 `native`，其余 `full`）、`placements`（默认 desk / embed / preview）、`states`（9 张卡声明 empty / loading / error）。
+  `category` / `name` / `desc` / `surface` 暂留为过渡字段：阶段 2 起分别由 skeleton 分组、i18n 取名、骨架派生材质替代后删除。
+- **新护栏 `pnpm check:card`**：用 TypeScript AST 静态解析注册表，校验 ① 必填字段与枚举合法、id 唯一；② `src/cards/<dir>` 与登记一一对应（不多不少）；③ `card.<id>.name` / `.desc` 中英齐全；④ README 中英卡片表各有一行；⑤ 声明的 `states` 是否已有对应 `data-state`（现阶段仅提示，阶段 2 升级为失败）。
+- `pnpm check` 现为 **7 道护栏**（类型 / 分层 / 卡片契约 / 断点 / 词条 / 样式命名 / 产物与集市）。
+
+- **阶段 2 `src/ui/shell.ts`**：外壳由「视觉骨架」派生——`SHELLS: Record<CardSkeleton, { frame: "opaque" | "glass"; content: "clip" | "scroll" }>`，`scope: native` 让内容自己接管滚动。`CardFrame` 不再读 `surface`，改为 `shellOf(spec)` 派生，并输出 `data-skeleton` / `data-scope` / `data-surface` / `data-content`；`surface` 降级为过渡字段（`check:card` 校验它与派生结果一致，当前 0 冲突）。
+- **阶段 2 状态标注**：7 张卡的空态/加载/错误统一为 `data-state`（daily / quicknote / memo / countdown / quickopen / weather / block）；`check:card` 的 states 检查从"提示"升级为**失败项**。
+- 视觉零变化：17 张卡材质与改造前逐一对应，`shot-ui` / `shot-theme` / `shot-daily` / `shot-quicknote` 回归全部通过；入口 617.1 KB（gzip 203.9 KB）。
+
+- **阶段 3 令牌统一**：新增卡片令牌层 `--c-surface / --c-surface-2 / --c-border / --c-radius(-sm) / --c-shadow / --c-text(-2/-3) / --c-accent / --c-gap / --c-pad / --c-item-h`，值映射到既有 `--desk-*` / `--dg-*`（零视觉变化）；`.desk-surface` 在"面元素"上求值 `--c-surface`，材质只需给 `--dg-surface-fill`。`check:css` 增加棘轮基线 `tools/verify/style-baseline.json`：卡片样式出现颜色字面量或 `--dg-*` 引用即失败，基线只减不增（当前 80 / 1）。
+- **阶段 4 样式外置**：17 张卡、33 个 `.vue` 的 `<style scoped>` 全部外置为 32 个 `<Component>.css`；每个文件用 `:is([data-card="<id>"][data-view="card|detail"])` 包裹（`CardFrame` / 详情弹层 / 全屏 / 内嵌四处都带上这两个属性），等价于原来的 scoped 隔离。卡片 `.vue` 里的样式行数 **4 100 → 0**，改样式不必再碰组件文件。
+- **阶段 5 生命周期与性能**：`ui/visible.ts` 由桌面按滚动位置与格子几何算可见性（O(n)、零观察者），`ui/DocPane` 的 `active` 门控让**不可见或过小的卡片不再挂 Protyle**（实测 5 卡 → 2 个编辑器实例 + 3 个占位）；`ui/CardBoundary` 把单卡渲染错误隔离成"该卡显示重试"，不再整屏白；`ui/observe` 收掉卡片自建的 `ResizeObserver`，全插件只留一个；新增护栏 `check:perf`（禁自建观察者、禁裸 Protyle、定时器必须有 `clearInterval`、禁 scroll/resize 监听）。
+- `pnpm check` 现为 **8 道护栏**（类型 / 分层 / 卡片契约 / 性能 / 断点 / 词条 / 样式命名与棘轮 / 产物与集市）。
+
+- **阶段 6 收口**：删除 `CardSpec.surface`（17 张卡不再手写材质）与两层令牌间接（`--dg-surface-fill` / `--dg-card-regular`）——材质现在直接给 `--c-surface-solid`，厚实面由 `.frame.is-solid` 覆盖 `--c-surface`。`check:card` 的 surface 一致性检查随之移除。
+- **调色板策略（研判结论）**：颜色字面量不追求清零。外壳/文字/描边/圆角/阴影必须走令牌；热力图、统计四宫格、天气渐变这类**内容调色板**保留字面量，由 `style-baseline.json` 棘轮保证不新增（当前 80 条 / 旧令牌 1 条）。
+
+### 样式统一收口（v1.1.0 前最后一遍）
+
+- **修：快捷打开弹窗错位** —— 外置样式的作用域写成了目录名 `quickpick`，而卡片 id 是 `quickopen`，整份样式匹配不到。改为按 id 生成作用域，并在 `check:card` 增加「样式作用域必须等于卡片 id」校验。
+- **修：快速记录输入框不跟随主题** —— 原生材质把输入框换成思源的 `b3-text-field`，实色背景（浅色主题下就是纯白）。现在快速记录的输入条用「文字色 6% 淡膜」覆盖三种材质（液态 / 原生 / MD3 实测一致），并新增 `--c-field-fill` / `--c-field-rim` 令牌供卡片覆盖。
+- **令牌单一命名空间**：`--dg-*` 全部改名 `--c-*`（304 处引用、8 个文件），删掉 `--c-field` 别名层；卡片样式里 `--dg-` 引用归零。
+- **类名全部加前缀**：block / clock / calendar / shortcut / weather / docstats / heatmap 里的 `.row`、`.num`、`.time`、`.tile`、`.temp` 等短类名统一改成 `bk-` / `clk-` / `cal-` / `sc-` / `wx-` / `ds-` / `flip-` 前缀，模板与 CSS 同步。
+- **新护栏（`check:css`）**：卡片 CSS 的类名必须带连字符前缀（`is-*` / `desk-*` 例外），`未加前缀的类名` 现在为空。
+- 文档同案：`CARD-SYSTEM.md` 记录"单一令牌命名空间"与"内容调色板可保留"的边界；`ARCHITECTURE.md` 补令牌分层。
+
+### 最后一轮：去重与日期键统一
+
+- **日期键统一**：`core/agenda.ts` 新增 `keyDate()`（`2026-11-29` → 本地零点 Date），删掉 `countdown.ts` 与 `heatmap.ts` 各写一份的 `parseDay`，以及 `countdown.ts` 里重复的 `dayKey()` / `todayKey()`。
+- **共用件再收三个**：
+  - `cards/daily/useDailyView.ts`：日记卡与详情共用的「看哪天 / 读那天的预览」，删掉两边各一份的 `stateOf + date + preview + load`；
+  - `useNoteDoc().revealEnd(pane)`：写完「重挂 → 等 DOM → 滚到底」只此一处，卡片与详情各自只剩一行调用；
+  - `quickdocs.openDocRow(e, doc)`：快捷打开 / 最近文档的列表行点击统一（占位行放行给卡片打开详情）。
+- **词条 622 → 600**：把语义相同的跨卡词条收进 `common.*`（创建日记失败 / 写这天的日记 / 节日 / 分类 / 读取失败 / 查找文档 / 换一张背景 / 复制 / 置顶 / 今天 / 明天 / 壁纸 / 卡片库 / 组件设置 / 关于 / 模糊 / 遮罩 等 18 组）；其中 4 条与既有 `common.*` 取值冲突（加入 / 完成），按"值相同才合并"的原则回滚保留原键。
+- 源码 20 122 → **19 799 行**；入口 615.2 KB（gzip 203.8 KB）；8 道护栏 + 12 个浏览器回归全绿。
+
 ## v1.0.4 — 新卡「快速记录」：记完立刻能看见
 
 按 `docs/ROADMAP.md` 的阶段 1 落地，并把这一版里反复出现的三份重复实现收敛成共用件。

@@ -61,8 +61,24 @@ export async function openBrowser({ viewport = { width: 1440, height: 960 }, sto
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve) })
   let browser
   try {
-    const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
-    browser = await chromium.launch({ executablePath: edge, headless: true })
+    /* 本机默认用 Edge（Windows 自带，不额外下载）；CI / Linux 走 Playwright 自带 Chromium。
+       覆盖方式：SIPAGE_BROWSER=/path/to/chrome 或 EDGE_PATH=... */
+    const explicit = process.env.SIPAGE_BROWSER || process.env.EDGE_PATH
+    const edgeDefault = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+    const candidates = explicit
+      ? [explicit]
+      : [process.env.SIPAGE_EDGE || edgeDefault, undefined]
+    let lastError
+    for (const executablePath of candidates) {
+      if (executablePath && !fs.existsSync(executablePath)) continue
+      try {
+        browser = await chromium.launch({ executablePath, headless: true })
+        break
+      } catch (e) {
+        lastError = e
+      }
+    }
+    if (!browser) throw new Error(`没有可用的浏览器可执行文件：${lastError?.message ?? '未找到 Edge，也未安装 Playwright Chromium'}`)
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
     const url = `http://127.0.0.1:${server.address().port}`
     const errors = []

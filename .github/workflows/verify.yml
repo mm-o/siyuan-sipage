@@ -1,0 +1,46 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: 护栏（类型 / 分层 / 契约 / 性能 / 词条 / 样式 / 产物）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --config.confirmModulesPurge=false
+      - run: pnpm check
+
+  browser:
+    name: 浏览器回归（12+1 个脚本）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --config.confirmModulesPurge=false
+      # CI 没有系统 Edge：装 Playwright 自带 Chromium（与 playwright-core 同版本），browser.mjs 会自动回退到它
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check:browser
+      - name: 失败时留存截图
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: docs/screens
+          if-no-files-found: ignore

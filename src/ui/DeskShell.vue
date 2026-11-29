@@ -61,7 +61,9 @@
             @remove="removeFromDesk(inst.uid)"
             @refresh="refreshKey++"
           >
-            <component :is="cardOf(inst.cardId)" :key="refreshKey" :size="label(inst)" :w="inst.w" :h="inst.h" :uid="inst.uid" />
+            <CardBoundary>
+              <component :is="cardOf(inst.cardId)" :key="refreshKey" :size="label(inst)" :w="inst.w" :h="inst.h" :uid="inst.uid" />
+            </CardBoundary>
           </CardFrame>
 
           <!-- 四边缩放：只在整理模式出现。到边界的手柄只变淡（仍可抓着往回收），夹取在 arrange.ts 里做 -->
@@ -110,7 +112,7 @@
     <!-- 全屏 -->
     <Teleport v-if="full.open" to="body">
       <div class="desk-full">
-        <div class="desk-full-inner"><component :is="cardOf(full.cardId!)" :size="full.size" :uid="full.uid" /></div>
+        <div class="desk-full-inner" :data-card="full.cardId" data-view="detail"><component :is="cardOf(full.cardId!)" :size="full.size" :uid="full.uid" /></div>
         <GlassButton class="desk-full-close" :icon="Minimize2" :label="t('common.exitFullscreen')" @click="full.open = false" />
       </div>
     </Teleport>
@@ -130,7 +132,7 @@
       <template #actions>
         <GlassButton :icon="Maximize2" :label="t('common.fullscreen')" @click="fullFromDetail(s)" />
       </template>
-      <div v-if="s.open" class="desk-expanded desk-enter" :class="{ 'desk-pane is-solo': !defOf(s)?.detail }">
+      <div v-if="s.open" class="desk-expanded desk-enter" :class="{ 'desk-pane is-solo': !defOf(s)?.detail }" :data-card="s.cardId" data-view="detail">
         <component :is="defOf(s)?.detail || defOf(s)?.component" :key="`${s.key}-${s.cardId}`" mode="detail" :uid="s.uid" />
       </div>
     </Sheet>
@@ -141,7 +143,7 @@
 
 <script setup lang="ts">
 import { GlassButton, toast } from "@/ui/controls"
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
 import { appearance, detailRequest, stateOf } from "@/core/store"
 import { t } from "@/core/i18n"
 import { syncDeskStyle } from "@/ui/style"
@@ -153,6 +155,9 @@ import { wallpaperBg } from "@/core/image"
 import { useDeskGrid, normalizeSizes } from "./arrange"
 import DeskClock from "./DeskClock.vue"
 import CardFrame from "./CardFrame.vue"
+import { observeSize } from "@/ui/observe"
+import { VISIBLE_KEY } from "@/ui/visible"
+import CardBoundary from "./CardBoundary.vue"
 import Sheet from "./Sheet.vue"
 import SettingsSheet from "./SettingsSheet.vue"
 
@@ -196,7 +201,7 @@ const canvasStyle = computed(() => ({
 }))
 const panel = (c: { cardId: string }) => c.cardId.startsWith("@")
 const cardCount = computed(() => desk.cards.filter((c) => !panel(c)).length)
-const itemName = (c: { cardId: string }) => c.cardId === PANEL_CLOCK ? t("ui.desk.panelClock") : panel(c) ? t("ui.desk.panelTools") : getCard(c.cardId)?.name || t("ui.desk.cardFallback")
+const itemName = (c: { cardId: string }) => c.cardId === PANEL_CLOCK ? t("ui.desk.panelClock") : panel(c) ? t("ui.desk.panelTools") : getCard(c.cardId)?.name || t("common.card")
 const arrangeFeedback = ref("")
 let feedbackTimer = 0
 const arrangeHint = computed(() => {
@@ -334,10 +339,38 @@ function onKey(e: KeyboardEvent) {
 }
 
 /* 视口测量：量滚动层可用宽（已扣滚动条），去抖后写入 */
-let observer: ResizeObserver | null = null
+let stopViewport: (() => void) | null = null
 /** 卡片可见性观察（入场动效重播） */
 let io: IntersectionObserver
 let raf = 0
+
+/* ── 卡片可见性：桌面按滚动位置 + 格子几何直接算（O(n)、零观察者）──
+ * 卡片里用 `useCardVisible(uid)` 读取；内嵌/预览等没有桌面上下文时恒为 true。 */
+const visibleUids = reactive(new Set<string>())
+provide(VISIBLE_KEY, { has: (uid: string) => visibleUids.has(uid) })
+
+function updateVisible() {
+  const el = scrollRef.value
+  if (!el) return
+  const unit = grid.value.unit || 1
+  /* 上下各留 320px 预挂：快速滚动不卡白，也不会把"下两屏"的卡一并挂上 Protyle */
+  const margin = 320
+  const top = el.scrollTop - margin
+  const bottom = el.scrollTop + el.clientHeight + margin
+  for (const c of desk.cards) {
+    const shown = c.y * unit < bottom && (c.y + c.h) * unit > top
+    if (shown) visibleUids.add(c.uid)
+    else visibleUids.delete(c.uid)
+  }
+}
+
+function onScroll() {
+  if (raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    updateVisible()
+  })
+}
 
 /**
  * 这一侧到没到边界？只用于手柄变淡与提示文案（夹取在 arrange.ts 里做）。
@@ -364,31 +397,43 @@ function measure() {
     normalizeSizes()
     flowDesk(lastCols)
   }
+  updateVisible()
 }
 
 onMounted(() => {
   document.addEventListener("keydown", onKey)
   measure()
   /* 跟随思源：主题属性/内联样式一变就重算镜像背景，不需要轮询 */
-  /* 窗口拖拽时 ResizeObserver 会连续回调：合并到每帧一次，避免重复重排 */
+  /* 窗口拖拽时尺寸回调会连续触发：合并到每帧一次，避免重复重排 */
   /* 桌面进入视口时重播入场动效（切回标签页也能看到） */
   io = new IntersectionObserver((entries) => {
     if (entries.some((e) => e.isIntersecting)) replayEnter()
   })
   if (rootRef.value) io.observe(rootRef.value)
 
-  observer = new ResizeObserver(() => {
-    if (raf) return
-    raf = requestAnimationFrame(() => {
-      raf = 0
-      measure()
+  /* 尺寸观察走共享实例（ui/observe）：全插件只保留一个 ResizeObserver */
+  if (scrollRef.value) {
+    stopViewport = observeSize(scrollRef.value, () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        measure()
+      })
     })
-  })
-  if (scrollRef.value) observer.observe(scrollRef.value)
+    scrollRef.value.addEventListener("scroll", onScroll, { passive: true })
+    updateVisible()
+  }
 })
 
 /* 风格变了先同步给控件层：它决定用我们的 DOM 还是思源的 b3-* 组件 */
 watch(() => appearance.style, (value) => syncDeskStyle(value), { immediate: true })
+
+/* 卡片增删 / 换位置后重算可见性：启动时 desk.cards 是异步灌入的，第一次算完要补一次 */
+watch(
+  () => desk.cards.map((c) => `${c.uid}:${c.y}:${c.h}`).join("|"),
+  () => updateVisible(),
+  { flush: "post" },
+)
 
 /* 卡片点了自己的某个入口（分组、某一天）→ 这里替它打开详情 */
 watch(
@@ -415,8 +460,9 @@ onBeforeUnmount(() => {
   document.body.classList.remove("desk-overlay")
   cancelAnimationFrame(enterRaf)
   io.disconnect()
-  observer?.disconnect()
-  observer = null
+  stopViewport?.()
+  stopViewport = null
+  scrollRef.value?.removeEventListener("scroll", onScroll)
   if (raf) cancelAnimationFrame(raf)
   window.clearTimeout(feedbackTimer)
   document.removeEventListener("keydown", onKey)

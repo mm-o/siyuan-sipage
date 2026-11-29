@@ -1,5 +1,5 @@
 <template>
-  <div class="ds">
+  <div class="ds-card">
     <svg
       class="pie desk-seq"
       :viewBox="`0 0 ${box.w} ${box.h}`"
@@ -67,7 +67,7 @@ import { computed, onMounted } from "vue"
 import { getCard } from "@/core/registry"
 import { t } from "@/core/i18n"
 import { compact, loadDocStats, stats } from "./docstats"
-
+import "./DocStatsCard.css"
 type P = [number, number]
 
 const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number }>(), { size: "6x6", w: 6, h: 6 })
@@ -200,37 +200,3 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.ds {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* 缩放交给 viewBox，不做任何拉扯 */
-.pie {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ds-piece {
-  stroke: var(--desk-surface);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-.ds-num {
-  text-anchor: middle;
-  font-weight: var(--desk-fw-semibold);
-  fill: #fff;
-  paint-order: stroke;
-  stroke: rgb(0 0 0 / 18%);
-  stroke-width: 2.5px;
-}
-
-.ds-lab {
-  text-anchor: middle;
-  fill: rgb(255 255 255 / 90%);
-}
-</style>

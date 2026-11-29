@@ -1,0 +1,60 @@
+/* 由 QuickPickPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="quickopen"][data-view="detail"]) */
+:is([data-card="quickopen"][data-view="detail"]) .qp-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3);
+  min-height: 0;
+  overflow: auto;
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-col.is-left {
+  flex: 0 0 216px;
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right {
+  flex: 1 1 auto;
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-item {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  height: 32px;
+  padding: 0 6px;
+  font-size: var(--desk-fs-sm);
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right .qp-item { cursor: pointer; }
+:is([data-card="quickopen"][data-view="detail"]) .qp-grip {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 18px;
+  flex: none;
+  color: var(--desk-text-3);
+  cursor: grab;
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-item.is-drag {
+  opacity: 0.5;
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-ic {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: var(--desk-r-sm);
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-search {
+  display: flex;
+  gap: var(--desk-sp-1h);
+}
+:is([data-card="quickopen"][data-view="detail"]) .qp-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}

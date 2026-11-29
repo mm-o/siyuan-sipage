@@ -1,0 +1,91 @@
+/* 由 RecentPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="recent"][data-view="detail"]) */
+:is([data-card="recent"][data-view="detail"]) .rc-panel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--desk-text);
+}
+:is([data-card="recent"][data-view="detail"]) .rc-pane {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-detail-pad);
+  min-height: 0;
+}
+:is([data-card="recent"][data-view="detail"]) .rc-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2);
+}
+:is([data-card="recent"][data-view="detail"]) .rc-title {
+  flex: 1 1 auto;
+  font-size: var(--desk-fs-body);
+  font-weight: var(--desk-fw-semibold);
+}
+/* 4×4：每格一张「文档信息卡」 */:is([data-card="recent"][data-view="detail"]) .rc-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--desk-detail-gap);
+}
+:is([data-card="recent"][data-view="detail"]) .rc-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--desk-sp-1);
+  padding: var(--desk-sp-2);
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+}
+:is([data-card="recent"][data-view="detail"]) .rc-cell:active {
+  transform: scale(0.985);
+}
+:is([data-card="recent"][data-view="detail"]) .rc-cell.is-empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--desk-text-3);
+  border-style: dashed;
+  cursor: default;
+}
+:is([data-card="recent"][data-view="detail"]) .rc-name {
+  /* 两行封顶：标题比其它信息更重要 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--desk-fs-sm);
+  font-weight: var(--desk-fw-semibold);
+  line-height: 1.35;
+  overflow: hidden;
+}
+/* 笔记本做成小胶囊，跟倒数日的分类条同一套 */:is([data-card="recent"][data-view="detail"]) .rc-pill {
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: var(--desk-r-pill);
+  background: color-mix(in srgb, var(--desk-accent) 12%, transparent);
+  color: var(--desk-accent);
+  font-size: var(--desk-fs-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-card="recent"][data-view="detail"]) .rc-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-sp-1h);
+  width: 100%;
+  font-size: var(--desk-fs-2xs);
+  color: var(--desk-text-3);
+  font-variant-numeric: tabular-nums;
+}
+:is([data-card="recent"][data-view="detail"]) .rc-dash {
+  opacity: 0.5;
+}

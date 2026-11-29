@@ -100,6 +100,13 @@ export async function openDoc(id: string) {
 }
 
 /** 按标题哈希出稳定色相：卡片与弹窗共用（浅底 + 同色图标） */
+/** 列表行点击：有文档就打开并阻止冒泡（“更多”那种占位行放行给卡片打开详情） */
+export function openDocRow(e: MouseEvent | Event, doc?: { id?: string }) {
+  if (!doc?.id) return
+  e.stopPropagation()
+  void openDoc(doc.id)
+}
+
 export function tint(seed: string) {
   let h = 0
   for (let i = 0; i < seed.length; i += 1) h = (h * 31 + seed.charCodeAt(i)) % 360

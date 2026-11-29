@@ -10,7 +10,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue"
 import { t } from "@/core/i18n"
 import { openDoc } from "@/core/quickdocs"
 import { sql } from "@/core/util"
-
+import "./DocGraph.css"
 /**
  * 全局文档关系图（自绘 canvas，零第三方依赖）。
  *
@@ -254,30 +254,3 @@ onMounted(async () => {
 onBeforeUnmount(() => events.abort())
 </script>
 
-<style scoped>
-.dg-wrap {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 220px;
-  min-width: 0;
-}
-
-.dg-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  border-radius: var(--desk-r-control);
-  cursor: grab;
-}
-
-.dg-hint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  font-size: var(--desk-fs-sm);
-  color: var(--desk-text-3);
-}
-</style>

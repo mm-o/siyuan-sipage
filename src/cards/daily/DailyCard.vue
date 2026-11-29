@@ -6,8 +6,8 @@
     </header>
 
     <!-- 正文就是思源渲染出来的那篇日记，只读、不拦点击（与快速记录卡共用 ui/DocPane） -->
-    <DocPane v-if="preview" class="dl-body" compact plain :id="preview.id" />
-    <div v-else class="dl-empty desk-empty is-tight"><EmptyArt /><span>{{ empty }}</span></div>
+    <DocPane v-if="preview" class="dl-body" compact plain :id="preview.id" :active="active" />
+    <div v-else class="dl-empty desk-empty is-tight" data-state="empty"><EmptyArt /><span>{{ empty }}</span></div>
   </div>
 </template>
 
@@ -18,25 +18,26 @@
  * 和日历、日程同一套日期：每张日记卡可以看不同的一天（实例状态 offset），
  * 顶部给「字 · 待办」，正文给前几行。
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
-import { stateOf } from "@/core/store"
+import { computed, onBeforeUnmount, onMounted, watch } from "vue"
 import { EmptyArt } from "@/ui/controls"
 import DocPane from "@/ui/DocPane.vue"
+import { useCardVisible } from "@/ui/visible"
 import { dateKey, dayLabel, itemsOf, weekdayOf } from "@/core/agenda"
-import { dayOf, loadDaily, type DailyPreview } from "@/core/dailyNote"
+import { useDailyView } from "./useDailyView"
 import { t } from "@/core/i18n"
-
+import "./DailyCard.css"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
 /* 每张日记卡一份：看哪天（相对今天的偏移） */
-const state = stateOf<{ offset: number }>(props.uid || "daily", { offset: 0 })
-const date = computed(() => dayOf(state.offset))
+const { state, date, preview, load } = useDailyView(props.uid || "daily")
+const visible = useCardVisible(props.uid || "daily")
+/** 可见且不小于 4×4 才挂 Protyle：同屏编辑器实例有上限（CARD-SYSTEM.md §7） */
+const active = computed(() => visible.value && (props.w ?? 2) * (props.h ?? 2) >= 16)
 const label = computed(() => {
   const key = dateKey(date.value)
   return `${dayLabel(key)} · ${weekdayOf(key)}`
 })
 
-const preview = ref<DailyPreview | null>(null)
 const empty = computed(() => (state.offset === 0 ? t("card.daily.emptyToday") : t("card.daily.emptyDay")))
 
 const meta = computed(() => {
@@ -48,11 +49,6 @@ const meta = computed(() => {
   return [t("common.words", { n: p?.words ?? 0 }), open ? t("card.daily.openTodos", { n: open }) : ""].filter(Boolean).join(" · ")
 })
 
-async function load() {
-  preview.value = await loadDaily(date.value).catch(() => null)
-}
-
-
 let timer = 0
 onMounted(() => {
   void load()
@@ -62,59 +58,3 @@ onBeforeUnmount(() => window.clearInterval(timer))
 watch(() => state.offset, () => void load())
 </script>
 
-<style scoped>
-.dl-card {
-  container-type: size;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 3cqh, 8px);
-  width: 100%;
-  height: 100%;
-  padding: clamp(10px, 7cqw, 18px);
-  min-height: 0;
-  color: var(--desk-text);
-}
-
-.dl-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--desk-sp-2);
-  min-width: 0;
-}
-
-.dl-title {
-  font-size: clamp(12px, 5.6cqh, 15px);
-  font-weight: var(--desk-fw-semibold);
-  white-space: nowrap;
-}
-
-.dl-meta {
-  min-width: 0;
-  overflow: hidden;
-  font-size: clamp(10px, 4cqh, 11px);
-  color: var(--desk-text-3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* 正文：思源渲染，卡片里只读——不吞点击，点卡仍开详情 */
-.dl-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  font-size: clamp(11px, 4.4cqh, 13px);
-}
-
-.dl-empty {
-  flex: 0 0 auto;
-}
-
-
-@container (max-width: 120px) {
-  .dl-meta {
-    display: none;
-  }
-}
-</style>

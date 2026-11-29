@@ -1,0 +1,81 @@
+/* 由 BlockPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="block"][data-view="detail"]) */
+:is([data-card="block"][data-view="detail"]) .bk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-detail-gap);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--desk-text);
+}
+:is([data-card="block"][data-view="detail"]) .bk-top {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3);
+}
+:is([data-card="block"][data-view="detail"]) .bk-row {
+  display: flex;
+  gap: var(--desk-sp-1h);
+}
+:is([data-card="block"][data-view="detail"]) .bk-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+:is([data-card="block"][data-view="detail"]) .bk-hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-sp-1);
+}
+:is([data-card="block"][data-view="detail"]) .bk-hit {
+  max-width: var(--desk-aside-w);
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--desk-r-pill);
+  background: color-mix(in srgb, var(--desk-text) 6%, transparent);
+  font-size: var(--desk-fs-sm);
+  line-height: 26px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is([data-card="block"][data-view="detail"]) .bk-hit:hover {
+  background: color-mix(in srgb, var(--desk-accent) 14%, transparent);
+}
+/* 预览：占满剩余高度并滚动（卡片裁切、弹窗滚动，两种场景相反） */:is([data-card="block"][data-view="detail"]) .bk-preview {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--desk-sp-3);
+}
+/* 滚动发生在栏内部，滚动条不会越过圆角 */:is([data-card="block"][data-view="detail"]) .bk-scroll {
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+:is([data-card="block"][data-view="detail"]) .bk-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+:is([data-card="block"][data-view="detail"]) .bk-scroll::-webkit-scrollbar-thumb {
+  border-radius: var(--desk-r-pill);
+  background: color-mix(in srgb, var(--desk-text) 22%, transparent);
+}
+/* 弹窗里内容按自然高度铺开，滚动交给 .bk-scroll 层 */:is([data-card="block"][data-view="detail"]) .bk-preview .protyle {
+  padding: 0;
+}
+:is([data-card="block"][data-view="detail"]) .bk-preview .bk-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: var(--desk-fs-sm);
+  color: var(--desk-text-3);
+}

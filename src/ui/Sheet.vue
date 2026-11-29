@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
   place-items: center;
   padding: 24px;
   /* 遮罩轻一点：让卡片自己的背景成为视觉主体 */
-  background: var(--dg-modal-veil);
+  background: var(--c-modal-veil);
   backdrop-filter: blur(4px) saturate(1.08);
   -webkit-backdrop-filter: blur(4px) saturate(1.08);
   transition: background var(--desk-dur) var(--desk-ease);

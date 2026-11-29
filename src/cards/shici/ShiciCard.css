@@ -1,0 +1,92 @@
+/* 由 ShiciCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="shici"][data-view="card"]) */
+/* 结构来自 styles/index.css 的 .desk-photo-*；这里只管字号与行数 */:is([data-card="shici"][data-view="card"]) .head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+}
+:is([data-card="shici"][data-view="card"]) .lines {
+  white-space: pre-line;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+:is([data-card="shici"][data-view="card"]) .title {
+  font-size: var(--desk-fs-card-title);
+}
+:is([data-card="shici"][data-view="card"]) .meta {
+  font-size: var(--desk-fs-card-meta);
+}
+/* 1×1：标题 + 作者，标题收到 11px 让五六个字排一行 */:is([data-card="shici"][data-view="card"]) .is-mini .desk-photo-body {
+  padding: var(--desk-card-pad-y) 10px;
+}
+:is([data-card="shici"][data-view="card"]) .is-mini .title {
+  font-size: var(--desk-fs-card-title);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+:is([data-card="shici"][data-view="card"]) .is-mini .meta {
+  font-size: var(--desk-fs-card-sub);
+}
+:is([data-card="shici"][data-view="card"]) .is-mini .lines {
+  display: none;
+}
+/* 2×1：高度只有 88px —— 标题 + 两句诗，朝代·作者让位给正文 */:is([data-card="shici"][data-view="card"]) .is-wide:not(.is-big) .meta {
+  display: none;
+}
+:is([data-card="shici"][data-view="card"]) .is-wide:not(.is-big) .lines {
+  -webkit-line-clamp: 2;
+  font-size: var(--desk-fs-card-text);
+}
+:is([data-card="shici"][data-view="card"]) .is-wide:not(.is-big) .title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 宽卡：，诗行 4 行（字号由 styles/index.css 的 .is-wide.is-big .desk-photo-text 统一给） */:is([data-card="shici"][data-view="card"]) .is-wide.is-big .lines {
+  -webkit-line-clamp: 4;
+  line-height: 1.7;
+}
+:is([data-card="shici"][data-view="card"]) .is-wide.is-big .title {
+  font-size: var(--desk-fs-card-title-wide);
+}
+:is([data-card="shici"][data-view="card"]) .is-wide.is-big .meta {
+  font-size: var(--desk-fs-card-meta);
+}
+/* ── 详情 ─────────────────────────────────────────────── */:is([data-card="shici"][data-view="card"]) .desk-detail .head {
+  gap: var(--desk-sp-1);
+}
+:is([data-card="shici"][data-view="card"]) .desk-detail .title {
+  font-size: var(--desk-fs-large);
+}
+:is([data-card="shici"][data-view="card"]) .tabs {
+  flex: 0 0 auto;
+}
+:is([data-card="shici"][data-view="card"]) .desk-detail .desk-detail-body {
+  gap: var(--desk-sp-0);
+}
+:is([data-card="shici"][data-view="card"]) .verse {
+  margin: 0;
+  font-size: var(--desk-fs-headline);
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+}
+:is([data-card="shici"][data-view="card"]) .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-sp-1h);
+}
+:is([data-card="shici"][data-view="card"]) .tag {
+  padding: 1px 8px;
+  border-radius: var(--desk-r-pill);
+  font-size: var(--desk-fs-caption);
+  background: rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 78%);
+}

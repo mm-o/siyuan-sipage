@@ -1,6 +1,5 @@
-/* 日历详情：左黄历 / 中月历 / 右日程。只用共享令牌与共享行样式（.mm-line / .mm-dot）。 */
-
-.cal-panel {
+/* 由 calendar/styles.css 改名并加作用域（阶段 4 统一） */
+/* 日历详情：左黄历 / 中月历 / 右日程。只用共享令牌与共享行样式（.mm-line / .mm-dot）。 */:is([data-card="calendar"][data-view="detail"]) .cal-panel {
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
@@ -9,14 +8,10 @@
   font-size: var(--desk-fs-body);
   container-type: inline-size;
 }
-
-/* 布局壳：三栏在这里排，窄窗才改成上下叠（容器不能查询自己） */
-.cal-body {
+/* 布局壳：三栏在这里排，窄窗才改成上下叠（容器不能查询自己） */:is([data-card="calendar"][data-view="detail"]) .cal-body {
   height: 100%;
 }
-
-/* ── 左：这一天的黄历 ───────────────────────────────────── */
-.cal-side {
+/* ── 左：这一天的黄历 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-side {
   flex: 0 0 var(--desk-aside-w);
   width: var(--desk-aside-w);
   display: flex;
@@ -25,8 +20,7 @@
   padding: var(--desk-detail-pad);
   min-height: 0;
 }
-
-.cal-day {
+:is([data-card="calendar"][data-view="detail"]) .cal-day {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -34,25 +28,21 @@
   padding-bottom: var(--desk-sp-2);
   border-bottom: 1px solid var(--desk-stroke);
 }
-
-.cal-day-num {
+:is([data-card="calendar"][data-view="detail"]) .cal-day-num {
   font-size: calc(var(--desk-fs-large) * 1.3);
   font-weight: var(--desk-fw-semibold);
   line-height: 1;
   color: var(--desk-accent);
   font-variant-numeric: tabular-nums;
 }
-
-.cal-day-date {
+:is([data-card="calendar"][data-view="detail"]) .cal-day-date {
   color: var(--desk-text);
 }
-
-.cal-day-lunar {
+:is([data-card="calendar"][data-view="detail"]) .cal-day-lunar {
   color: var(--desk-text-2);
   font-size: var(--desk-fs-caption);
 }
-
-.cal-facts {
+:is([data-card="calendar"][data-view="detail"]) .cal-facts {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -62,8 +52,7 @@
   padding: 0;
   list-style: none;
 }
-
-.cal-fact {
+:is([data-card="calendar"][data-view="detail"]) .cal-fact {
   display: flex;
   align-items: baseline;
   gap: var(--desk-sp-2);
@@ -72,12 +61,10 @@
   font-size: var(--desk-fs-caption);
   color: var(--desk-text-2);
 }
-
-.cal-fact:last-child {
+:is([data-card="calendar"][data-view="detail"]) .cal-fact:last-child {
   border-bottom: 0;
 }
-
-.cal-tag {
+:is([data-card="calendar"][data-view="detail"]) .cal-tag {
   flex: 0 0 auto;
   min-width: 2.6em;
   padding: 0 var(--desk-sp-1h);
@@ -86,19 +73,16 @@
   color: var(--desk-accent);
   text-align: center;
 }
-
-.cal-tag.is-weak {
+:is([data-card="calendar"][data-view="detail"]) .cal-tag.is-weak {
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
   color: var(--desk-text-3);
 }
-
-.cal-fact-text {
+:is([data-card="calendar"][data-view="detail"]) .cal-fact-text {
   flex: 1 1 auto;
   min-width: 0;
   word-break: break-word;
 }
-
-.cal-week {
+:is([data-card="calendar"][data-view="detail"]) .cal-week {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -107,9 +91,7 @@
   padding-top: var(--desk-sp-2);
   border-top: 1px solid var(--desk-stroke);
 }
-
-/* ── 中：月历 ───────────────────────────────────────────── */
-.cal-main {
+/* ── 中：月历 ───────────────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-main {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -117,8 +99,7 @@
   gap: var(--desk-sp-2);
   padding: var(--desk-detail-pad);
 }
-
-.cal-toolbar {
+:is([data-card="calendar"][data-view="detail"]) .cal-toolbar {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -126,18 +107,15 @@
   /* 一律单行：空间不够时压缩下拉，不换行 */
   flex-wrap: nowrap;
 }
-
-.cal-select {
+:is([data-card="calendar"][data-view="detail"]) .cal-select {
   flex: 0 1 auto;
   min-width: 0;
 }
-
-.cal-select .gs-trigger {
+:is([data-card="calendar"][data-view="detail"]) .cal-select .gs-trigger {
   width: 100%;
   min-width: 0;
 }
-
-.cal-head {
+:is([data-card="calendar"][data-view="detail"]) .cal-head {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -148,12 +126,10 @@
   color: var(--desk-text-3);
   text-align: center;
 }
-
-.cal-head .is-weekend {
+:is([data-card="calendar"][data-view="detail"]) .cal-head .is-weekend {
   color: var(--desk-danger);
 }
-
-.cal-grid {
+:is([data-card="calendar"][data-view="detail"]) .cal-grid {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
@@ -164,14 +140,12 @@
   padding: 0;
   list-style: none;
 }
-
-.cal-grid > li {
+:is([data-card="calendar"][data-view="detail"]) .cal-grid > li {
   display: flex;
   min-width: 0;
   min-height: 0;
 }
-
-.cal-cell {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell {
   position: relative;
   flex: 1 1 auto;
   min-width: 0;
@@ -188,35 +162,28 @@
     background var(--desk-dur-fast) var(--desk-ease),
     border-color var(--desk-dur-fast) var(--desk-ease);
 }
-
-.cal-cell:hover {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell:hover {
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
 }
-
-.cal-cell.is-selected {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-selected {
   background: color-mix(in srgb, var(--desk-accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--desk-accent) 45%, transparent);
 }
-
-.cal-cell.is-other {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-other {
   opacity: 0.45;
 }
-
-.cal-cell-day {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell-day {
   color: var(--desk-text);
   font-variant-numeric: tabular-nums;
 }
-
-.cal-cell.is-weekend .cal-cell-day {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-weekend .cal-cell-day {
   color: var(--desk-danger);
 }
-
-.cal-cell.is-today .cal-cell-day {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-today .cal-cell-day {
   color: var(--desk-accent);
   font-weight: var(--desk-fw-semibold);
 }
-
-.cal-cell-lunar {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell-lunar {
   max-width: 100%;
   overflow: hidden;
   font-size: var(--desk-fs-caption);
@@ -224,13 +191,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-.cal-cell.is-festival .cal-cell-lunar {
+:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-festival .cal-cell-lunar {
   color: var(--desk-accent);
 }
-
-/* 日程点：贴底一行，不参与文字排版 */
-.cal-dots {
+/* 日程点：贴底一行，不参与文字排版 */:is([data-card="calendar"][data-view="detail"]) .cal-dots {
   position: absolute;
   right: 0;
   bottom: var(--desk-sp-0);
@@ -240,28 +204,22 @@
   gap: var(--desk-sp-0);
   pointer-events: none;
 }
-
-.cal-dot {
+:is([data-card="calendar"][data-view="detail"]) .cal-dot {
   width: 0.25em;
   height: 0.25em;
   border-radius: 50%;
   background: var(--desk-text-3);
 }
-
-.cal-dot.is-open {
+:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-open {
   background: var(--desk-accent);
 }
-
-.cal-dot.is-late {
+:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-late {
   background: var(--desk-danger);
 }
-
-.cal-dot.is-done {
+:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-done {
   background: color-mix(in srgb, var(--desk-text-3) 60%, transparent);
 }
-
-/* ── 右：这一天的日程 ───────────────────────────────────── */
-.cal-agenda {
+/* ── 右：这一天的日程 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
   flex: 0 0 var(--desk-detail-w);
   width: var(--desk-detail-w);
   display: flex;
@@ -270,50 +228,35 @@
   padding: var(--desk-detail-pad);
   min-height: 0;
 }
-
-.cal-new-field {
+:is([data-card="calendar"][data-view="detail"]) .cal-new-field {
   flex: 1 1 auto;
   min-width: 0;
 }
-
-/* 窄窗：先收起黄历，工具栏宁可换行也不截成省略号 */
-@container (max-width: 720px) {
-  .cal-side {
+/* 窄窗：先收起黄历，工具栏宁可换行也不截成省略号 */@container (max-width: 720px) {:is([data-card="calendar"][data-view="detail"]) .cal-side {
     display: none;
   }
-
-  .cal-toolbar {
+:is([data-card="calendar"][data-view="detail"]) .cal-toolbar {
     flex-wrap: wrap;
     row-gap: var(--desk-sp-1);
   }
 }
-
-/* 再窄：月历与日程上下叠放，日程最多占四成高度 */
-@container (max-width: 460px) {
-  .cal-body {
+/* 再窄：月历与日程上下叠放，日程最多占四成高度 */@container (max-width: 460px) {:is([data-card="calendar"][data-view="detail"]) .cal-body {
     flex-direction: column;
   }
-
-  .cal-main {
+:is([data-card="calendar"][data-view="detail"]) .cal-main {
     min-height: 0;
   }
-
-  .cal-agenda {
+:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
     flex: 0 0 auto;
     width: auto;
     max-height: 45%;
   }
 }
-
-/* 日记摘要：贴着右栏底部，三行封顶，跟日程同一条视觉线 */
-/* 右栏：日程与日记上下一半，各自内部滚动 */
-.cal-agenda > .desk-block {
+/* 日记摘要：贴着右栏底部，三行封顶，跟日程同一条视觉线 *//* 右栏：日程与日记上下一半，各自内部滚动 */:is([data-card="calendar"][data-view="detail"]) .cal-agenda > .desk-block {
   flex: 1 1 0;
   min-height: 0;
 }
-
-/* 日记正文：思源渲染，占满下半块 */
-.cal-diary-body {
+/* 日记正文：思源渲染，占满下半块 */:is([data-card="calendar"][data-view="detail"]) .cal-diary-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;

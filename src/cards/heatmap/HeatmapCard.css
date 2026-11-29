@@ -1,0 +1,41 @@
+/* 由 HeatmapCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="heatmap"][data-view="card"]) */
+/* 卡片只有网格（类名 hc-*，与详情的 .hg-* 完全隔离，互不影响） */:is([data-card="heatmap"][data-view="card"]) .hc-card {
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+:is([data-card="heatmap"][data-view="card"]) .hc-body {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 100%;
+  padding: 3cqmin;
+}
+:is([data-card="heatmap"][data-view="card"]) .hc-grid {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+:is([data-card="heatmap"][data-view="card"]) .hc-cell {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--desk-text) 8%, transparent);
+}
+:is([data-card="heatmap"][data-view="card"]) .hc-cell.is-1 { background: color-mix(in srgb, var(--desk-accent) 26%, transparent); }
+:is([data-card="heatmap"][data-view="card"]) .hc-cell.is-2 { background: color-mix(in srgb, var(--desk-accent) 46%, transparent); }
+:is([data-card="heatmap"][data-view="card"]) .hc-cell.is-3 { background: color-mix(in srgb, var(--desk-accent) 68%, transparent); }
+:is([data-card="heatmap"][data-view="card"]) .hc-cell.is-4 { background: var(--desk-accent); }
+:is([data-card="heatmap"][data-view="card"]) .hc-state {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: clamp(9px, 8cqmin, 14px);
+  color: var(--desk-text-3);
+}

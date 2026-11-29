@@ -77,7 +77,7 @@
               <GlassField :model-value="active.date" :label="t('card.memo.dateLabel')" type="date" @update:model-value="setDate" />
             </label>
             <label class="mm-field mm-field--time">
-              <span class="mm-field-label">{{ t("card.memo.fieldTime") }}</span>
+              <span class="mm-field-label">{{ t("common.time") }}</span>
               <GlassField :model-value="active.time" :label="t('card.memo.timeLabel')" type="time" @update:model-value="setTime" />
             </label>
           </div>
@@ -99,7 +99,7 @@
 
         <footer class="mm-foot">
           <GlassSwitch :model-value="active.done" :label="t('common.markDone')" @update:model-value="toggleItem(active.id)" />
-          <span class="desk-note">{{ active.done ? t("card.memo.statusDone") : t("card.memo.statusOpen") }}</span>
+          <span class="desk-note">{{ active.done ? t("card.memo.groupDone") : t("card.memo.statusOpen") }}</span>
           <span class="desk-block-grow" />
           <GlassButton :icon="Trash2" :label="t('common.delete')" variant="danger" @click="drop(active.id)" />
         </footer>
@@ -147,6 +147,7 @@ import {
   type PlanGroup,
   type PlanItem,
 } from "@/core/agenda"
+import "./MemoPanel.css"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
 
@@ -286,219 +287,3 @@ function create() {
 }
 </script>
 
-<style scoped>
-.mm-panel {
-  container-type: inline-size;
-}
-
-/* ── 左：分组 ──────────────────────────────────────────── */
-.mm-side {
-  flex: 0 0 var(--desk-aside-w);
-  width: var(--desk-aside-w);
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-detail-gap);
-  padding: var(--desk-detail-pad);
-  min-height: 0;
-}
-
-.mm-nav {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-0);
-}
-
-.mm-nav-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-2h);
-  width: 100%;
-  padding: var(--desk-sp-1h) var(--desk-sp-3);
-  font-size: var(--desk-fs-lg);
-  text-align: left;
-}
-
-.mm-nav-icon {
-  flex: none;
-  color: var(--desk-text-2);
-}
-
-.mm-nav-btn.is-active .mm-nav-icon {
-  color: var(--desk-accent);
-}
-
-.mm-nav-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-tip {
-  flex: 0 0 auto;
-  padding: 0 var(--desk-sp-2);
-  line-height: 1.5;
-}
-
-/* ── 中：列表 ──────────────────────────────────────────── */
-.mm-list-pane {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-2);
-  padding: var(--desk-detail-pad);
-  min-height: 0;
-}
-
-.mm-bar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  gap: var(--desk-sp-2);
-  min-width: 0;
-}
-
-.mm-scroll {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.mm-date {
-  padding: var(--desk-sp-2) 0 var(--desk-sp-1);
-  font-size: var(--desk-fs-caption);
-  color: var(--desk-text-3);
-}
-
-.mm-item {
-  min-width: 0;
-  padding-right: var(--desk-sp-1);
-  cursor: pointer;
-}
-
-/* 删除：平时收起来，悬停或选中这一行才出现（图标型危险操作保持中性） */
-.mm-item > .gb {
-  flex: none;
-  opacity: 0;
-  transition: opacity var(--desk-dur-fast) var(--desk-ease);
-}
-
-.mm-item:is(:hover, .is-active) > .gb,
-.mm-item > .gb:focus-visible {
-  opacity: 1;
-}
-
-.mm-input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* ── 右：编辑 ──────────────────────────────────────────── */
-.mm-detail {
-  flex: 0 0 var(--desk-detail-w);
-  width: var(--desk-detail-w);
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.mm-detail-body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-2h);
-  padding: var(--desk-detail-pad);
-}
-
-.mm-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1);
-  min-width: 0;
-}
-
-.mm-field--grow {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.mm-field-row {
-  display: flex;
-  gap: var(--desk-sp-2);
-  min-width: 0;
-}
-
-.mm-field--time {
-  /* 时间字段只需要「09:30」，余下宽度留给日期 */
-  flex: 0 1 34%;
-}
-
-.mm-field-label {
-  font-size: var(--desk-fs-caption);
-  color: var(--desk-text-2);
-}
-
-.mm-note {
-  flex: 1 1 auto;
-  min-height: calc(var(--desk-sp-4) * 5);
-  resize: none;
-}
-
-.mm-foot {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-1h);
-  padding: var(--desk-sp-2) var(--desk-detail-pad);
-  border-top: 1px solid var(--desk-stroke);
-}
-
-.mm-detail-empty {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--desk-sp-2);
-  padding: 0 var(--desk-sp-4);
-  color: var(--desk-text-3);
-}
-
-.mm-detail-empty p {
-  margin: 0;
-  text-align: center;
-}
-
-/* 窄窗只收左栏：列表与编辑永远在场 */
-/* 窄窗：左栏收成 44px 图标条，分组照样切（不再整栏隐藏） */
-@container (max-width: 720px) {
-  .mm-side {
-    flex: 0 0 44px;
-    width: 44px;
-    padding: var(--desk-sp-1);
-  }
-
-  .mm-tip,
-  .mm-nav-name {
-    display: none;
-  }
-
-  .mm-nav-btn {
-    justify-content: center;
-    padding: var(--desk-sp-1h) 0;
-  }
-
-  .mm-nav-btn .desk-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    font-size: 10px;
-  }
-
-  .mm-nav-btn {
-    position: relative;
-  }
-}
-</style>

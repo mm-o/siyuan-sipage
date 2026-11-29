@@ -31,6 +31,9 @@ export function hydrateCards(root: ParentNode = document) {
     const raw = el.getAttribute("data-size") || ""
     const size = (SIZES.has(raw) ? raw : "2x2") as CardSize
     el.classList.add("desk-embed-card")
+    /* 与桌面一致的卡片作用域：外置后的卡片样式靠这两个属性定位 */
+    el.dataset.card = cardId
+    el.dataset.view = "card"
     el.style.width = el.style.width || "100%"
     el.style.height = el.style.height || `${heightOf(size)}px`
 

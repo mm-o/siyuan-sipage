@@ -1,0 +1,169 @@
+/* 由 DocStatsPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="docstats"][data-view="detail"]) */
+:is([data-card="docstats"][data-view="detail"]) .ds-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-detail-pad);
+  min-height: 0;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-col.is-left {
+  flex: 0 0 300px;
+  overflow: hidden;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-col.is-mid {
+  flex: 1 1 auto;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-col.is-right {
+  flex: 0 0 232px;
+  overflow: auto;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-title {
+  flex: 1 1 auto;
+  font-size: var(--desk-fs-body);
+  font-weight: var(--desk-fw-semibold);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-sub {
+  margin: var(--desk-sp-0) 0 0;
+  font-size: var(--desk-fs-caption);
+  color: var(--desk-text-3);
+}
+/* 雷达 */:is([data-card="docstats"][data-view="detail"]) .ds-radar {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0 auto;
+  display: block;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-grid {
+  fill: none;
+  stroke: color-mix(in srgb, var(--desk-text) 14%, transparent);
+  stroke-width: 0.6;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-area {
+  fill: color-mix(in srgb, var(--desk-accent) 24%, transparent);
+  stroke: var(--desk-accent);
+  stroke-width: 1.3;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-dot {
+  fill: var(--desk-accent);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-tick {
+  fill: var(--desk-text-3);
+  font-size: 6px;
+  font-family: inherit;
+}
+/* 旭日 */:is([data-card="docstats"][data-view="detail"]) .ds-sun {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 0 auto;
+  display: block;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-core {
+  fill: color-mix(in srgb, var(--desk-accent) 10%, transparent);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-core-num,
+:is([data-card="docstats"][data-view="detail"]) .ds-core-cap {
+  text-anchor: middle;
+  fill: var(--desk-text);
+  font-family: inherit;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-core-num {
+  font-size: var(--desk-fs-body);
+  font-weight: 600;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-core-cap {
+  font-size: 7px;
+  fill: var(--desk-text-3);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-arc {
+  stroke: var(--desk-surface);
+  stroke-width: 0.6;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-arc:hover {
+  opacity: 0.75;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-legend li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--desk-r-xs);
+  flex: none;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-legend span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-legend b {
+  color: var(--desk-text-2);
+  font-variant-numeric: tabular-nums;
+}
+/* KPI + 条形 */:is([data-card="docstats"][data-view="detail"]) .ds-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--desk-sp-1h);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-tiles b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-tiles span {
+  font-size: var(--desk-fs-2xs);
+  color: var(--desk-text-3);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1h);
+  font-size: var(--desk-fs-caption);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-bars li {
+  display: grid;
+  grid-template-columns: minmax(48px, 40%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--desk-sp-2);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-lab {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--desk-text-2);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-track {
+  height: 8px;
+  border-radius: var(--desk-r-pill);
+  background: color-mix(in srgb, var(--desk-text) 7%, transparent);
+  overflow: hidden;
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--desk-accent);
+}
+:is([data-card="docstats"][data-view="detail"]) .ds-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--desk-text-3);
+  white-space: nowrap;
+}

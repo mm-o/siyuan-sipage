@@ -9,16 +9,11 @@
  * 只做纯计算与一次查询，不碰 DOM、不落盘。
  */
 import { onMounted, ref } from "vue"
-import { dateKey } from "@/core/agenda"
+import { keyDate, dateKey  } from "@/core/agenda"
 import { t } from "@/core/i18n"
 import { BODY_TYPES, sql } from "@/core/util"
 
 /* ── 日期键（统一用 agenda 的本地时区写法，避免 toISOString 把日期挪一天）── */
-const parseDay = (key: string) => {
-  const [y, m, d] = key.split("-").map(Number)
-  return new Date(y, (m || 1) - 1, d || 1)
-}
-
 
 interface HeatDay {
   /** YYYY-MM-DD */
@@ -59,7 +54,7 @@ const ymdOf = (date: string) => date.replace(/-/g, "")
 
 /** 窗口起点：从「今天所在周的周日」往前推 weeks 周 */
 function windowStart(weeks: number, today = new Date().toLocaleDateString("sv-SE")) {
-  const end = parseDay(today)
+  const end = keyDate(today)
   end.setDate(end.getDate() + (7 - ((end.getDay() + 6) % 7) - 1))
   end.setDate(end.getDate() - (weeks * 7 - 1))
   return dateKey(end)
@@ -145,7 +140,7 @@ const MONTH_LABEL = [
 export function buildGrid(counts: Map<string, number>, weeks: number, today = new Date().toLocaleDateString("sv-SE")): HeatGrid {
   const start = windowStart(weeks, today)
   const cuts = levelsOf(counts)
-  const cursor = parseDay(start)
+  const cursor = keyDate(start)
   const weeksOut: HeatDay[][] = []
   const months: { label: string; col: number }[] = []
   let lastMonth = -1
@@ -174,8 +169,8 @@ export function buildGrid(counts: Map<string, number>, weeks: number, today = ne
 export function buildStats(counts: Map<string, number>, weeks: number, today = new Date().toLocaleDateString("sv-SE")): HeatStats {
   const start = windowStart(weeks, today)
   const days: HeatDay[] = []
-  const cursor = parseDay(start)
-  const end = parseDay(today)
+  const cursor = keyDate(start)
+  const end = keyDate(today)
   while (cursor.getTime() <= end.getTime()) {
     const key = dateKey(cursor)
     days.push({ date: key, count: counts.get(key) ?? 0, level: 0 })
@@ -278,7 +273,7 @@ export function useHeatmap(weeks = WEEKS_YEAR) {
       const data = await loadCached(weeks)
       if (mine === token) counts.value = data
     } catch (e) {
-      if (mine === token) error.value = (e as Error)?.message || t("card.heatmap.errorRead")
+      if (mine === token) error.value = (e as Error)?.message || t("common.readFailed")
     } finally {
       if (mine === token) loading.value = false
     }

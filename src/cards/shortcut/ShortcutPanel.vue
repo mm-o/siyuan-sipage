@@ -2,14 +2,14 @@
   <div class="sc-panel desk-seq desk-panel-row">
     <!-- 左：分类 -->
     <section class="sc-col desk-pane is-left">
-      <h4 class="sc-sub desk-note">{{ t("card.shortcut.categories") }}</h4>
+      <h4 class="sc-sub desk-note">{{ t("common.category") }}</h4>
       <ul class="sc-list">
-        <li v-for="g in GROUPS" :key="g" class="row" :class="{ 'is-on': g === active }" @click="active = g">
-          <span class="tile" :style="{ background: GROUP_STYLE[g].soft, color: GROUP_STYLE[g].color }">
+        <li v-for="g in GROUPS" :key="g" class="sc-row" :class="{ 'is-on': g === active }" @click="active = g">
+          <span class="sc-tile" :style="{ background: GROUP_STYLE[g].soft, color: GROUP_STYLE[g].color }">
             <component :is="GROUP_STYLE[g].icon" :size="14" :stroke-width="1.9" />
           </span>
           <span class="name desk-ellipsis">{{ groupLabel(g) }}</span>
-          <em class="num">{{ countOf(g) }}</em>
+          <em class="sc-num">{{ countOf(g) }}</em>
         </li>
       </ul>
     </section>
@@ -18,8 +18,8 @@
     <section class="sc-col desk-pane is-mid">
       <h4 class="sc-sub desk-note">{{ t("card.shortcut.runHint", { group: groupLabel(active) }) }}</h4>
       <ul class="sc-list">
-        <li v-for="s in byGroup(active)" :key="s.id" class="row" @click="runShortcut(s)">
-          <span class="tile" :style="{ background: GROUP_STYLE[s.group].soft, color: GROUP_STYLE[s.group].color }">
+        <li v-for="s in byGroup(active)" :key="s.id" class="sc-row" @click="runShortcut(s)">
+          <span class="sc-tile" :style="{ background: GROUP_STYLE[s.group].soft, color: GROUP_STYLE[s.group].color }">
             <svg v-if="sprite" aria-hidden="true"><use :xlink:href="'#' + s.icon" /></svg>
             <component :is="s.fallback" v-else :size="13" :stroke-width="1.9" />
           </span>
@@ -37,7 +37,7 @@
         <li
           v-for="(s, i) in enabled"
           :key="i"
-          class="row"
+          class="sc-row"
           :class="{ 'is-drag': dragFrom === i }"
           draggable="true"
           @dragstart="dragFrom = i"
@@ -46,7 +46,7 @@
           @dragend="dragFrom = -1"
         >
           <span class="grip"><GripVertical :size="13" :stroke-width="2" /></span>
-          <span class="tile" :style="{ background: GROUP_STYLE[s.group].soft, color: GROUP_STYLE[s.group].color }">
+          <span class="sc-tile" :style="{ background: GROUP_STYLE[s.group].soft, color: GROUP_STYLE[s.group].color }">
             <svg v-if="sprite" aria-hidden="true"><use :xlink:href="'#' + s.icon" /></svg>
             <component :is="s.fallback" v-else :size="13" :stroke-width="2" />
           </span>
@@ -78,6 +78,7 @@ import {
   useSprite,
   type ShortcutGroup,
 } from "./shortcut"
+import "./ShortcutPanel.css"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
 
@@ -97,71 +98,3 @@ function drop(to: number) {
 }
 </script>
 
-<style scoped>
-/* 三栏同构：分类 / 可选 / 已启用共用行、图标块与按钮 */
-.sc-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-2);
-  padding: var(--desk-sp-3);
-  min-height: 0;
-  overflow: auto;
-}
-
-.sc-col.is-left { flex: 0 0 124px; }
-.sc-col.is-mid { flex: 1 1 auto; }
-.sc-col.is-right { flex: 0 0 208px; }
-
-.sc-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-0);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-1h);
-  height: 32px;
-  padding: 0 var(--desk-sp-1h);
-  border-radius: var(--desk-r-control);
-  font-size: var(--desk-fs-sm);
-  color: var(--desk-text-2);
-}
-
-/* 只有可点击的两栏有指针与悬停反馈。 */
-.sc-col:not(.is-right) .row { cursor: pointer; }
-.sc-col:not(.is-right) .row:hover { background: var(--dg-hover); }
-.row.is-on { background: color-mix(in srgb, var(--desk-accent) 14%, transparent); color: var(--desk-accent); }
-.row.is-drag { opacity: 0.5; }
-
-.tile {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border-radius: var(--desk-r-sm);
-}
-
-.tile svg { width: 14px; height: 14px; }
-
-.num {
-  font-style: normal;
-  font-size: var(--desk-fs-caption);
-  color: var(--desk-text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.grip {
-  display: grid;
-  place-items: center;
-  width: var(--desk-sp-3);
-  flex: none;
-  color: var(--desk-text-3);
-  cursor: grab;
-}
-</style>

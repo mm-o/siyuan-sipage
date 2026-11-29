@@ -1,0 +1,80 @@
+/* 由 CalendarCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="calendar"][data-view="card"]) */
+:is([data-card="calendar"][data-view="card"]) .cal-root {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  overflow: hidden;
+  color: var(--desk-text);
+  font-variant-numeric: tabular-nums;
+}
+/* 今日格 */:is([data-card="calendar"][data-view="card"]) .cal-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  flex: 0 0 auto;
+  line-height: 1.1;
+}
+:is([data-card="calendar"][data-view="card"]) .cal-num {
+  font-size: 38cqmin;
+  font-weight: 700;
+}
+:is([data-card="calendar"][data-view="card"]) .cal-num.wk5,
+:is([data-card="calendar"][data-view="card"]) .cal-num.wk6 {
+  color: var(--desk-danger);
+}
+:is([data-card="calendar"][data-view="card"]) .cal-num.wk6 {
+  font-weight: 400;
+}
+:is([data-card="calendar"][data-view="card"]) .cal-lunar {
+  font-size: 10cqmin;
+  color: var(--desk-text-2);
+  white-space: nowrap;
+}
+:is([data-card="calendar"][data-view="card"]) .cal-week {
+  font-size: 9cqmin;
+  color: var(--desk-text-2);
+  white-space: nowrap;
+}
+:is([data-card="calendar"][data-view="card"]) .cal-mark {
+  position: absolute;
+  right: -0.4em;
+  top: -0.4em;
+  padding: 0 0.15em;
+  font-size: 9cqmin;
+  font-style: normal;
+  color: #fff;
+  border-radius: 0.2em;
+  background: var(--desk-danger);
+}
+/* 今天还有几条没做：数字格最下面一行，小字，不抢日号 */:is([data-card="calendar"][data-view="card"]) .cal-agenda {
+  font-size: 8cqmin;
+  color: var(--desk-accent);
+  white-space: nowrap;
+}
+/* 月历：复用 ui/MiniCalendar，只给它一个字号（其余尺寸都是 em） */:is([data-card="calendar"][data-view="card"]) .cal-month {
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 5.2cqmin;
+}
+@container (min-width: 200px) {:is([data-card="calendar"][data-view="card"]) .cal-day {
+    flex: 0 0 34%;
+    max-width: 34%;
+    gap: 0.1em;
+  }
+:is([data-card="calendar"][data-view="card"]) .cal-week {
+    font-size: 9cqmin;
+    color: var(--desk-text-2);
+  }
+:is([data-card="calendar"][data-view="card"]) .cal-month {
+    display: block;
+  }
+}

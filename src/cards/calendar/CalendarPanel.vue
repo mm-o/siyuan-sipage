@@ -98,15 +98,15 @@
             <b>{{ t("card.calendar.diary") }}</b>
             <span v-if="diary">· {{ t("common.words", { n: diary.words }) }}</span>
             <span class="desk-block-grow" />
-            <GlassButton text :icon="NotebookPen" :label="diary ? t('common.open') : t('card.calendar.writeDay')" @click="diary ? openDiary() : createDiary()" />
+            <GlassButton text :icon="NotebookPen" :label="diary ? t('common.open') : t('common.writeDay')" @click="diary ? openDiary() : createDiary()" />
           </header>
           <div v-if="diary" class="cal-diary-body">
             <ProtyleView :id="diary.id" />
           </div>
           <div v-else class="desk-empty is-tight">
             <EmptyArt />
-            <span>{{ onToday ? t("card.calendar.todayNotWritten") : t("card.calendar.dayNoDiary") }}</span>
-            <GlassButton text :icon="NotebookPen" :label="t('card.calendar.writeDay')" @click="createDiary" />
+            <span>{{ onToday ? t("card.calendar.todayNotWritten") : t("common.dayNoDiary") }}</span>
+            <GlassButton text :icon="NotebookPen" :label="t('common.writeDay')" @click="createDiary" />
           </div>
         </section>
       </aside>
@@ -132,8 +132,7 @@ import { ensureDaily, loadDaily, previewOf, type DailyPreview } from "@/core/dai
 import { openDoc } from "@/core/quickdocs"
 import { t, weekdayFull, weekdayShort } from "@/core/i18n"
 import { calendarOf } from "./calendar"
-import "./styles.css"
-
+import "./CalendarPanel.css"
 const WEEK_NAMES = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort)
 const MONDAY_FIRST = [...WEEK_NAMES.slice(1), WEEK_NAMES[0]]
 const WEEK_OPTIONS = [
@@ -354,7 +353,7 @@ const detail = computed(() => {
 const facts = computed(() => {
   const d = detail.value
   return [
-    { label: t("card.calendar.fact.festival"), text: d.festival, strong: true },
+    { label: t("common.festival"), text: d.festival, strong: true },
     { label: t("card.calendar.fact.term"), text: d.term ? `${d.term}${d.termDay ? ` · ${d.termDay}` : ""}` : "", strong: false },
     { label: t("card.calendar.fact.zodiac"), text: d.zodiac, strong: true },
     { label: t("card.calendar.fact.constellation"), text: d.constellation ? `${d.constellation}座` : "", strong: true }, // i18n-keep
@@ -394,7 +393,7 @@ async function createDiary() {
     /* 用返回的文档直接生成摘要：属性索引有延迟，不能立刻靠日期反查 */
     diary.value = await previewOf(await ensureDaily(selected.value))
   } catch (e) {
-    toast(t("card.calendar.createFailed", { msg: (e as Error).message }), 3000)
+    toast(t("common.createDailyFailed", { msg: (e as Error).message }), 3000)
   }
 }
 

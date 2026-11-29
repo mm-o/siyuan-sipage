@@ -1,0 +1,268 @@
+/* 由 CountdownPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="countdown"][data-view="detail"]) */
+/**
+ * 尺寸/间距/圆角照抄 iTab 的 daysMatter：
+ * 页面留白 8、栏间距 8、三栏卡片圆角 20 + 1px 边、列表里主事件 margin 8/12、
+ * 行内 44px 图标块、28px 药丸主按钮、28px 分段控件。
+ * 颜色走本项目的 `--desk-*`（它的 `--d-*` 与我们的语义一一对应：#fff 面板 / 半透明标签 / #0586ff 主色）。
+ */:is([data-card="countdown"][data-view="detail"]) .cd-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: inline-size;
+  color: var(--desk-text);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-body {
+  display: flex;
+  gap: var(--desk-sp-2);
+  height: 100%;
+  min-height: 0;
+}
+/* 三栏仅定义布局，材质与圆角统一由 desk-pane 提供。 */:is([data-card="countdown"][data-view="detail"]) .cd-card {
+  min-height: 0;
+  overflow: hidden;
+}
+/* ── 左：分类 ──────────────────────────────────────────── */:is([data-card="countdown"][data-view="detail"]) .cd-aside {
+  flex: 0 0 var(--desk-aside-w);
+  width: var(--desk-aside-w);
+  display: flex;
+  flex-direction: column;
+  padding: var(--desk-sp-2);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+  overflow-y: auto;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-nav
+
+.cd-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2h);
+  width: 100%;
+  padding: var(--desk-sp-2h) 12px;
+  font: inherit;
+  font-size: var(--desk-fs-lg);
+  text-align: left;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-nav-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-nav-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-nav-count {
+  flex: none;
+  font-size: var(--desk-fs-sm);
+  opacity: 0.6;
+}
+/* ── 中：列表 ──────────────────────────────────────────── */:is([data-card="countdown"][data-view="detail"]) .cd-list {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 分类胶囊：宽屏隐藏（左侧已有栏），窄屏才露 */:is([data-card="countdown"][data-view="detail"]) .cd-cat-chips {
+  display: none;
+  gap: var(--desk-sp-1h);
+  padding: var(--desk-sp-3) var(--desk-sp-3) 0;
+  overflow-x: auto;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-cat-chips
+
+.cd-cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-sp-1);
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--desk-fs-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-cat-chip em {
+  font-style: normal;
+  opacity: 0.7;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3) var(--desk-sp-3) 0;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-time-tabs {
+  flex: 0 0 auto;
+  min-width: var(--desk-aside-w);
+}
+/* 按钮只保留布局，材质与状态统一由 GlassButton 提供。 */:is([data-card="countdown"][data-view="detail"]) .cd-primary {
+  flex: 0 0 auto;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-toolbar .cd-primary {
+  margin-left: auto;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-scroll
+
+.cd-items {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  margin: 0;
+  padding: 0 var(--desk-sp-3) var(--desk-sp-3);
+  list-style: none;
+}
+/* 主事件大卡：照片封面，圆角与内容行一致。 */:is([data-card="countdown"][data-view="detail"]) .cd-item.is-hero {
+  padding: var(--desk-sp-4);
+  border-radius: var(--desk-r-control);
+  color: #fff;
+  background-color: #0f172a;
+  background-size: cover;
+  /* 宽而扁的块裁封面：往上偏一点，别正好裁到图片最暗的中段 */
+  background-position: center 32%;
+  cursor: pointer;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1);
+  min-width: 0;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-1h);
+  margin: 0 0 4px;
+  font-size: var(--desk-fs-lg);
+  color: rgb(255 255 255 / 90%);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-prefix {
+  font-size: var(--desk-fs-sm);
+  color: rgb(255 255 255 / 72%);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-days {
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 8px;
+  line-height: 1;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-days b {
+  font-size: 60px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-days em {
+  margin-left: var(--desk-sp-1);
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-hero-date {
+  margin: 0;
+  font-size: var(--desk-fs-sm);
+  color: rgb(255 255 255 / 80%);
+}
+/* 事件行（.dma-row：图标块 44 + 标题 16 + 右侧数字 + 箭头） */:is([data-card="countdown"][data-view="detail"]) .cd-item:not(.is-hero) {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-3);
+  padding: var(--desk-sp-2h) var(--desk-sp-3);
+  cursor: pointer;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--desk-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-date {
+  font-size: var(--desk-fs-sm);
+  color: var(--desk-text-2);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-days {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-0);
+  white-space: nowrap;
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-days b {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--desk-text);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-days em {
+  font-size: var(--desk-fs-sm);
+  font-style: normal;
+  color: var(--desk-text-2);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-row-chevron {
+  flex: none;
+  color: var(--desk-text-3);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-sp-3);
+  color: var(--desk-text-2);
+}
+:is([data-card="countdown"][data-view="detail"]) .cd-empty-title {
+  margin: 0;
+  font-size: var(--desk-fs-lg);
+}
+/* ── 右：详情 ──────────────────────────────────────────── *//* 返回：只有窄屏（详情盖在列表上时）才出现 *//* 底部动作条（.dma-detail 的 p-3 border-t） *//* ── 编辑表单 ─────────────────────────────────────────── *//* 开关（对齐 el-switch：40×22 药丸） *//* ── 窄屏（<760px）：分类收进胶囊行，详情盖在列表上 ────── */@container (max-width: 720px) {:is([data-card="countdown"][data-view="detail"]) .cd-aside {
+    display: none;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-cat-chips {
+    display: flex;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-panel .cd-detail-back {
+    display: inline-flex;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-panel.is-detail .cd-detail {
+    display: flex;
+    position: absolute;
+    inset: 8px;
+    z-index: 20;
+    width: auto;
+  }
+}

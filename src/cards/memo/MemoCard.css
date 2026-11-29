@@ -1,0 +1,111 @@
+/* 由 MemoCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="memo"][data-view="card"]) */
+:is([data-card="memo"][data-view="card"]) .mm-card {
+  container-type: size;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  color: var(--desk-text);
+}
+:is([data-card="memo"][data-view="card"]) .mm-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 3cqh, 8px);
+  padding: clamp(10px, 7cqw, 18px);
+}
+:is([data-card="memo"][data-view="card"]) .mm-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+  min-width: 0;
+}
+:is([data-card="memo"][data-view="card"]) .mm-title {
+  font-size: clamp(12px, 5.6cqh, 15px);
+  font-weight: var(--desk-fw-semibold);
+}
+:is([data-card="memo"][data-view="card"]) .mm-count {
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(10px, 4cqh, 11px);
+  color: var(--desk-text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-card="memo"][data-view="card"]) .mm-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+:is([data-card="memo"][data-view="card"]) .mm-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2);
+  min-height: var(--desk-hit);
+  font-size: clamp(11px, 4.6cqh, 13px);
+}
+:is([data-card="memo"][data-view="card"]) .mm-time {
+  display: none;
+  flex: none;
+  color: var(--desk-text-3);
+  font-variant-numeric: tabular-nums;
+}
+:is([data-card="memo"][data-view="card"]) .mm-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:is([data-card="memo"][data-view="card"]) .mm-text.is-late {
+  color: var(--desk-danger);
+}
+:is([data-card="memo"][data-view="card"]) .mm-row.is-done .mm-text {
+  color: var(--desk-text-3);
+  text-decoration: line-through;
+}
+/* 分段标题：逾期 / 备忘 */:is([data-card="memo"][data-view="card"]) .mm-row.is-link,
+:is([data-card="memo"][data-view="card"]) .mm-sec {
+  cursor: pointer;
+}
+:is([data-card="memo"][data-view="card"]) .mm-sec {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-1);
+  min-height: var(--desk-hit);
+  font-size: clamp(9px, 3.6cqh, 11px);
+  color: var(--desk-text-3);
+}
+:is([data-card="memo"][data-view="card"]) .mm-sec-count {
+  font-variant-numeric: tabular-nums;
+}
+:is([data-card="memo"][data-view="card"]) .mm-empty {
+  flex: 0 0 auto;
+}
+:is([data-card="memo"][data-view="card"]) .mm-add {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+:is([data-card="memo"][data-view="card"]) .mm-input {
+  width: 100%;
+  height: clamp(26px, 9cqh, 32px);
+}
+@container (min-width: 200px) {:is([data-card="memo"][data-view="card"]) .mm-time {
+    display: inline;
+  }
+}
+@container (max-width: 200px) {:is([data-card="memo"][data-view="card"]) .mm-count {
+    display: none;
+  }
+}

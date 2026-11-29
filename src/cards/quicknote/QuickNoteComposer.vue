@@ -44,8 +44,7 @@ import { Clock, SquareCheck, Type } from "lucide-vue-next"
 import { GlassField, toast } from "@/ui/controls"
 import { t } from "@/core/i18n"
 import { appendNote, quickNoteOf, type NoteFormat, type NoteTarget } from "./quicknote"
-import "./styles.css"
-
+import "./QuickNote.css"
 const props = defineProps<{ uid: string; autofocus?: boolean }>()
 const emit = defineEmits<{ written: [NoteTarget] }>()
 
@@ -58,7 +57,7 @@ const writing = ref(false)
 const ACTS: { format: NoteFormat; icon: unknown; label: string; hint: string }[] = [
   { format: "text", icon: Type, label: "card.quicknote.act.text", hint: "card.quicknote.write.text" },
   { format: "todo", icon: SquareCheck, label: "card.quicknote.act.todo", hint: "card.quicknote.write.todo" },
-  { format: "stamp", icon: Clock, label: "card.quicknote.act.stamp", hint: "card.quicknote.write.stamp" },
+  { format: "stamp", icon: Clock, label: "common.time", hint: "card.quicknote.write.stamp" },
 ]
 
 /** 回车与高亮用「上一次用过的写法」，第一次是纯文本 */

@@ -1,0 +1,270 @@
+{
+  "src/cards/block/BlockCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/block/BlockCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/block/BlockPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/block/BlockPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/calendar/CalendarCard.css": {
+    "colors": 1,
+    "deepTokens": 0
+  },
+  "src/cards/calendar/CalendarCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/calendar/CalendarPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/calendar/CalendarPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/clock/ClockCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/clock/ClockCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/clock/ClockPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/clock/ClockPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/clock/FlipClock.css": {
+    "colors": 7,
+    "deepTokens": 0
+  },
+  "src/cards/clock/FlipClock.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownCard.css": {
+    "colors": 5,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownDetail.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownDetail.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownPanel.css": {
+    "colors": 6,
+    "deepTokens": 0
+  },
+  "src/cards/countdown/CountdownPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/daily/DailyCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/daily/DailyCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/daily/DailyPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/daily/DailyPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocGraph.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocGraph.vue": {
+    "colors": 4,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocStatsCard.css": {
+    "colors": 3,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocStatsCard.vue": {
+    "colors": 16,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocStatsPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/docstats/DocStatsPanel.vue": {
+    "colors": 1,
+    "deepTokens": 0
+  },
+  "src/cards/english/EnglishCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/english/EnglishCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/heatmap/HeatmapCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/heatmap/HeatmapCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/heatmap/HeatmapPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/heatmap/HeatmapPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/memo/MemoCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/memo/MemoCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/memo/MemoPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/memo/MemoPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/pomodoro/PomodoroCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/pomodoro/PomodoroCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/pomodoro/PomodoroPanel.css": {
+    "colors": 1,
+    "deepTokens": 0
+  },
+  "src/cards/pomodoro/PomodoroPanel.vue": {
+    "colors": 1,
+    "deepTokens": 0
+  },
+  "src/cards/quicknote/QuickNote.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quicknote/QuickNoteCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quicknote/QuickNoteComposer.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quicknote/QuickNotePanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quickpick/QuickPickCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quickpick/QuickPickPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quickpick/QuickPickPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/recent/RecentCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/recent/RecentPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/recent/RecentPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/shici/ShiciCard.css": {
+    "colors": 2,
+    "deepTokens": 0
+  },
+  "src/cards/shici/ShiciCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/shortcut/ShortcutCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/shortcut/ShortcutPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/shortcut/ShortcutPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/weather/PlacesDrawer.css": {
+    "colors": 11,
+    "deepTokens": 0
+  },
+  "src/cards/weather/PlacesDrawer.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/weather/WeatherCard.css": {
+    "colors": 2,
+    "deepTokens": 0
+  },
+  "src/cards/weather/WeatherCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/weather/WeatherPanel.css": {
+    "colors": 18,
+    "deepTokens": 0
+  },
+  "src/cards/weather/WeatherPanel.vue": {
+    "colors": 2,
+    "deepTokens": 0
+  },
+  "src/cards/yiyan/YiyanCard.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/yiyan/YiyanCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  }
+}

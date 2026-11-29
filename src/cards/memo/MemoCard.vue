@@ -25,7 +25,7 @@
             <span class="mm-text" :class="{ 'is-late': row.late }">{{ row.item.text }}</span>
           </li>
         </template>
-        <li v-if="!rows.length" class="mm-empty desk-empty is-tight"><EmptyArt /><span>{{ empty }}</span></li>
+        <li v-if="!rows.length" class="mm-empty desk-empty is-tight" data-state="empty"><EmptyArt /><span>{{ empty }}</span></li>
       </ul>
 
       <form v-if="showInput" class="mm-add" @submit.prevent="submit">
@@ -49,23 +49,22 @@ import { addItem, counts, inbox, itemsOf, overdue, todayKey, toggleItem, weekday
 import { t } from "@/core/i18n"
 import { requestDetail } from "@/core/store"
 import { EmptyArt } from "@/ui/controls"
-
+import { observeSize } from "@/ui/observe"
+import "./MemoCard.css"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
 /** 列表实测高度：行数由它算，不由格子数猜（同一张卡可以拖成任意 w×h） */
 const list = ref<HTMLElement>()
 const listHeight = ref(0)
-let observer: ResizeObserver | null = null
+let stopObserve: (() => void) | null = null
 
 onMounted(() => {
-  observer = new ResizeObserver((entries) => {
-    listHeight.value = entries[0]?.contentRect.height || 0
-  })
-  if (list.value) observer.observe(list.value)
+  /* 全插件共用一个 ResizeObserver（ui/observe），卡片里不自己 new */
+  if (list.value) stopObserve = observeSize(list.value, (_w, height) => { listHeight.value = height })
 })
 onBeforeUnmount(() => {
-  observer?.disconnect()
-  observer = null
+  stopObserve?.()
+  stopObserve = null
 })
 
 /** 一行 = 命中区 28 + 间距 4（与 .mm-list 的 gap 同源） */
@@ -124,136 +123,3 @@ function submit() {
 }
 </script>
 
-<style scoped>
-.mm-card {
-  container-type: size;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  color: var(--desk-text);
-}
-
-.mm-body {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 3cqh, 8px);
-  padding: clamp(10px, 7cqw, 18px);
-}
-
-.mm-head {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--desk-sp-2);
-  min-width: 0;
-}
-
-.mm-title {
-  font-size: clamp(12px, 5.6cqh, 15px);
-  font-weight: var(--desk-fw-semibold);
-}
-
-.mm-count {
-  min-width: 0;
-  overflow: hidden;
-  font-size: clamp(10px, 4cqh, 11px);
-  color: var(--desk-text-3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-list {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-}
-
-.mm-row {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-2);
-  min-height: var(--desk-hit);
-  font-size: clamp(11px, 4.6cqh, 13px);
-}
-
-.mm-time {
-  display: none;
-  flex: none;
-  color: var(--desk-text-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.mm-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mm-text.is-late {
-  color: var(--desk-danger);
-}
-
-.mm-row.is-done .mm-text {
-  color: var(--desk-text-3);
-  text-decoration: line-through;
-}
-
-/* 分段标题：逾期 / 备忘 */
-
-.mm-row.is-link,
-.mm-sec {
-  cursor: pointer;
-}
-.mm-sec {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: baseline;
-  gap: var(--desk-sp-1);
-  min-height: var(--desk-hit);
-  font-size: clamp(9px, 3.6cqh, 11px);
-  color: var(--desk-text-3);
-}
-
-.mm-sec-count {
-  font-variant-numeric: tabular-nums;
-}
-
-.mm-empty {
-  flex: 0 0 auto;
-}
-
-.mm-add {
-  flex: 0 0 auto;
-  margin-top: auto;
-}
-
-.mm-input {
-  width: 100%;
-  height: clamp(26px, 9cqh, 32px);
-}
-
-@container (min-width: 200px) {
-  .mm-time {
-    display: inline;
-  }
-}
-
-@container (max-width: 200px) {
-  .mm-count {
-    display: none;
-  }
-}
-</style>

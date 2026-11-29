@@ -17,8 +17,8 @@
 
         <div class="desk-fab">
           <GlassButton :icon="Heart" :label="liked ? t('card.yiyan.unlike') : t('card.yiyan.like')" :active="liked" @click="liked = !liked" />
-          <GlassButton :icon="copied ? Check : Copy" :label="t('card.yiyan.copy')" @click="copy" />
-          <GlassButton :icon="ImageIcon" :label="t('card.yiyan.shuffleCover')" @click="series.shuffleCover" />
+          <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copy" />
+          <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />
         </div>
       </div>
     </div>
@@ -49,7 +49,7 @@ import { API_BASE } from "@/core/api"
 import { photoBg } from "@/ui/controls"
 import { copyText } from "@/ui/controls"
 import { t } from "@/core/i18n"
-
+import "./YiyanCard.css"
 const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; mode?: "card" | "detail" }>(), { size: "2x2", mode: "card" })
 
 interface Quote {
@@ -93,42 +93,3 @@ async function copy() {
 }
 </script>
 
-<style scoped>
-/* 字号/行数只跟尺寸相关；结构（照片、留白、居中、行数上限）来自 styles/index.css 的 .desk-photo-* */
-.quote {
-  -webkit-line-clamp: 4;
-}
-
-/* 1×1：只留引文与出处，行数收窄（88px 里 2 行 + 出处刚好放得下） */
-.is-mini .quote {
-  font-size: var(--desk-fs-card-text);
-  -webkit-line-clamp: 2;
-}
-
-.is-mini .from {
-  font-size: var(--desk-fs-card-sub);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 2×1：高度减半 —— 引文两行 + 出处一行 */
-.is-wide:not(.is-big) .quote {
-  -webkit-line-clamp: 2;
-}
-
-.is-wide:not(.is-big) .from {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 宽卡：，引文 3 行（字号由 styles/index.css 的 .is-wide.is-big .desk-photo-text 统一给） */
-.is-wide.is-big .quote {
-  -webkit-line-clamp: 3;
-}
-
-.is-wide.is-big .from {
-  font-size: var(--desk-fs-card-meta);
-}
-</style>

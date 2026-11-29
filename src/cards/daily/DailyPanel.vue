@@ -37,10 +37,10 @@
       editable
       full
       :on-input="refreshStat"
-      :empty-text="state.offset === 0 ? t('card.daily.emptyTodayWrite') : t('card.daily.noDiary')"
+      :empty-text="state.offset === 0 ? t('card.daily.emptyTodayWrite') : t('common.dayNoDiary')"
     >
       <template #empty-action>
-        <GlassButton text variant="primary" :icon="PenLine" :label="t('card.daily.writeDay')" @click="create" />
+        <GlassButton text variant="primary" :icon="PenLine" :label="t('common.writeDay')" @click="create" />
       </template>
     </DocPane>
   </div>
@@ -56,17 +56,16 @@
 import { computed, ref, watch } from "vue"
 import { PenLine } from "lucide-vue-next"
 import { EmptyArt, GlassButton, toast } from "@/ui/controls"
-import { stateOf } from "@/core/store"
 import MiniCalendar from "@/ui/MiniCalendar.vue"
 import DocPane from "@/ui/DocPane.vue"
 import { dateKey, dayLabel, itemsOf, toggleItem, weekdayOf } from "@/core/agenda"
-import { dailyStat, dailyTodos, dayOf, ensureDaily, loadDaily, previewOf, type DailyPreview } from "@/core/dailyNote"
+import { dailyStat, dailyTodos, ensureDaily, previewOf } from "@/core/dailyNote"
 import { t } from "@/core/i18n"
-
+import { useDailyView } from "./useDailyView"
+import "./DailyPanel.css"
 const props = defineProps<{ mode?: string; uid?: string }>()
 
-const state = stateOf<{ offset: number }>(props.uid || "daily", { offset: 0 })
-const date = computed(() => dayOf(state.offset))
+const { state, date, preview, load } = useDailyView(props.uid || "daily")
 const label = computed(() => {
   const key = dateKey(date.value)
   return `${dayLabel(key)} · ${weekdayOf(key)}`
@@ -93,7 +92,6 @@ const meta = computed(() => {
   return `${t("card.daily.meta", { blocks: p.blocks, words: p.words })}${open ? ` · ${t("card.daily.openTodos", { n: open })}` : ""}`
 })
 
-const preview = ref<DailyPreview | null>(null)
 const view = ref<InstanceType<typeof DocPane>>()
 const todos = computed(() => preview.value?.todos ?? [])
 
@@ -105,9 +103,6 @@ const rows = computed(() => [
 
 /** 统计行里的待办数：两个来源的未完成合计 */
 const openTodos = computed(() => rows.value.filter((row) => !row.done).length)
-async function load() {
-  preview.value = await loadDaily(date.value).catch(() => null)
-}
 
 /** 停笔后就地刷新字数与待办：不重挂 Protyle，光标不丢 */
 async function refreshStat() {
@@ -129,7 +124,7 @@ async function create() {
   try {
     preview.value = await previewOf(await ensureDaily(date.value))
   } catch (e) {
-    toast(t("card.daily.createFailed", { msg: (e as Error).message }), 3000)
+    toast(t("common.createDailyFailed", { msg: (e as Error).message }), 3000)
   }
 }
 
@@ -137,66 +132,3 @@ watch(() => state.offset, () => void load())
 load()
 </script>
 
-<style scoped>
-.dl-side {
-  flex: 0 0 var(--desk-aside-w);
-  width: var(--desk-aside-w);
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-detail-gap);
-  padding: var(--desk-detail-pad);
-  min-height: 0;
-}
-
-.dl-day {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-0);
-  padding-bottom: var(--desk-sp-2);
-  border-bottom: 1px solid var(--desk-stroke);
-}
-
-.dl-day-num {
-  font-size: calc(var(--desk-fs-large) * 1.3);
-  font-weight: var(--desk-fw-semibold);
-  line-height: 1;
-  color: var(--desk-accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.dl-day-label {
-  font-size: var(--desk-fs-body);
-}
-
-/* 统计行固定高度：没有数据也占位，日历不上下跳 */
-.dl-meta {
-  min-height: 1.5em;
-  font-variant-numeric: tabular-nums;
-}
-
-.dl-cal {
-  font-size: var(--desk-fs-sm);
-}
-
-/* 待办直接挂在日历下面：分隔线常驻，日期一换内容跟着换 */
-.dl-todos {
-  padding-top: var(--desk-sp-2);
-  border-top: 1px solid var(--desk-stroke);
-  font-size: var(--desk-fs-caption);
-}
-
-.dl-todos .mm-line {
-  min-height: calc(var(--desk-hit) - 4px);
-  cursor: pointer;
-}
-
-.dl-open {
-  flex: 0 0 auto;
-  align-self: flex-start;
-}
-
-/* 正文栏的外观（内边距 / 字号 / 空态）已收进 ui/DocPane，这里只留本栏的占位规则 */
-.dl-body {
-  flex: 1 1 auto;
-}
-</style>

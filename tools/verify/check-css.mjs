@@ -50,6 +50,101 @@ console.log(JSON.stringify({
   白名单已失效可删除: staleLegacy,
 }, null, 2))
 
+/* ══ 卡片样式收缩（ratchet）════════════════════════════════
+ * 卡片样式里禁止两件事：颜色字面量、直接引用旧令牌 --dg-*。
+ * 存量记在 style-baseline.json（每个文件一组计数），**只能减不能增**；
+ * 需要重新取基线时跑 `node tools/verify/check-css.mjs --write-baseline`。
+ */
+const CARD_STYLE_FILES = []
+const walkCards = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name)
+    if (entry.isDirectory()) walkCards(p)
+    else if (/\.(vue|css)$/.test(entry.name)) CARD_STYLE_FILES.push(p)
+  }
+}
+walkCards(path.join(process.cwd(), 'src/cards'))
+
+/* 卡片样式文件名必须能对应到组件/卡片（`<Component>.css` 或 `<Card>.css`），
+   不允许再出现 `styles.css` 这种"不知道属于谁"的通用名 */
+const vagueStyleFiles = CARD_STYLE_FILES
+  .filter((f) => f.endsWith('.css') && /(^|[\\/])styles\.css$/.test(f))
+  .map((f) => path.relative(process.cwd(), f).replace(/\\/g, '/'))
+
+const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/
+const DEEP_TOKEN = /--dg-[\w-]+/
+const counts = {}
+for (const file of CARD_STYLE_FILES) {
+  const body = fs.readFileSync(file, 'utf8')
+  const rel = path.relative(process.cwd(), file).replace(/\\/g, '/')
+  counts[rel] = {
+    colors: body.split('\n').filter((line) => !line.includes('css-literal-ok')).filter((line) => COLOR_LITERAL.test(line)).length,
+    deepTokens: body.split('\n').filter((line) => !line.includes('css-literal-ok')).filter((line) => DEEP_TOKEN.test(line)).length,
+  }
+}
+const baselinePath = path.join(process.cwd(), 'tools/verify/style-baseline.json')
+const writeBaseline = process.argv.includes('--write-baseline')
+if (writeBaseline) {
+  fs.writeFileSync(baselinePath, `${JSON.stringify(counts, null, 2)}\n`)
+  console.log(`\n已写入样式基线：${Object.keys(counts).length} 个文件`)
+}
+const baseline = fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, 'utf8')) : {}
+const regressions = []
+const improvements = []
+for (const [file, now] of Object.entries(counts)) {
+  const before = baseline[file] ?? { colors: 0, deepTokens: 0 }
+  if (now.colors > before.colors) regressions.push(`${file} 颜色字面量 ${before.colors} → ${now.colors}`)
+  if (now.deepTokens > before.deepTokens) regressions.push(`${file} 直接引用 --dg-* ${before.deepTokens} → ${now.deepTokens}`)
+  if (now.colors < before.colors || now.deepTokens < before.deepTokens) {
+    improvements.push(`${file} ${before.colors}/${before.deepTokens} → ${now.colors}/${now.deepTokens}`)
+  }
+}
+const totals = Object.values(counts).reduce((acc, c) => ({ colors: acc.colors + c.colors, tokens: acc.tokens + c.deepTokens }), { colors: 0, tokens: 0 })
+
+/* ══ 卡片类名必须带前缀（含连字符）════════════════════════
+ * scoped 时代可以写 `.row` / `.num`，外置后这类短名很容易与别处撞车；
+ * 规则：卡片 CSS 的顶层选择器，第一个类是 `xxx-yyy` 形式（或 is-* / desk-*）。
+ */
+const badNames = []
+for (const file of CARD_STYLE_FILES) {
+  const body = fs.readFileSync(file, 'utf8')
+  const rel = path.relative(process.cwd(), file).replace(/\\/g, '/')
+  /* 只取顶层规则的选择器：忽略 @keyframes 内部与嵌套规则 */
+  const stripped = body.replace(/:is\(\[data-card="[^"]*"\](\[data-view="[^"]*"\])?\)\s*/g, '')
+  for (const m of stripped.matchAll(/^([^@\s/][^{}]*)\{/gm)) {
+    for (const sel of m[1].split(',')) {
+      const first = sel.trim().split(/[\s>+~]/)[0]
+      if (!first.startsWith('.')) continue
+      const name = first.slice(1).split(/[.:\s]/)[0]
+      if (!name || name.startsWith('is-') || name.startsWith('desk-')) continue
+      if (!name.includes('-')) badNames.push(`${rel}  .${name}`)
+    }
+  }
+}
+
+console.log(JSON.stringify({
+  卡片样式文件: Object.keys(counts).length,
+  颜色字面量合计: totals.colors,
+  直接引用dg令牌合计: totals.tokens,
+  超出基线: regressions,
+  可下调基线: improvements.slice(0, 10),
+  未加前缀的类名: [...new Set(badNames)],
+  通用样式文件名: vagueStyleFiles,
+}, null, 2))
+
+if (regressions.length) {
+  console.error('\n卡片样式守卫未通过：新增了颜色字面量或旧令牌引用（卡片样式只允许 --c-* 令牌）')
+  process.exit(1)
+}
+if (vagueStyleFiles.length) {
+  console.error("\n卡片样式文件名不规范：请改成 <Component>.css（不要用 styles.css）")
+  process.exit(1)
+}
+if (badNames.length) {
+  console.error('\n卡片类名守卫未通过：卡片 CSS 的类名必须带本卡前缀（如 qn- / wx- / cal-）')
+  process.exit(1)
+}
+if (improvements.length) console.log(`\n提示：${improvements.length} 个文件的计数低于基线，可跑 --write-baseline 收紧`)
 if (violations.length) {
   console.error('\n全局样式命名守卫未通过：新类名必须以 desk- 开头（避免与其它插件/思源自带类重名）')
   process.exit(1)
@@ -57,4 +152,4 @@ if (violations.length) {
 if (staleLegacy.length) {
   console.log(`\n提示：白名单里有 ${staleLegacy.length} 个已不存在的类名，可以删掉：${staleLegacy.join(', ')}`)
 }
-console.log(`OK 全局样式命名收敛：${firstClasses.size} 个首层类名，未加前缀的新增 0 个`)
+console.log(`OK 全局样式命名收敛：${firstClasses.size} 个首层类名；卡片样式 颜色字面量 ${totals.colors} / 旧令牌 ${totals.tokens}（未超基线）`)

@@ -1,7 +1,7 @@
 <template>
   <section class="about desk-set-page">
     <header class="about-head">
-      <h2 class="desk-set-h2">{{ t('ui.about.title') }}</h2>
+      <h2 class="desk-set-h2">{{ t('common.about') }}</h2>
       <GlassButton text :icon="ExternalLink" :label="LOG_LABEL" @click="openLog" />
     </header>
     <article class="about-body" v-html="html" />
@@ -131,7 +131,7 @@ const html = computed(() => toHtml(text.value))
   min-height: 0;
   overflow-y: auto;
   padding-right: var(--desk-sp-2);
-  color: color-mix(in srgb, var(--dg-ink) 82%, transparent);
+  color: color-mix(in srgb, var(--c-ink) 82%, transparent);
   font-size: var(--desk-fs-body);
   line-height: 1.75;
 }
@@ -140,14 +140,14 @@ const html = computed(() => toHtml(text.value))
   margin: 0 0 var(--desk-sp-3);
   font-size: var(--desk-fs-lg);
   font-weight: 600;
-  color: var(--dg-ink);
+  color: var(--c-ink);
 }
 
 .about-body :deep(h2) {
   margin: var(--desk-sp-4) 0 var(--desk-sp-2);
   font-size: var(--desk-fs-body);
   font-weight: 600;
-  color: var(--dg-ink);
+  color: var(--c-ink);
 }
 
 .about-body :deep(h3),
@@ -155,7 +155,7 @@ const html = computed(() => toHtml(text.value))
   margin: var(--desk-sp-3) 0 var(--desk-sp-1h);
   font-size: var(--desk-fs-caption);
   font-weight: 600;
-  color: var(--dg-ink);
+  color: var(--c-ink);
 }
 
 .about-body :deep(p) {
@@ -175,42 +175,42 @@ const html = computed(() => toHtml(text.value))
 .about-body :deep(code) {
   padding: 1px 4px;
   border-radius: var(--desk-r-xs);
-  background: color-mix(in srgb, var(--dg-ink) 7%, transparent);
+  background: color-mix(in srgb, var(--c-ink) 7%, transparent);
   font-size: var(--desk-fs-caption);
 }
 
 .about-body :deep(pre) {
   margin: 0 0 var(--desk-sp-2);
   padding: var(--desk-sp-2);
-  border: 1px solid var(--dg-content-rim);
+  border: 1px solid var(--c-content-rim);
   border-radius: var(--desk-r-md);
-  background: var(--dg-content-fill);
+  background: var(--c-content-fill);
   font-size: var(--desk-fs-caption);
   line-height: 1.6;
   white-space: pre-wrap;
 }
 
 .about-body :deep(a) {
-  color: var(--dg-primary);
+  color: var(--c-primary);
   text-decoration: none;
 }
 
 .about-body :deep(b) {
   font-weight: 600;
-  color: var(--dg-ink);
+  color: var(--c-ink);
 }
 
 .about-body :deep(.tr) {
   font-family: var(--b3-font-family-code, ui-monospace, monospace);
   font-size: var(--desk-fs-2xs);
   white-space: pre-wrap;
-  color: var(--dg-field-muted);
+  color: var(--c-field-muted);
 }
 
 .about-body :deep(hr) {
   height: 1px;
   margin: var(--desk-sp-3) 0;
   border: 0;
-  background: var(--dg-track);
+  background: var(--c-track);
 }
 </style>

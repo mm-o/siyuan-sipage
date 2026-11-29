@@ -1,6 +1,6 @@
 <template>
   <div class="desk-set-page">
-    <h2 class="desk-set-h2">{{ t('ui.cards.title') }}</h2>
+    <h2 class="desk-set-h2">{{ t('common.cardSettings') }}</h2>
     <p class="desk-set-p">{{ t('ui.cards.intro') }}</p>
 
     <div class="desk-set-group">
@@ -10,7 +10,7 @@
     </div>
 
     <div class="desk-set-group">
-      <h4 class="desk-set-group-title">{{ t('ui.cards.groupLayout') }}</h4>
+      <h4 class="desk-set-group-title">{{ t('common.layout') }}</h4>
       <Slider v-model="a.cell" :label="t('ui.cards.cell')" :min="CELL_MIN" :max="CELL_MAX" :step="1" suffix="px" :default-value="D.cell" />
     </div>
 
@@ -26,7 +26,7 @@
     </div>
 
     <div class="desk-set-group">
-      <h4 class="desk-set-group-title">{{ t('ui.cards.groupCard') }}</h4>
+      <h4 class="desk-set-group-title">{{ t('common.card') }}</h4>
       <Slider v-model="a.radius" :label="t('ui.cards.radius')" :min="0" :max="32" :step="2" suffix="px" :default-value="D.radius" />
       <Slider v-model="a.blur" :label="t('ui.cards.blur')" :min="0" :max="40" :step="2" suffix="px" :default-value="D.blur" />
       <Slider v-model="a.opacity" :label="t('ui.cards.opacity')" :min="0.15" :max="1" :step="0.02" suffix="%" :scale="100" :default-value="D.opacity" />
@@ -40,11 +40,11 @@
     </div>
 
     <div class="desk-set-group">
-      <h4 class="desk-set-group-title">{{ t('ui.cards.groupWallpaper') }}</h4>
+      <h4 class="desk-set-group-title">{{ t('common.wallpaper') }}</h4>
       <p v-if="isTheme" class="desk-hint">{{ t('ui.cards.themeHint') }}</p>
       <template v-else>
-        <Slider v-model="wallpaper.blur" :label="t('ui.cards.wallBlur')" :min="0" :max="24" suffix="px" />
-        <Slider v-model="wallpaper.mask" :label="t('ui.cards.wallMask')" :min="0" :max="0.8" :step="0.02" suffix="%" :scale="100" />
+        <Slider v-model="wallpaper.blur" :label="t('common.blur')" :min="0" :max="24" suffix="px" />
+        <Slider v-model="wallpaper.mask" :label="t('common.mask')" :min="0" :max="0.8" :step="0.02" suffix="%" :scale="100" />
       </template>
     </div>
   </div>

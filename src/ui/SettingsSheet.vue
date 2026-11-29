@@ -97,8 +97,8 @@
         <p v-else-if="current === 'cards'" class="desk-set-side-hint">{{ t('ui.set.cardsHint') }}</p>
 
         <dl v-if="current === 'wallpaper'" class="desk-set-stats">
-          <div><dt>{{ t('ui.set.statBlur') }}</dt><dd>{{ isTheme ? "—" : wallpaper.blur }}</dd></div>
-          <div><dt>{{ t('ui.set.statMask') }}</dt><dd>{{ isTheme ? "—" : `${Math.round(wallpaper.mask * 100)}%` }}</dd></div>
+          <div><dt>{{ t('common.blur') }}</dt><dd>{{ isTheme ? "—" : wallpaper.blur }}</dd></div>
+          <div><dt>{{ t('common.mask') }}</dt><dd>{{ isTheme ? "—" : `${Math.round(wallpaper.mask * 100)}%` }}</dd></div>
           <div><dt>{{ t('ui.set.statPlaced') }}</dt><dd>{{ desk.cards.length }}</dd></div>
         </dl>
 
@@ -142,10 +142,10 @@ const props = defineProps<{ tab?: string; origin?: DOMRect | null }>()
 const open = defineModel<boolean>("open", { required: true })
 
 const SECTIONS = [
-  { label: t("ui.set.tabWallpaper"), value: "wallpaper", component: WallpaperPanel, icon: ImageIcon },
-  { label: t("ui.set.tabCards"), value: "cards", component: CardsPanel, icon: SlidersHorizontal },
-  { label: t("ui.set.tabLibrary"), value: "library", component: LibraryPanel, icon: Grid2x2, badge: String(CARDS.length) },
-  { label: t("ui.set.tabAbout"), value: "about", icon: Info },
+  { label: t("common.wallpaper"), value: "wallpaper", component: WallpaperPanel, icon: ImageIcon },
+  { label: t("common.cardSettings"), value: "cards", component: CardsPanel, icon: SlidersHorizontal },
+  { label: t("common.cardLibrary"), value: "library", component: LibraryPanel, icon: Grid2x2, badge: String(CARDS.length) },
+  { label: t("common.about"), value: "about", icon: Info },
 ]
 
 const current = ref(props.tab || "wallpaper")
@@ -457,10 +457,10 @@ function resetAll() {
 @media (hover: none) { .desk-set-fav-x { opacity: 1; } }
 
 .desk-set-preview-card {
-  --dg-surface-fill: var(--dg-card-fill);
-  --dg-surface-radius: var(--desk-r-card);
-  --dg-surface-blur: var(--desk-blur-regular);
-  --dg-surface-shadow: 0 6px 18px rgb(12 28 48 / calc(var(--desk-card-shadow, .34) * .5));
+  --c-surface: var(--c-panel-fill);
+  --c-surface-radius: var(--desk-r-card);
+  --c-surface-blur: var(--desk-blur-regular);
+  --c-surface-shadow: 0 6px 18px rgb(12 28 48 / calc(var(--desk-card-shadow, .34) * .5));
   display: flex;
   flex-direction: column;
   gap: 5px;

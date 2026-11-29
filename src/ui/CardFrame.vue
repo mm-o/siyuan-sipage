@@ -3,6 +3,12 @@
     ref="frameRef"
     class="frame desk-surface"
     :class="[`is-${tier}`, { 'is-big': big, 'is-solid': solid }]"
+    :data-skeleton="def?.skeleton"
+    :data-scope="shell.scope"
+    :data-surface="shell.frame"
+    :data-content="shell.content"
+    :data-card="cardId"
+    data-view="card"
     @click.stop="onClick"
     @contextmenu.prevent.stop="openMenu($event)"
   >
@@ -28,6 +34,7 @@
 import { computed, ref } from "vue"
 import { Menu } from "siyuan"
 import { getCard } from "@/core/registry"
+import { shellOf } from "@/ui/shell"
 import { t } from "@/core/i18n"
 
 /** preview=true 时只做静态展示（设置里的卡片预览用），不渲染悬浮控件、不弹菜单 */
@@ -53,9 +60,10 @@ const tier = computed(() => {
   return "square"
 })
 const big = computed(() => props.w * props.h >= 8)
-/** 信息卡使用较厚的玻璃面，保留文字对比度。 */
-const solid = computed(() => def.value?.surface === "solid")
-/** 卡片只做一件事：点开详情（全屏在详情里）。 */
+/** 外壳由「视觉骨架」派生（`ui/shell.ts`）：材质只换令牌值，不在这里按卡写特例 */
+const shell = computed(() => ({ ...shellOf(def.value), scope: def.value?.scope ?? "full" }))
+/** 厚实卡面（列表/数字/文档）沿用既有 `is-solid` 类名与样式，视觉不变 */
+const solid = computed(() => shell.value.frame === "opaque")
 /** 卡片只做一件事：点一下打开详情（全屏在详情里） */
 const can = computed(() => ({ expand: !props.preview }))
 const frameRef = ref<HTMLElement>()
@@ -95,10 +103,10 @@ function anchorOf(target: EventTarget | null) {
   min-height: 0;
   overflow: hidden;
   cursor: pointer;
-  --dg-surface-radius: var(--desk-r-card);
-  --dg-surface-fill: var(--dg-card-fill);
-  --dg-surface-blur: var(--desk-blur-regular);
-  --dg-surface-shadow: 0 6px 18px rgb(12 28 48 / calc(var(--desk-card-shadow, .34) * .5));
+  --c-surface-radius: var(--desk-r-card);
+  --c-surface: var(--c-panel-fill);
+  --c-surface-blur: var(--desk-blur-regular);
+  --c-surface-shadow: 0 6px 18px rgb(12 28 48 / calc(var(--desk-card-shadow, .34) * .5));
 }
 
 .body {
@@ -109,7 +117,7 @@ function anchorOf(target: EventTarget | null) {
 }
 
 /* 信息卡使用同一材质的高可读变体。 */
-.frame.is-solid { --dg-surface-fill: var(--dg-card-regular); }
+.frame.is-solid { --c-surface: var(--c-surface-solid); }
 
 /* 框架约定：卡槽里的卡片必须铺满（第三方/搬来的卡片常忘记写 100%） */
 .body > * {

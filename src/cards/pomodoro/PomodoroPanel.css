@@ -1,0 +1,89 @@
+/* 由 PomodoroPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="pomodoro"][data-view="detail"]) */
+:is([data-card="pomodoro"][data-view="detail"]) .pm-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-detail-pad);
+  min-height: 0;
+  overflow: auto;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-pane.is-left {
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+}
+/* 选了背景图：环里仍是白底（时间可读），环外文字转白 */:is([data-card="pomodoro"][data-view="detail"]) .pm-pane.is-cover .pm-ring span,
+:is([data-card="pomodoro"][data-view="detail"]) .pm-pane.is-cover .pm-ring + * {
+  color: #fff;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-pane.is-right {
+  flex: 0 0 320px;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-ring {
+  width: min(46cqh, 220px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(var(--desk-accent) calc(var(--pm-p) * 360deg), color-mix(in srgb, var(--desk-text) 8%, transparent) 0);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-ring b {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+  background: var(--desk-surface);
+  width: 78%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-ring span {
+  position: absolute;
+  margin-top: 84px;
+  font-size: var(--desk-fs-caption);
+  color: var(--desk-text-2);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-sp-1h);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-title {
+  margin: var(--desk-sp-1) 0 0;
+  font-size: var(--desk-fs-caption);
+  color: var(--desk-text-3);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-covers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--desk-sp-1);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-cover {
+  height: 32px;
+  border-radius: var(--desk-r-md);
+  border: 1px solid var(--desk-stroke);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-cover.is-on {
+  outline: var(--desk-ring);
+  outline-offset: 1px;
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1);
+  font-size: var(--desk-fs-sm);
+  color: var(--desk-text-2);
+}
+:is([data-card="pomodoro"][data-view="detail"]) .pm-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+}

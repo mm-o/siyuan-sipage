@@ -166,13 +166,15 @@ pnpm install --frozen-lockfile
 pnpm build           # dist/ and package.zip
 pnpm dev             # watch build into the plugin dir from .env
 pnpm dev:reload      # build, copy, then ask SiYuan to reload the UI
-pnpm check           # types / unused symbols / layering / breakpoints / i18n keys / dist
-pnpm check:browser   # build the harness and run the isolated browser suites
+pnpm check           # types / layering / card contract / performance / breakpoints / i18n / styles / dist
+pnpm check:browser   # build the harness and run the isolated browser suites (13 scripts)
 ```
 
-Copy `.env.example` to `.env` and set the workspace path (Windows accepts forward slashes, e.g. `E:/sy`). `dev:reload` reads `SIYUAN_URL` / `SIYUAN_TOKEN` or script flags; browser suites use system Edge unless `EDGE_PATH` is set.
+Copy `.env.example` to `.env` and set the workspace path (Windows accepts forward slashes, e.g. `E:/sy`). `dev:reload` reads `SIYUAN_URL` / `SIYUAN_TOKEN` or script flags; browser suites use system Edge unless `EDGE_PATH` (or `SIPAGE_BROWSER`) is set, and fall back to Playwright's Chromium when Edge is absent (CI does this).
 
-Layout: `src/core` (state / images / registry), `src/cards` (16 cards), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (the single global stylesheet).
+**Before every release**, run the 2-minute real-SiYuan smoke checklist in [`docs/SMOKE.md`](docs/SMOKE.md) — the browser suites run against mocks and cannot catch real-app issues.
+
+Layout: `src/core` (state / schema migrations / images / registry), `src/cards` (17 cards, styles in per-card CSS), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (global tokens + shared components).
 
 ## Releasing and listing in the bazaar
 

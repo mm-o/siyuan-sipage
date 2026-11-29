@@ -79,15 +79,15 @@ function ensureGlassFilters() {
     svg.append(filter)
   }
   document.body.prepend(svg)
-  for (const name of ["icon", "pill"]) document.documentElement.style.setProperty(`--dg-${name}-filter`, `url(${JSON.stringify(`${location.href.split("#")[0]}#desk-glass-${name}`)})`)
+  for (const name of ["icon", "pill"]) document.documentElement.style.setProperty(`--c-${name}-filter`, `url(${JSON.stringify(`${location.href.split("#")[0]}#desk-glass-${name}`)})`)
 }
 
 function glassPointer(e: PointerEvent) {
   if (e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return
   const button = e.currentTarget as HTMLElement
   const rect = button.getBoundingClientRect()
-  button.style.setProperty("--dg-light-x", `${Math.round((e.clientX - rect.left) / rect.width * 100)}%`)
-  button.style.setProperty("--dg-light-y", `${Math.round((e.clientY - rect.top) / rect.height * 100)}%`)
+  button.style.setProperty("--c-light-x", `${Math.round((e.clientX - rect.left) / rect.width * 100)}%`)
+  button.style.setProperty("--c-light-y", `${Math.round((e.clientY - rect.top) / rect.height * 100)}%`)
 }
 
 export const GlassButton = defineComponent({
@@ -134,8 +134,8 @@ export const GlassButton = defineComponent({
         onPointermove: glassPointer,
         onPointerleave: (e: PointerEvent) => {
           const button = e.currentTarget as HTMLElement
-          button.style.removeProperty("--dg-light-x")
-          button.style.removeProperty("--dg-light-y")
+          button.style.removeProperty("--c-light-x")
+          button.style.removeProperty("--c-light-y")
         },
       }, [
         h("span", { class: "gb-lens", "aria-hidden": "true" }),

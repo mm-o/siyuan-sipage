@@ -13,7 +13,7 @@
         <GlassField v-model="draft.date" :label="t('card.countdown.dateLabel')" type="date" />
       </label>
       <div class="cd-field">
-        <span class="cd-field-label">{{ t("card.countdown.fieldCategory") }}</span>
+        <span class="cd-field-label">{{ t("common.category") }}</span>
         <div class="cd-chips">
           <button
             v-for="cat in EVENT_CATEGORIES"
@@ -37,7 +37,7 @@
         <GlassSwitch v-model="draft.lunar" :label="t('card.countdown.lunarSwitch')" />
       </div>
       <div class="cd-field-row">
-        <span class="cd-field-label">{{ t("card.countdown.pinned") }}</span>
+        <span class="cd-field-label">{{ t("common.pinned") }}</span>
         <GlassSwitch v-model="draft.pinned" :label="t('card.countdown.pinSwitch')" />
       </div>
     </div>
@@ -68,7 +68,7 @@
           <span class="cd-meta-val">{{ repeatText(current.event) }}</span>
         </div>
         <div class="cd-meta-row">
-          <span class="cd-meta-key">{{ t("card.countdown.pinned") }}</span>
+          <span class="cd-meta-key">{{ t("common.pinned") }}</span>
           <GlassSwitch :model-value="current.event.pinned" :label="t('card.countdown.pinSwitch')" @update:model-value="togglePinned(current.event.id)" />
         </div>
       </div>
@@ -106,6 +106,7 @@ import {
   type CountdownEvent,
   type CountdownUnit,
 } from "./countdown"
+import "./CountdownDetail.css"
 
 const props = defineProps<{
   current: { event: CountdownEvent; prefix: string; value: number; unit: string; dateText: string } | null
@@ -150,186 +151,3 @@ const removeSelected = () => emit("remove")
 const togglePinned = (id: string) => emit("pin", id)
 </script>
 
-<style scoped>
-  .cd-detail-inner {
-  flex: 0 0 var(--desk-detail-w);
-  width: var(--desk-detail-w);
-  display: flex;
-  flex-direction: column;
-  }
-
-  .cd-detail-head {
-  flex: none;
-  height: 128px;
-  background-color: color-mix(in srgb, var(--desk-accent) 10%, transparent);
-  background-size: cover;
-  background-position: center;
-  }
-
-  .cd-detail-back {
-  display: none;
-  flex: none;
-  align-self: flex-start;
-  margin: var(--desk-sp-2);
-  }
-
-  .cd-detail-body {
-  flex: 1 1 auto;
-  padding: var(--desk-sp-3) 16px;
-  }
-
-  .cd-detail-title {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-2);
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  }
-
-  .cd-detail-prefix {
-  flex: none;
-  font-size: var(--desk-fs-sm);
-  font-weight: 400;
-  color: var(--desk-text-2);
-  }
-
-  .cd-detail-days {
-  display: flex;
-  align-items: baseline;
-  gap: var(--desk-sp-0);
-  margin: 0 0 4px;
-  line-height: 1;
-  color: var(--desk-accent);
-  }
-
-  .cd-detail-days b {
-  font-size: 40px;
-  font-weight: 700;
-  }
-
-  .cd-detail-days span {
-  margin: 0 8px 0 2px;
-  font-size: 16px;
-  font-weight: 500;
-  }
-
-  .cd-detail-date {
-  margin: 0 0 12px;
-  font-size: var(--desk-fs-sm);
-  color: var(--desk-text-2);
-  }
-
-  .cd-unit-tabs {
-  margin-bottom: var(--desk-sp-4);
-  }
-
-  .cd-meta {
-  font-size: var(--desk-fs-sm);
-  }
-
-  .cd-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--desk-sp-3);
-  padding: var(--desk-sp-1h) 0;
-  border-bottom: 1px solid var(--desk-stroke);
-  }
-
-  .cd-meta-key {
-  color: var(--desk-text-2);
-  }
-
-  .cd-meta-val {
-  color: var(--desk-text);
-  }
-
-  .cd-foot {
-  flex: none;
-  display: flex;
-  gap: var(--desk-sp-2);
-  padding: var(--desk-sp-3);
-  border-top: 1px solid var(--desk-stroke);
-  }
-
-  .cd-detail-empty {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--desk-sp-3);
-  padding: 0 24px;
-  text-align: center;
-  color: var(--desk-text-2);
-  opacity: 0.8;
-  }
-
-  .cd-detail-empty p {
-  margin: 0;
-  font-size: var(--desk-fs-lg);
-  }
-
-  .cd-form {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  }
-
-  .cd-back {
-  flex: none;
-  align-self: flex-start;
-  margin: var(--desk-sp-2);
-  }
-
-  .cd-form-body {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 16px;
-  }
-
-  .cd-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1h);
-  }
-
-  .cd-field-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--desk-sp-3);
-  }
-
-  .cd-field-label {
-  font-size: var(--desk-fs-body);
-  color: var(--desk-text-2);
-  }
-
-  .cd-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--desk-sp-1h);
-  }
-
-  .cd-btn--grow {
-  flex: 1 1 auto;
-  }
-  .cd-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--desk-sp-1);
-  height: 30px;
-  padding: 0 10px;
-  font: inherit;
-  font-size: var(--desk-fs-sm);
-  }
-</style>

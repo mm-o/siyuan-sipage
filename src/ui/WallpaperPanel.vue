@@ -1,6 +1,6 @@
 <template>
   <div class="desk-panel desk-set-page">
-    <h2 class="desk-set-h2">{{ t("ui.wall.title") }}</h2>
+    <h2 class="desk-set-h2">{{ t("common.wallpaper") }}</h2>
     <p class="desk-set-p">{{ t("ui.wall.desc") }}</p>
 
     <!-- 来源统一选择：图标与来源一一对应，同一尺寸同一线宽 -->
@@ -484,7 +484,7 @@ const isActive = (c: string) => c.toLowerCase() === wallpaper.value.toLowerCase(
 
 /* 选中态交给全局的玻璃高亮规则，这里只把文字提到最亮 */
 .source.is-active {
-  color: var(--dg-ink);
+  color: var(--c-ink);
 }
 
 /* 图标位：只有图标本身，不做圆角底衬；选中跟着变色 */

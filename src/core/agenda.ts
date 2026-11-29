@@ -68,6 +68,12 @@ if (typeof window !== "undefined") window.setInterval(() => { tick.value += 1 },
 
 const parts = (key: string) => key.split("-").map(Number)
 
+/** `2026-11-29` → 本地零点 Date（日期键的唯一反解，卡片不要各写一份） */
+export function keyDate(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number)
+  return new Date(y, (m || 1) - 1, d || 1)
+}
+
 export function weekdayOf(key: string) {
   const [y, m, d] = parts(key)
   return weekdayFull(new Date(y, m - 1, d).getDay())
@@ -76,7 +82,7 @@ export function weekdayOf(key: string) {
 /** 人类可读的日期：今天 / 明天 / 昨天 / 12月5日 / 2027年1月1日 */
 export function dayLabel(key: string) {
   if (key === todayKey()) return t("common.today")
-  if (key === dayKey(1)) return t("core.date.tomorrow")
+  if (key === dayKey(1)) return t("common.tomorrow")
   if (key === dayKey(-1)) return t("core.date.yesterday")
   const [y, m, d] = parts(key)
   return y === new Date().getFullYear() ? t("core.date.md", { m, d }) : t("core.date.full", { y, m, d })

@@ -5,7 +5,7 @@
  * - 钉住了就用钉住的那篇；否则只"查"今天有没有日记（`peekDaily`，不创建）。
  * - 刷新靠换 key 重挂：appendBlock 之后 Protyle 手里的块是旧的，重挂最省事也最可靠。
  */
-import { ref } from "vue"
+import { nextTick, ref } from "vue"
 import { peekDaily } from "@/core/dailyNote"
 import { quickNoteOf } from "./quicknote"
 
@@ -32,7 +32,17 @@ export function useNoteDoc(uid: string) {
     renderKey.value += 1
   }
 
+  /**
+   * 写完的统一动作：重挂 → 等 DOM → 滚到末尾。
+   * 卡片与详情都只需要 `@written="revealEnd(pane)"`，不要再各写一遍 nextTick + scrollToEnd。
+   */
+  async function revealEnd(pane?: { scrollToEnd?: () => void } | null) {
+    await refresh()
+    await nextTick()
+    pane?.scrollToEnd?.()
+  }
+
   void resolve()
 
-  return { state, docId, renderKey, refresh }
+  return { state, docId, renderKey, refresh, revealEnd }
 }

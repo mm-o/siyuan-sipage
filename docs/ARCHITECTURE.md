@@ -2,7 +2,7 @@
 
 原则：保留清楚的职责边界；共享真实重复的行为，不为行数把不同功能强行合并。
 
-> 卡片要往哪里长、新卡按什么清单落地，见 **[ROADMAP.md](ROADMAP.md)**（含与其他主页类插件的逐组件对照与分阶段验收标准）。
+> 卡片要往哪里长、新卡按什么清单落地，见 **[ROADMAP.md](ROADMAP.md)**；呈现层（卡片定义 / 语义部件 / 外壳令牌）怎么分三层演进，见 **[CARD-SYSTEM.md](CARD-SYSTEM.md)**（自主设计）与 **[PRESENTATION.md](PRESENTATION.md)**（对照分析）（含与其他主页类插件的逐组件对照与分阶段验收标准）。
 
 ## 目录与职责
 
@@ -11,7 +11,8 @@ src/index.ts             插件注册：存储、页签、顶栏、命令
 src/core/
   util.ts                共用底座：post()/sql() 内核出口、pad() 与正文块类型 BODY_TYPES
   i18n.ts                语言与词条出口：t() 是唯一的文案入口，语言在启动时定一次
-  registry.ts            16 种卡片、组件、材质、尺寸约束的唯一装配点
+  card.ts                卡片契约：CardSpec / kind / skeleton / scope / placements / states / card()
+  registry.ts            17 种卡片的唯一装配点：每张卡一条 card({...})
   store.ts               状态与存储的唯一入口：桌面/壁纸/外观/领域数据/各卡状态、petal 读写、派生缓存、网格排版
   image.ts               图片清单、跨域代理、壁纸样式、图片收藏文件
   daily.ts               每日内容的共享序列、背景与翻页
@@ -22,7 +23,11 @@ src/ui/
   DeskShell.vue          画布、面板组装、整理入口、每卡一个详情弹窗与全屏宿主
   DeskClock.vue          桌面大时间：分钟刷新、日期、样式、生命周期
   arrange.ts             指针/键盘移动缩放、fitDims 唯一尺寸约束
-  CardFrame.vue          卡片材质、形状类、原生菜单、详情/全屏事件
+  shell.ts               外壳表：骨架 → 材质 / 滚动边界（加一套材质只改这里与令牌表）
+  observe.ts             全插件唯一的 ResizeObserver：卡片订阅，不自己 new
+  visible.ts             卡片可见性：桌面按滚动位置算，卡片只读（useCardVisible）
+  CardBoundary.vue       错误边界：单卡抛错只降级它自己（含重试）
+  CardFrame.vue          卡片外壳：读 shell.ts 派生材质、形状类、原生菜单、详情/全屏事件
   Sheet.vue              统一标题栏、弹层、钉住、顶栏拖动/四角缩放与 FLIP
   MiniCalendar.vue       可复用月格：月份切换 / 周首 / 今天 / 日程点，尺寸全用 em
   protyle.ts             Protyle 挂载：只读与就地编辑（含提示菜单出弹层）
@@ -85,6 +90,8 @@ src/styles/index.css     设计令牌、共享控件、设置骨架、整理模�
 - 内嵌保留 `data-size` 标识，并解析为 `w/h` 传给组件。
 
 ## 状态与资源
+
+样式令牌只有两套：`--c-*`（颜色 / 面 / 字段 / 圆角 / 阴影）与 `--desk-*`（布局 / 字号 / 层级 / 动效）；卡片只允许引用 `--c-*`。
 
 `store.ts` 的 reactive 是状态来源；思源插件存储通过 `loadData/saveData` 读取与防抖写入。先完成启动读取，再允许写盘。桌面、壁纸、外观、天气地点、倒数日与各卡状态（含 `persisted()` 的 agenda / docstats / pomodoro）**全部**走思源 petal，跟工作空间一起同步。
 

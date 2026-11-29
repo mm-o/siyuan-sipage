@@ -1,6 +1,5 @@
-/* ── 卡片 ───────────────────────────────────────────── */
-
-.qn-card {
+/* 卡片 / 详情 / 输入条共用（阶段 4 统一命名） */
+/* ── 卡片 ───────────────────────────────────────────── */:is([data-card="quicknote"]) .qn-card {
   display: flex;
   flex-direction: column;
   gap: var(--desk-sp-1h);
@@ -8,8 +7,7 @@
   padding: var(--desk-sp-2h);
   min-height: 0;
 }
-
-.qn-head {
+:is([data-card="quicknote"]) .qn-head {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
@@ -17,20 +15,16 @@
   font-size: var(--desk-fs-caption);
   color: var(--desk-text-3);
 }
-
-.qn-target {
+:is([data-card="quicknote"]) .qn-target {
   flex: 1 1 auto;
   min-width: 0;
   color: var(--desk-text-2);
 }
-
-.qn-count {
+:is([data-card="quicknote"]) .qn-count {
   flex: none;
   font-variant-numeric: tabular-nums;
 }
-
-/* 输入条（卡片与详情共用） */
-.qn-compose {
+/* 输入条（卡片与详情共用） */:is([data-card="quicknote"]) .qn-compose {
   position: relative;
   z-index: 2;
   display: flex;
@@ -38,27 +32,31 @@
   gap: var(--desk-sp-1h);
   min-width: 0;
 }
-.qn-form {
+:is([data-card="quicknote"]) .qn-form {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1);
   min-width: 0;
   cursor: text;
 }
-
-.qn-input {
+/* 输入条跟随主题：用文字色的淡膜，而不是固定白色（原生 / MD3 材质下也不会变纯白） */:is([data-card="quicknote"]) .qn-input {
   flex: 1 1 auto;
   min-width: 0;
+  --c-field-fill: color-mix(in srgb, var(--desk-text) 6%, transparent);
+  --c-field-rim: color-mix(in srgb, var(--desk-text) 14%, transparent);
 }
-
-/* 三个写入动作：点哪个就用哪种写法直接落盘，当前高亮的那个是回车会用的 */
-.qn-acts {
+/* 三个写入动作：点哪个就用哪种写法直接落盘，当前高亮的那个是回车会用的 *//* 原生 / MD3 材质会把输入框换成不透明面（甚至换上思源的 b3-text-field），
+   快速记录的输入条要始终跟随主题，所以直接按 qn-input 覆盖成 --c-field 淡膜 */[data-card="quicknote"] .qn-input.qn-input {
+  border-color: var(--c-field-rim);
+  background: var(--c-field-fill);
+  color: var(--desk-text);
+}
+:is([data-card="quicknote"]) .qn-acts {
   display: flex;
   gap: 4px;
   min-width: 0;
 }
-
-.qn-act {
+:is([data-card="quicknote"]) .qn-act {
   display: inline-flex;
   flex: 1 1 0;
   align-items: center;
@@ -77,31 +75,23 @@
   white-space: nowrap;
   cursor: pointer;
 }
-
-.qn-act:hover:not(:disabled) {
+:is([data-card="quicknote"]) .qn-act:hover:not(:disabled) {
   background: color-mix(in srgb, var(--desk-text) 11%, transparent);
   color: var(--desk-text);
 }
-
-.qn-act.is-on {
+:is([data-card="quicknote"]) .qn-act.is-on {
   background: color-mix(in srgb, var(--desk-accent) 16%, transparent);
   color: var(--desk-accent);
 }
-
-
-.qn-act svg {
+:is([data-card="quicknote"]) .qn-act svg {
   flex: none;
 }
-
-/* ── 详情：左「写到哪」/ 右「文档本体」─────────────── */
-
-.qnp {
+/* ── 详情：左「写到哪」/ 右「文档本体」─────────────── */:is([data-card="quicknote"]) .qnp {
   display: flex;
   height: 100%;
   min-height: 0;
 }
-
-.qnp-col {
+:is([data-card="quicknote"]) .qnp-col {
   display: flex;
   flex-direction: column;
   gap: var(--desk-sp-1h);
@@ -109,49 +99,40 @@
   min-height: 0;
   overflow: auto;
 }
-
-.qnp-col.is-left {
+:is([data-card="quicknote"]) .qnp-col.is-left {
   flex: 0 0 264px;
 }
-
-.qnp-col.is-right {
+:is([data-card="quicknote"]) .qnp-col.is-right {
   flex: 1 1 auto;
 }
-
-.qnp-sub {
+:is([data-card="quicknote"]) .qnp-sub {
   margin: 0;
 }
-
-.qnp-target {
+:is([data-card="quicknote"]) .qnp-target {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1);
   min-width: 0;
 }
-
-.qnp-target-name {
+:is([data-card="quicknote"]) .qnp-target-name {
   flex: 1 1 auto;
   min-width: 0;
   font-size: var(--desk-fs-body);
 }
-
-.qnp-tag {
+:is([data-card="quicknote"]) .qnp-tag {
   flex: none;
   font-size: var(--desk-fs-caption);
   color: var(--desk-text-3);
 }
-
-.qnp-search {
+:is([data-card="quicknote"]) .qnp-search {
   display: flex;
   gap: var(--desk-sp-1h);
 }
-
-.qnp-input {
+:is([data-card="quicknote"]) .qnp-input {
   flex: 1 1 auto;
   min-width: 0;
 }
-
-.qnp-list {
+:is([data-card="quicknote"]) .qnp-list {
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -160,8 +141,7 @@
   list-style: none;
   overflow: auto;
 }
-
-.qnp-item {
+:is([data-card="quicknote"]) .qnp-item {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
@@ -171,16 +151,13 @@
   font-size: var(--desk-fs-sm);
   cursor: pointer;
 }
-
-.qnp-item:hover {
+:is([data-card="quicknote"]) .qnp-item:hover {
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
 }
-
-.qnp-item.is-on {
+:is([data-card="quicknote"]) .qnp-item.is-on {
   color: var(--desk-accent);
 }
-
-.qnp-ic {
+:is([data-card="quicknote"]) .qnp-ic {
   display: grid;
   place-items: center;
   width: 22px;
@@ -190,18 +167,14 @@
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
   color: var(--desk-text-2);
 }
-
-.qnp-name {
+:is([data-card="quicknote"]) .qnp-name {
   flex: 1 1 auto;
   min-width: 0;
 }
-
-.qnp-empty {
+:is([data-card="quicknote"]) .qnp-empty {
   margin-top: var(--desk-sp-2);
 }
-
-/* 右栏：输入条 + 文档本体 */
-.qnp-doc {
+/* 右栏：输入条 + 文档本体 */:is([data-card="quicknote"]) .qnp-doc {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
@@ -209,24 +182,20 @@
   min-height: 0;
   overflow: hidden;
 }
-
-.qnp-doc-head {
+:is([data-card="quicknote"]) .qnp-doc-head {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
   padding: var(--desk-detail-pad) var(--desk-detail-pad) 0;
   min-width: 0;
 }
-
-.qnp-doc-title {
+:is([data-card="quicknote"]) .qnp-doc-title {
   flex: 1 1 auto;
   min-width: 0;
   font-size: var(--desk-fs-body);
   font-weight: 500;
 }
-
-/* 输入条：和卡片里同一个组件，这里只补弹窗的内边距与分隔线 */
-.qnp-doc-compose {
+/* 输入条：和卡片里同一个组件，这里只补弹窗的内边距与分隔线 */:is([data-card="quicknote"]) .qnp-doc-compose {
   position: relative;
   z-index: 2;
   flex: 0 0 auto;

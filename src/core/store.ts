@@ -2,6 +2,7 @@ import { reactive, ref, watch } from "vue"
 import { LunarDay } from "tyme4ts"
 import { listFavs, removeFav, saveFav } from "@/core/image"
 import { t } from "@/core/i18n"
+import { MIGRATIONS, SCHEMA_VERSION } from "@/core/schema"
 import { pad } from "@/core/util"
 
 /* ════════════════════════════════════════════════════════════
@@ -38,8 +39,7 @@ export function useStorage(d: StorageDriver | null) {
   driver = d
 }
 
-async function read<T extends object>(key: string, fallback: T): Promise<T> {
-  let saved: unknown
+async function read<T extends object>(key: string, fallback: T): Promise<T> {  let saved: unknown
   try {
     saved = await driver?.load(key)
   } catch {
@@ -63,6 +63,31 @@ function save(key: string, value: unknown) {
 }
 
 const G = globalThis as unknown as Record<string, any>
+
+/* ── 结构迁移：老字段 → 当前结构（`core/schema.ts` 定义每一步）──
+ * 只用 driver 直接读写，绕过防抖与 ready 守卫；任何一步失败就停在当前版本，绝不留半截数据。 */
+const SCHEMA_KEY = "schema"
+
+async function migrateSchema() {
+  if (!driver) return
+  try {
+    const meta = (await driver.load(SCHEMA_KEY)) as { version?: number } | undefined
+    let version = Number(meta?.version) || 0
+    if (version >= SCHEMA_VERSION) return
+    for (const step of MIGRATIONS) {
+      if (step.to <= version) continue
+      await step.run(
+        (key) => driver!.load(key),
+        (key, value) => driver!.save(key, value),
+      )
+      version = step.to
+    }
+    await driver.save(SCHEMA_KEY, { version })
+  } catch (e) {
+    /* 迁移失败不阻塞启动：卡片照旧用旧值跑，日志里留下版本与原因 */
+    console.warn("[siyuan-sipage] 结构迁移未完成，已保留旧数据", e)
+  }
+}
 
 /* ── 壁纸 ─────────────────────────────────────────────── */
 interface WallpaperState {
@@ -532,6 +557,7 @@ export function persisted<T extends object>(key: string, defaults: T): T {
 export async function bootStore() {
   if (G.__sipageBooted) return
   G.__sipageBooted = true
+  await migrateSchema()
   const [w, d, a, wx, cd, cs] = await Promise.all([
     read(LS.wallpaper, DEFAULT_WALLPAPER),
     read<DeskState>(LS.desk, { cards: [] }),

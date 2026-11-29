@@ -15,6 +15,7 @@
       plain
       :key="`${docId}-${renderKey}`"
       :id="docId"
+      :active="active"
       :empty-text="t('card.quicknote.previewEmpty')"
     />
   </div>
@@ -29,32 +30,28 @@
  *
  * 预览不做任何"自动创建"：没有日记就显示提示，渲染阶段绝不调 ensureDaily。
  */
-import { computed, nextTick, onMounted, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { t } from "@/core/i18n"
 import DocPane from "@/ui/DocPane.vue"
+import { useCardVisible } from "@/ui/visible"
 import QuickNoteComposer from "./QuickNoteComposer.vue"
 import { todayCount } from "./quicknote"
 import { useNoteDoc } from "./useNoteDoc"
-import "./styles.css"
-
+import "./QuickNote.css"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
 const uid = computed(() => props.uid || "quicknote")
-const { state, docId, renderKey, refresh } = useNoteDoc(uid.value)
+const { state, docId, renderKey, revealEnd } = useNoteDoc(uid.value)
 
 const pane = ref<InstanceType<typeof DocPane>>()
+
+const visible = useCardVisible(uid)
+/** 可见且不小于 2×4 才挂 Protyle（输入条本身很矮，先保证能看到落笔结果） */
+const active = computed(() => visible.value && (props.w ?? 2) * (props.h ?? 2) >= 8)
 
 const targetLabel = computed(() => state.target?.title || t("card.quicknote.targetToday"))
 const count = computed(() => todayCount(state))
 
-async function onWritten() {
-  await refresh()
-  await nextTick()
-  pane.value?.scrollToEnd()
-}
+const onWritten = () => revealEnd(pane.value)
 
-onMounted(async () => {
-  await nextTick()
-  pane.value?.scrollToEnd()
-})
-</script>
+onMounted(() => void revealEnd(pane.value))</script>

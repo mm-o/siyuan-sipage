@@ -1,16 +1,16 @@
 <template>
-  <div class="cal">
+  <div class="cal-root">
     <!-- 今日格（iTab CalendarDay）：日号 + 农历 + 星期 + 班/休 -->
-    <div class="day">
-      <i v-if="v.rest" class="mark">{{ t("card.calendar.restMark") }}</i>
-      <b class="num" :class="`wk${v.wk}`">{{ v.day }}</b>
-      <span class="lunar">{{ v.lunar }}</span>
-      <span class="week">{{ v.week }}</span>
-      <span v-if="today.open" class="agenda">{{ t("card.calendar.agendaOpen", { n: today.open }) }}</span>
+    <div class="cal-day">
+      <i v-if="v.rest" class="cal-mark">{{ t("card.calendar.restMark") }}</i>
+      <b class="cal-num" :class="`wk${v.wk}`">{{ v.day }}</b>
+      <span class="cal-lunar">{{ v.lunar }}</span>
+      <span class="cal-week">{{ v.week }}</span>
+      <span v-if="today.open" class="cal-agenda">{{ t("card.calendar.agendaOpen", { n: today.open }) }}</span>
     </div>
 
     <!-- 整月网格：复用 ui/MiniCalendar，够宽才出 -->
-    <MiniCalendar class="month" :month="state.month" :week-begin="state.weekBegin" />
+    <MiniCalendar class="cal-month" :month="state.month" :week-begin="state.weekBegin" />
   </div>
 </template>
 
@@ -26,7 +26,7 @@ import { t, weekdayFull } from "@/core/i18n"
 
 import MiniCalendar from "@/ui/MiniCalendar.vue"
 import { calendarOf } from "./calendar"
-
+import "./CalendarCard.css"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
 /* 每张日历卡一份：看哪个月、一周从哪天开始 */
@@ -68,99 +68,3 @@ const today = computed(() => {
 
 </script>
 
-<style scoped>
-.cal {
-  container-type: size;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  height: 100%;
-  padding: 5px;
-  overflow: hidden;
-  color: var(--desk-text);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 今日格 */
-.day {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.15em;
-  flex: 0 0 auto;
-  line-height: 1.1;
-}
-
-.num {
-  font-size: 38cqmin;
-  font-weight: 700;
-}
-
-.num.wk5,
-.num.wk6 {
-  color: var(--desk-danger);
-}
-
-.num.wk6 {
-  font-weight: 400;
-}
-
-.lunar {
-  font-size: 10cqmin;
-  color: var(--desk-text-2);
-  white-space: nowrap;
-}
-
-.week {
-  font-size: 9cqmin;
-  color: var(--desk-text-2);
-  white-space: nowrap;
-}
-
-.mark {
-  position: absolute;
-  right: -0.4em;
-  top: -0.4em;
-  padding: 0 0.15em;
-  font-size: 9cqmin;
-  font-style: normal;
-  color: #fff;
-  border-radius: 0.2em;
-  background: var(--desk-danger);
-}
-
-/* 今天还有几条没做：数字格最下面一行，小字，不抢日号 */
-.agenda {
-  font-size: 8cqmin;
-  color: var(--desk-accent);
-  white-space: nowrap;
-}
-
-/* 月历：复用 ui/MiniCalendar，只给它一个字号（其余尺寸都是 em） */
-.month {
-  display: none;
-  flex: 1 1 0;
-  min-width: 0;
-  font-size: 5.2cqmin;
-}
-@container (min-width: 200px) {
-  .day {
-    flex: 0 0 34%;
-    max-width: 34%;
-    gap: 0.1em;
-  }
-
-  .week {
-    font-size: 9cqmin;
-    color: var(--desk-text-2);
-  }
-
-  .month {
-    display: block;
-  }
-}
-</style>

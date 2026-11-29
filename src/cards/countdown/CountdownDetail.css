@@ -1,0 +1,157 @@
+/* 由 CountdownDetail.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="countdown"][data-view="detail"]) */
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-inner {
+  flex: 0 0 var(--desk-detail-w);
+  width: var(--desk-detail-w);
+  display: flex;
+  flex-direction: column;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-head {
+  flex: none;
+  height: 128px;
+  background-color: color-mix(in srgb, var(--desk-accent) 10%, transparent);
+  background-size: cover;
+  background-position: center;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-back {
+  display: none;
+  flex: none;
+  align-self: flex-start;
+  margin: var(--desk-sp-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-body {
+  flex: 1 1 auto;
+  padding: var(--desk-sp-3) 16px;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-title {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-2);
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-prefix {
+  flex: none;
+  font-size: var(--desk-fs-sm);
+  font-weight: 400;
+  color: var(--desk-text-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-days {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-0);
+  margin: 0 0 4px;
+  line-height: 1;
+  color: var(--desk-accent);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-days b {
+  font-size: 40px;
+  font-weight: 700;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-days span {
+  margin: 0 8px 0 2px;
+  font-size: 16px;
+  font-weight: 500;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-date {
+  margin: 0 0 12px;
+  font-size: var(--desk-fs-sm);
+  color: var(--desk-text-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-unit-tabs {
+  margin-bottom: var(--desk-sp-4);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-meta {
+  font-size: var(--desk-fs-sm);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--desk-sp-3);
+  padding: var(--desk-sp-1h) 0;
+  border-bottom: 1px solid var(--desk-stroke);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-meta-key {
+  color: var(--desk-text-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-meta-val {
+  color: var(--desk-text);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-foot {
+  flex: none;
+  display: flex;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3);
+  border-top: 1px solid var(--desk-stroke);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-sp-3);
+  padding: 0 24px;
+  text-align: center;
+  color: var(--desk-text-2);
+  opacity: 0.8;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-detail-empty p {
+  margin: 0;
+  font-size: var(--desk-fs-lg);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-back {
+  flex: none;
+  align-self: flex-start;
+  margin: var(--desk-sp-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-form-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1h);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--desk-sp-3);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-field-label {
+  font-size: var(--desk-fs-body);
+  color: var(--desk-text-2);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-sp-1h);
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-btn--grow {
+  flex: 1 1 auto;
+  }
+:is([data-card="countdown"][data-view="detail"]) .cd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-sp-1);
+  height: 30px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--desk-fs-sm);
+  }

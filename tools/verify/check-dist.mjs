@@ -7,7 +7,8 @@ const allow = new Set(['.js', '.css', '.json', '.png', '.webp', '.jpg', '.svg', 
 const files = fs.existsSync(dist) ? fs.readdirSync(dist, { recursive: true }).map(name => path.join(dist, name)).filter(file => fs.statSync(file).isFile()) : []
 const rel = (file) => path.relative(dist, file).replace(/\\/g, '/')
 const missing = ['index.js', 'index.css', 'plugin.json'].filter(name => !files.includes(path.join(dist, name)) || fs.statSync(path.join(dist, name)).size === 0)
-const bad = files.filter(file => !allow.has(path.extname(file).toLowerCase())).map(rel)
+/* LICENSE 没有扩展名，是唯一允许的无扩展名文件（集市与 GitHub 都只认这个名字） */
+const bad = files.filter(file => !allow.has(path.extname(file).toLowerCase()) && path.basename(file) !== 'LICENSE').map(rel)
 const entry = path.join(dist, 'index.js')
 const requires = fs.existsSync(entry) ? [...fs.readFileSync(entry, 'utf8').matchAll(/require\(["']([^"']+)["']\)/g)].map(match => match[1]) : []
 const foreign = requires.filter(name => name !== 'siyuan' && !name.startsWith('./'))
@@ -49,7 +50,7 @@ for (const key of ['displayName', 'description', 'readme']) {
 if (!Array.isArray(source.keywords) || !source.keywords.length) bazaar.push('keywords 不应为空')
 
 /* 包内必须有：入口、清单、README 两种语言、i18n 词典、许可与第三方声明 */
-for (const required of ['README.md', 'README.zh-CN.md', 'LICENSE.md', 'THIRD_PARTY_NOTICES.md', 'i18n/zh_CN.json', 'i18n/en_US.json']) {
+for (const required of ['README.md', 'README.zh-CN.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'i18n/zh_CN.json', 'i18n/en_US.json']) {
   if (!has(required)) bazaar.push(`package.zip 缺少 ${required}`)
 }
 
@@ -58,10 +59,10 @@ for (const required of ['README.md', 'README.zh-CN.md', 'LICENSE.md', 'THIRD_PAR
 const rootLicense = path.join(process.cwd(), 'LICENSE')
 if (!fs.existsSync(rootLicense)) {
   bazaar.push('仓库根目录缺少 LICENSE（集市校验要求 LICENSE 或 LICENSE.txt）')
-} else if (has('LICENSE.md')) {
+} else if (has('LICENSE')) {
   const norm = (text) => text.replace(/\r\n/g, '\n').trim()
-  if (norm(fs.readFileSync(rootLicense, 'utf8')) !== norm(fs.readFileSync(path.join(dist, 'LICENSE.md'), 'utf8'))) {
-    bazaar.push('根目录 LICENSE 与包内 LICENSE.md 内容不一致')
+  if (norm(fs.readFileSync(rootLicense, 'utf8')) !== norm(fs.readFileSync(path.join(dist, 'LICENSE'), 'utf8'))) {
+    bazaar.push('根目录 LICENSE 与包内 LICENSE 内容不一致')
   }
 }
 

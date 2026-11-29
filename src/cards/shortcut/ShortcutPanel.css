@@ -1,0 +1,57 @@
+/* 由 ShortcutPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="shortcut"][data-view="detail"]) */
+/* 三栏同构：分类 / 可选 / 已启用共用行、图标块与按钮 */:is([data-card="shortcut"][data-view="detail"]) .sc-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-2);
+  padding: var(--desk-sp-3);
+  min-height: 0;
+  overflow: auto;
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-left { flex: 0 0 124px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-mid { flex: 1 1 auto; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-right { flex: 0 0 208px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-0);
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  height: 32px;
+  padding: 0 var(--desk-sp-1h);
+  border-radius: var(--desk-r-control);
+  font-size: var(--desk-fs-sm);
+  color: var(--desk-text-2);
+}
+/* 只有可点击的两栏有指针与悬停反馈。 */:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row { cursor: pointer; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row:hover { background: var(--c-hover); }
+:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-on { background: color-mix(in srgb, var(--desk-accent) 14%, transparent); color: var(--desk-accent); }
+:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-drag { opacity: 0.5; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-tile {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: var(--desk-r-sm);
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-tile svg { width: 14px; height: 14px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-num {
+  font-style: normal;
+  font-size: var(--desk-fs-caption);
+  color: var(--desk-text-3);
+  font-variant-numeric: tabular-nums;
+}
+:is([data-card="shortcut"][data-view="detail"]) .grip {
+  display: grid;
+  place-items: center;
+  width: var(--desk-sp-3);
+  flex: none;
+  color: var(--desk-text-3);
+  cursor: grab;
+}

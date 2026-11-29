@@ -17,9 +17,9 @@
 
         <div class="desk-fab">
           <GlassButton :icon="playing ? Pause : Play" :label="playing ? t('card.english.pauseRead') : t('card.english.read')" @click="togglePlay" />
-          <GlassButton :icon="copied ? Check : Copy" :label="t('card.english.copy')" @click="copyAll" />
+          <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copyAll" />
           <GlassButton :icon="BookOpen" :label="t('card.english.dict')" @click="openDict" />
-          <GlassButton :icon="ImageIcon" :label="t('card.english.shuffleCover')" @click="series.shuffleCover" />
+          <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@ import { API_EN } from "@/core/api"
 import { photoBg } from "@/ui/controls"
 import { copyText } from "@/ui/controls"
 import { t } from "@/core/i18n"
-
+import "./EnglishCard.css"
 const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; mode?: "card" | "detail" }>(), {
   size: "2x2",
   mode: "card",
@@ -178,62 +178,3 @@ function openDict() {
 onBeforeUnmount(stopPlay)
 </script>
 
-<style scoped>
-/* 结构来自 styles/index.css 的 .desk-photo-*；这里只管字体家族与行数 */
-.line {
-  font-family: Georgia, "Times New Roman", serif;
-  line-height: 1.45;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
-}
-
-.note {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-
-/* 卡片上的朗读键：右下角悬浮 */
-.play {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-}
-
-/* 1×1 / 2×1 空间不够：不显示朗读键（详情里仍可朗读） */
-.is-mini .play,
-.is-wide:not(.is-big) .play {
-  display: none;
-}
-
-/* 1×1：只留句子 */
-.is-mini .note {
-  display: none;
-}
-
-.is-mini .line {
-  font-size: var(--desk-fs-card-text);
-  -webkit-line-clamp: 3;
-}
-
-/* 2×1：句子两行 + 释义一行 */
-.is-wide:not(.is-big) .line {
-  -webkit-line-clamp: 2;
-}
-
-.is-wide:not(.is-big) .note {
-  -webkit-line-clamp: 1;
-}
-
-/* 宽卡：（正文字号由 styles/index.css 的 .is-wide.is-big .desk-photo-text 统一给） */
-.is-wide.is-big .line {
-  -webkit-line-clamp: 3;
-}
-
-.is-wide.is-big .note {
-  font-size: var(--desk-fs-card-meta);
-}
-</style>

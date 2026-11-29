@@ -20,7 +20,7 @@
         <GlassField
           v-model="keyword"
           class="qnp-input"
-          :label="t('card.quicknote.findLabel')"
+          :label="t('common.findDoc')"
           :placeholder="t('card.quicknote.findPlaceholder')"
         />
         <GlassButton :icon="Search" :label="t('common.search')" @click="run" />
@@ -38,7 +38,7 @@
           <span class="qnp-name desk-ellipsis">{{ doc.title }}</span>
           <Check v-if="state.target?.id === doc.id" :size="13" :stroke-width="2.4" />
         </li>
-        <li v-if="!list.length" class="qnp-empty desk-empty is-tight">
+        <li v-if="!list.length" class="qnp-empty desk-empty is-tight" data-state="empty">
           <EmptyArt />
           <span>{{ t("card.quicknote.noDoc") }}</span>
         </li>
@@ -73,7 +73,7 @@
  * 左栏决定"写到哪"（默认今天的日记，可搜/钉任意文档）；
  * 右栏 = 与卡片同一套输入条 + 目标文档本体（`ui/DocPane`，与日记详情同一套外观与编辑器）。
  */
-import { computed, nextTick, ref } from "vue"
+import { computed, ref } from "vue"
 import { Check, FileText, RotateCcw, Search } from "lucide-vue-next"
 import { EmptyArt, GlassButton, GlassField } from "@/ui/controls"
 import DocPane from "@/ui/DocPane.vue"
@@ -81,12 +81,11 @@ import { recentDocs, searchDocs, type PickDoc } from "@/core/quickdocs"
 import { t } from "@/core/i18n"
 import QuickNoteComposer from "./QuickNoteComposer.vue"
 import { useNoteDoc } from "./useNoteDoc"
-import "./styles.css"
-
+import "./QuickNote.css"
 const props = defineProps<{ mode?: string; uid?: string }>()
 
 const uid = computed(() => props.uid || "quicknote")
-const { state, docId, renderKey, refresh } = useNoteDoc(uid.value)
+const { state, docId, renderKey, refresh, revealEnd } = useNoteDoc(uid.value)
 
 const pane = ref<InstanceType<typeof DocPane>>()
 const keyword = ref("")
@@ -103,11 +102,7 @@ async function setTarget(target: PickDoc | null) {
   await refresh()
 }
 
-async function onWritten() {
-  await refresh()
-  await nextTick()
-  pane.value?.scrollToEnd()
-}
+const onWritten = () => revealEnd(pane.value)
 
 async function run() {
   try {

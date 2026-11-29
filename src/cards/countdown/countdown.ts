@@ -9,6 +9,7 @@ import type { Component } from "vue"
 import { Briefcase, Flag, Gift, Heart, House, LayoutGrid, Target } from "lucide-vue-next"
 import { t, weekdayFull } from "@/core/i18n"
 import { COVERS } from "@/core/image"
+import { keyDate, todayKey } from "@/core/agenda"
 import { pad } from "@/core/util"
 import type { CountdownCategory, CountdownEvent } from "@/core/store"
 
@@ -26,7 +27,7 @@ interface CountdownCategoryDef {
 export const CATEGORIES: CountdownCategoryDef[] = [
   { id: "all", name: t("card.countdown.cat.all"), color: "", icon: LayoutGrid },
   { id: "anniversary", name: t("card.countdown.cat.anniversary"), color: "#ef4444", icon: Heart },
-  { id: "holiday", name: t("card.countdown.cat.holiday"), color: "#f59e0b", icon: Gift },
+  { id: "holiday", name: t("common.festival"), color: "#f59e0b", icon: Gift },
   { id: "life", name: t("card.countdown.cat.life"), color: "#8b5cf6", icon: House },
   { id: "work", name: t("card.countdown.cat.work"), color: "#3b82f6", icon: Briefcase },
   { id: "goal", name: t("card.countdown.cat.goal"), color: "#22c55e", icon: Target },
@@ -122,8 +123,8 @@ interface CountdownView {
 export function viewOf(event: CountdownEvent, unit: CountdownUnit = "day"): CountdownView {
   const target = effectiveDate(event)
   const days = dayDiff(target)
-  const targetDate = parseDay(target)
-  const now = parseDay(todayKey())
+  const targetDate = keyDate(target)
+  const now = keyDate(todayKey())
   const abs = Math.abs(days)
 
   let value = abs
@@ -146,7 +147,7 @@ export function viewOf(event: CountdownEvent, unit: CountdownUnit = "day"): Coun
       ? t("card.countdown.prefix.left")
       : days < 0
         ? t("card.countdown.prefix.passed")
-        : t("card.countdown.prefix.today"),
+        : t("common.today"),
     value,
     unit: label,
     today: days === 0,
@@ -215,35 +216,22 @@ export function draftValid(draft: Omit<CountdownEvent, "id">) {
 
 /* ── 日期换算（只有倒数日与热力图用，就留在用它的卡里；补零走 core/util）── */
 
-/** Date → 本地日期键 YYYY-MM-DD（不用 toISOString，避免时区把日期挪一天） */
-export function dayKey(date: Date) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-const todayKey = () => dayKey(new Date())
-
-/** YYYY-MM-DD → 本地零点 Date */
-export function parseDay(key: string) {
-  const [y, m, d] = key.split("-").map(Number)
-  return new Date(y, (m || 1) - 1, d || 1)
-}
-
 /** 天数差（目标 − 起点，未来为正）：本地零点相减再取整，绕开夏令时 */
 function dayDiff(target: string, from = todayKey()) {
-  const ms = parseDay(target).getTime() - parseDay(from).getTime()
+  const ms = keyDate(target).getTime() - keyDate(from).getTime()
   return Math.round(ms / 86_400_000)
 }
 
 /** 公历固定日（如 10-01）：今年没过就今年，过了就明年 */
 function nextSolarKey(month: number, day: number, from = todayKey()) {
-  const year = parseDay(from).getFullYear()
+  const year = keyDate(from).getFullYear()
   const thisYear = `${year}-${pad(month)}-${pad(day)}`
   return thisYear >= from ? thisYear : `${year + 1}-${pad(month)}-${pad(day)}`
 }
 
 /** 农历固定日（如 正月初一）：今年没过就今年，过了就明年（多试一年兜住腊月跨年） */
 function nextLunarKey(month: number, day: number, from = todayKey()) {
-  const year = parseDay(from).getFullYear()
+  const year = keyDate(from).getFullYear()
   let best = ""
   for (const y of [year, year + 1, year + 2]) {
     const solar = LunarDay.fromYmd(y, month, day).getSolarDay()
