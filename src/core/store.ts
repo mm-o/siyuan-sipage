@@ -64,6 +64,20 @@ function save(key: string, value: unknown) {
 
 const G = globalThis as unknown as Record<string, any>
 
+/* ── 焦点日期（跨卡联动）──
+ * 日历点了某天、日记翻到某天，都写这里；其它卡默认跟随，自己"钉住"时才各看各的。
+ * 只存日期键（YYYY-MM-DD），不存 Date，避免时区/夏令时把它挪一天。 */
+const todayOf = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+export const focus = reactive({ date: todayOf() })
+
+export function setFocusDate(key: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) focus.date = key
+}
+
 /* ── 结构迁移：老字段 → 当前结构（`core/schema.ts` 定义每一步）──
  * 只用 driver 直接读写，绕过防抖与 ready 守卫；任何一步失败就停在当前版本，绝不留半截数据。 */
 const SCHEMA_KEY = "schema"

@@ -14,7 +14,7 @@
         <b class="pm-clock">{{ clockText(left) }}</b>
       </div>
 
-      <footer class="pm-foot">
+      <footer class="pm-foot" data-no-expand>
         <GlassButton :icon="running ? Pause : Play" :label="running ? t('card.pomodoro.pause') : t('card.pomodoro.start')" :variant="running ? 'default' : 'primary'" :tone="pomodoro.cover ? 'photo' : 'auto'" text @click="running ? pause() : start()" />
         <GlassButton :icon="RotateCcw" :label="t('common.reset')" :tone="pomodoro.cover ? 'photo' : 'auto'" text @click="reset" />
       </footer>

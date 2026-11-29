@@ -1,0 +1,71 @@
+:is([data-card="condition"][data-view="card"]) .cdt-card {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--c-gap);
+  height: 100%;
+  min-height: 0;
+  padding: var(--c-pad);
+  color: var(--c-text);
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+  flex: none;
+  min-width: 0;
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-name {
+  font-size: var(--desk-fs-caption);
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-count {
+  flex: none;
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-state {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-row {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  min-height: var(--c-item-h);
+  padding: 0 6px;
+  border-radius: var(--c-radius-sm);
+  font-size: var(--desk-fs-sm);
+  cursor: pointer;
+}
+
+:is([data-card="condition"][data-view="card"]) .cdt-row:hover {
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+}
+
+@container (max-width: 200px) {
+  :is([data-card="condition"][data-view="card"]) .cdt-count {
+    display: none;
+  }
+}

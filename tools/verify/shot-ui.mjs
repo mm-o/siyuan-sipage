@@ -8,7 +8,7 @@ const cards = [
   ['yiyan', '每日一言', false], ['shici', '每日诗词', false], ['weather', '天气', false],
   ['countdown', '倒数日', true], ['heatmap', '写作热力图', true], ['pomodoro', '番茄钟', true],
   ['memo', '日程备忘', true], ['docstats', '文档统计', true], ['quickopen', '快捷打开', true],
-  ['recent', '最近文档', true], ['shortcut', '快捷方式', true], ['block', '思源块', true],
+  ['recent', '最近文档', true], ['quicksearch', '快速搜索', true], ['condition', '条件文档', true], ['shortcut', '快捷方式', true], ['block', '思源块', true],
 ]
 const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels } } })
 const { page, errors } = harness

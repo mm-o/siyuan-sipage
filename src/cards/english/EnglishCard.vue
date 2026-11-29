@@ -15,7 +15,7 @@
       <div class="desk-detail-foot">
         <SeriesNav :series="series" />
 
-        <div class="desk-fab">
+        <div class="desk-fab" data-no-expand>
           <GlassButton :icon="playing ? Pause : Play" :label="playing ? t('card.english.pauseRead') : t('card.english.read')" @click="togglePlay" />
           <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copyAll" />
           <GlassButton :icon="BookOpen" :label="t('card.english.dict')" @click="openDict" />

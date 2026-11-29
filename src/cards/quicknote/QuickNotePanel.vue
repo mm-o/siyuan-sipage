@@ -78,6 +78,8 @@ import { Check, FileText, RotateCcw, Search } from "lucide-vue-next"
 import { EmptyArt, GlassButton, GlassField } from "@/ui/controls"
 import DocPane from "@/ui/DocPane.vue"
 import { recentDocs, searchDocs, type PickDoc } from "@/core/quickdocs"
+import { dayLabel } from "@/core/agenda"
+import { focus } from "@/core/store"
 import { t } from "@/core/i18n"
 import QuickNoteComposer from "./QuickNoteComposer.vue"
 import { useNoteDoc } from "./useNoteDoc"
@@ -93,7 +95,7 @@ const hits = ref<PickDoc[]>([])
 const recent = ref<PickDoc[]>([])
 
 const list = computed(() => (hits.value.length ? hits.value : recent.value))
-const pinnedTitle = computed(() => state.target?.title || t("card.quicknote.targetToday"))
+const pinnedTitle = computed(() => state.target?.title || dayLabel(focus.date))
 
 async function setTarget(target: PickDoc | null) {
   state.target = target ? { id: target.id, title: target.title } : null

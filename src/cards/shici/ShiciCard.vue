@@ -29,7 +29,7 @@
 
       <div class="desk-detail-foot">
         <SeriesNav :series="series" />
-        <div class="desk-fab">
+        <div class="desk-fab" data-no-expand>
           <GlassButton :icon="copied ? Check : Copy" :label="t('card.shici.copyAll')" @click="copyPoem" />
           <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />
         </div>

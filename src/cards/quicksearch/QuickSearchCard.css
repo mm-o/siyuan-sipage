@@ -1,0 +1,109 @@
+:is([data-card="quicksearch"][data-view="card"]) .qs-card {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--c-gap);
+  height: 100%;
+  min-height: 0;
+  padding: var(--c-pad);
+  color: var(--c-text);
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-search {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  min-width: 0;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-count {
+  flex: none;
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-input {
+  flex: none;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-state {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  min-height: var(--c-item-h);
+  padding: 3px 6px;
+  border-radius: var(--c-radius-sm);
+  cursor: pointer;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-row.is-on {
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-ic {
+  flex: none;
+  display: inline-flex;
+  color: var(--c-text-3);
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-name {
+  font-size: var(--desk-fs-sm);
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-snippet {
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+}
+
+:is([data-card="quicksearch"][data-view="card"]) .qs-path {
+  flex: 0 1 auto;
+  max-width: 45%;
+  font-size: var(--desk-fs-caption);
+  color: var(--c-text-3);
+  text-align: right;
+}
+
+/* 窄卡：只留标题；很窄时连路径都不显示 */
+@container (max-width: 260px) {
+  :is([data-card="quicksearch"][data-view="card"]) .qs-path {
+    display: none;
+  }
+}
+
+@container (max-height: 260px) {
+  :is([data-card="quicksearch"][data-view="card"]) .qs-snippet {
+    display: none;
+  }
+}
+
+@container (max-width: 200px) {
+  :is([data-card="quicksearch"][data-view="card"]) .qs-count {
+    display: none;
+  }
+}

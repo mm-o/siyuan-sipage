@@ -26,7 +26,7 @@
         <li v-if="!rows.length" class="desk-empty is-tight"><EmptyArt /><span>{{ t("card.daily.noTodos") }}</span></li>
       </ul>
 
-      <GlassButton v-if="!preview && state.offset === 0" class="dl-open" text variant="primary" :icon="PenLine" :label="t('card.daily.writeToday')" @click="create" />
+      <GlassButton v-if="!preview && isToday" class="dl-open" text variant="primary" :icon="PenLine" :label="t('card.daily.writeToday')" @click="create" />
     </aside>
 
     <!-- 右：只读全文（思源 Protyle 渲染）—— 共用 ui/DocPane，与快速记录详情同一套外观 -->
@@ -37,7 +37,7 @@
       editable
       full
       :on-input="refreshStat"
-      :empty-text="state.offset === 0 ? t('card.daily.emptyTodayWrite') : t('common.dayNoDiary')"
+      :empty-text="isToday ? t('card.daily.emptyTodayWrite') : t('common.dayNoDiary')"
     >
       <template #empty-action>
         <GlassButton text variant="primary" :icon="PenLine" :label="t('common.writeDay')" @click="create" />
@@ -53,36 +53,32 @@
  * 只读用的是和「思源块」卡同一个 Protyle 挂载（`ui/protyle`）；
  * 每张日记卡一份日期偏移，所以开着两张卡能同时看两天。
  */
-import { computed, ref, watch } from "vue"
+import { computed, ref } from "vue"
 import { PenLine } from "lucide-vue-next"
 import { EmptyArt, GlassButton, toast } from "@/ui/controls"
 import MiniCalendar from "@/ui/MiniCalendar.vue"
 import DocPane from "@/ui/DocPane.vue"
 import { dateKey, dayLabel, itemsOf, toggleItem, weekdayOf } from "@/core/agenda"
+import { setFocusDate } from "@/core/store"
 import { dailyStat, dailyTodos, ensureDaily, previewOf } from "@/core/dailyNote"
 import { t } from "@/core/i18n"
 import { useDailyView } from "./useDailyView"
 import "./DailyPanel.css"
 const props = defineProps<{ mode?: string; uid?: string }>()
 
-const { state, date, preview, load } = useDailyView(props.uid || "daily")
+const { date, preview, load } = useDailyView(props.uid || "daily")
+/** 焦点日期是不是今天：决定「写今天的日记」按钮与空态文案 */
+const isToday = computed(() => dateKey(date.value) === dateKey(new Date()))
 const label = computed(() => {
   const key = dateKey(date.value)
   return `${dayLabel(key)} · ${weekdayOf(key)}`
 })
 const dayNum = computed(() => date.value.getDate())
 
-/** 小日历选中的是哪天：和实例 offset 互转 */
+/** 小日历选中的是哪天：直接改全局焦点日期（日记 / 快速记录一起跟） */
 const selectedKey = computed({
   get: () => dateKey(date.value),
-  set: (key: string) => {
-    const [y, m, d] = key.split("-").map(Number)
-    if (!y || !m || !d) return
-    const target = new Date(y, m - 1, d)
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    state.offset = Math.round((target.getTime() - today.getTime()) / 86_400_000)
-  },
+  set: (key: string) => setFocusDate(key),
 })
 /** 固定一行：没有日记也写 0 块 · 0 字，下面的日历不会因为空而上下跳 */
 const meta = computed(() => {
@@ -128,7 +124,6 @@ async function create() {
   }
 }
 
-watch(() => state.offset, () => void load())
 load()
 </script>
 

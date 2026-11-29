@@ -12,13 +12,13 @@
 
 | 项 | 数值 | 备注 |
 | --- | --- | --- |
-| 卡片数 | 17 | 见下表（含阶段 1 新增的「快速记录」） |
+| 卡片数 | 19 | 见下表（含阶段 1 新增的「快速记录」） |
 | `src/cards/**` 代码量 | 约 8 100 行（.vue） | 含模板、脚本、样式 |
 | 其中样式行数 | 约 4 100 行 | 独立 `styles.css` 3 个（calendar / heatmap / quicknote） |
-| 单文件入口 | 615.1 KB（gzip 203.4 KB） | 无分包 |
-| 词条 | 621 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
+| 单文件入口 | 637.5 KB（gzip 209.7 KB） | 无分包 |
+| 词条 | 640 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
-| 浏览器回归 | 12 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
+| 浏览器回归 | 17 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
 
 现有 17 张卡：`clock` 时钟、`calendar` 日历、`weather` 天气、`daily` 日记、`quicknote` 快速记录、
 `memo` 日程备忘、`countdown` 倒数日、`heatmap` 写作热力图、`pomodoro` 番茄钟、`docstats` 文档统计、
@@ -163,22 +163,31 @@
 
 **目标**：卡片里直接搜全文，回车在当前页签打开文档。
 
-- [ ] 新卡 `src/cards/quicksearch/`：输入框 + 结果列表（标题 + 命中片段 + 所在笔记本）
-- [ ] 搜索走 `/api/search/fullTextSearchBlock`（或 `/api/query/sql` 兜底），结果按相关度排序
-- [ ] 键盘：↑/↓ 选择、回车打开、`Esc` 清空；`点击结果` 走 `openTab`
-- [ ] 词条 + README
+- [x] 新卡 `src/cards/quicksearch/`：输入框 + 结果列表（标题 + 命中片段 + 路径）—— **已完成**
+- [x] 搜索走 `/api/query/sql`（`content like`，单引号转义、`limit` 夹取、按文档去重、按更新时间排序）—— **已完成**
+- [x] 键盘：↑/↓ 选择、回车打开、`Esc` 清空；点击结果走 `openDocRow`（与快捷打开/最近文档同一入口）—— **已完成**
+- [x] 词条 + README + `shot-quicksearch.mjs` 回归（空态 / 错误态 / 键盘 / 详情范围）—— **已完成**
 
 验收：输入 2 个字能出结果；回车在页签里打开正确文档；空输入时显示"最近打开"。工作量：M。
+
+### 阶段 2.5 — 卡片联动：焦点日期 ✅ 已完成
+
+**目标**：日历、日记、快速记录不再各看各的，选一天全桌跟。
+
+- [x] `store.focus.date` + `setFocusDate()`（只存 `YYYY-MM-DD`，避开时区）
+- [x] 日记卡 / 日记详情读焦点日期，小日历点选即设置
+- [x] 快速记录默认目标 = 焦点那天的日记，写入落到那天
+- [x] 回归 `shot-focus.mjs`
 
 ### 阶段 3 — 条件文档卡（保存的 SQL 视图）
 
 **目标**：把"7 天未更新 / 无标签 / 今天新建"这类查询固化成一张卡，可改名、可改条件、可多张。
 
-- [ ] 新卡 `src/cards/condition/`：卡片显示前 N 条（默认 5），详情里显示全部并可增删条件
-- [ ] 条件模型：`{ name, stmt, limit, order }`，内置 3 个模板（未更新 / 无标签 / 今天新建）
-- [ ] SQL 只读校验：仅允许 `select`，禁止 `insert/update/delete/drop` 等关键字（前端白名单 + 参数化不拼接）
-- [ ] 结果为空时的空态；查询失败时的错误条（不吞异常）
-- [ ] 词条 + README
+- [x] 新卡 `src/cards/condition/`：卡片显示前 N 条，详情里切视图 / 改条件 / 增删自定义视图 —— **已完成**
+- [x] 条件模型：`{ id, name, stmt, limit }`，内置 3 个模板（未更新 / 无标签 / 今天新建）—— **已完成**
+- [x] SQL 只读校验：去注释后必须单条 `select`、禁止写关键字、只允许 `blocks`、`limit` 夹 1–50 —— **已完成**
+- [x] 空态 / 加载态 / 错误态三态分离（`data-state`），失败不吞异常 —— **已完成**
+- [x] 词条 + README + `shot-condition.mjs` 回归 —— **已完成**
 
 验收：三套内置模板都能出结果；自定义条件能保存并在重启后仍在；非法语句被拦住。工作量：M。
 

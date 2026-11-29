@@ -70,8 +70,18 @@ const frameRef = ref<HTMLElement>()
 
 const rect = (): DOMRect | undefined => frameRef.value?.getBoundingClientRect()
 
-function onClick() {
+/**
+ * 点卡片 = 打开详情；但**点卡片里的"输入类"元素不打开**。
+ *
+ * 统一在这里判断，卡片不用各写 @click.stop：输入框（备忘 / 快速记录 / 快速搜索）、
+ * 链接、可编辑区都不该顺手把详情弹出来。
+ * 其它按钮由卡片自己 `@click.stop`（快捷方式、勾选、列表行）或给区域加 `data-no-expand`
+ * （番茄钟、图文卡的悬浮操作条）——这样日历卡里点日期格仍然能打开详情。
+ */
+function onClick(e: MouseEvent) {
   if (!can.value.expand) return
+  const el = e.target as HTMLElement | null
+  if (el?.closest("input, textarea, select, a, [contenteditable='true'], [data-no-expand]")) return
   emit("expand", rect() as DOMRect)
 }
 

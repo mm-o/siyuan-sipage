@@ -31,6 +31,8 @@
  * 预览不做任何"自动创建"：没有日记就显示提示，渲染阶段绝不调 ensureDaily。
  */
 import { computed, onMounted, ref } from "vue"
+import { dayLabel } from "@/core/agenda"
+import { focus } from "@/core/store"
 import { t } from "@/core/i18n"
 import DocPane from "@/ui/DocPane.vue"
 import { useCardVisible } from "@/ui/visible"
@@ -49,7 +51,7 @@ const visible = useCardVisible(uid)
 /** 可见且不小于 2×4 才挂 Protyle（输入条本身很矮，先保证能看到落笔结果） */
 const active = computed(() => visible.value && (props.w ?? 2) * (props.h ?? 2) >= 8)
 
-const targetLabel = computed(() => state.target?.title || t("card.quicknote.targetToday"))
+const targetLabel = computed(() => state.target?.title || dayLabel(focus.date))
 const count = computed(() => todayCount(state))
 
 const onWritten = () => revealEnd(pane.value)

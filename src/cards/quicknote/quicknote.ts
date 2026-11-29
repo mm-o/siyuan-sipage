@@ -9,6 +9,8 @@
  */
 import { stateOf } from "@/core/store"
 import { ensureDaily } from "@/core/dailyNote"
+import { keyDate } from "@/core/agenda"
+import { focus } from "@/core/store"
 import { pad, post } from "@/core/util"
 
 /** 写入写法：纯文本 / 待办 / 带时间戳 */
@@ -52,7 +54,7 @@ function compose(text: string, format: NoteFormat): string {
 export async function appendNote(state: QuickNoteState, text: string, format: NoteFormat = state.format): Promise<NoteTarget> {
   const body = compose(text, format)
   if (!body) throw new Error("empty")
-  const target = state.target?.id ? state.target : await ensureDaily(new Date())
+  const target = state.target?.id ? state.target : await ensureDaily(keyDate(focus.date))
   await post("/api/block/appendBlock", { parentID: target.id, dataType: "markdown", data: body })
   state.format = format
   state.marks = [...state.marks, Date.now()].slice(-MARKS_MAX)

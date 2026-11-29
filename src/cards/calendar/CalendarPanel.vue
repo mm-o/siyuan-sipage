@@ -127,9 +127,10 @@ import ProtyleView from "@/ui/ProtyleView.vue"
 import { computed, ref, watch } from "vue"
 import { ChevronLeft, ChevronRight, NotebookPen, Plus } from "lucide-vue-next"
 import { EarthBranch, SolarDay, SolarMonth, SolarYear, Zodiac } from "tyme4ts"
-import { addItem, dateKey, dayDots, itemsOf, todayKey, toggleItem } from "@/core/agenda"
+import { keyDate, addItem, dateKey, dayDots, itemsOf, todayKey, toggleItem  } from "@/core/agenda"
 import { ensureDaily, loadDaily, previewOf, type DailyPreview } from "@/core/dailyNote"
 import { openDoc } from "@/core/quickdocs"
+import { focus as focusDate, setFocusDate } from "@/core/store"
 import { t, weekdayFull, weekdayShort } from "@/core/i18n"
 import { calendarOf } from "./calendar"
 import "./CalendarPanel.css"
@@ -154,22 +155,15 @@ const weekBegin = computed({
 const mondayFirst = computed(() => weekBegin.value === "mon")
 const headLabels = computed(() => (mondayFirst.value ? MONDAY_FIRST : [...WEEK_NAMES]))
 
-/** 这张卡上次看的月份（YYYY-MM）；没有就从今天开始 */
-/** 打开就落在今天：钉的月份就是这个月时选今天，钉在别的月才落到 1 号 */
-const startDay = (() => {
-  const today = new Date()
-  const pin = state.month
-  const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`
-  if (!pin || pin === key) return today
-  const [year, month] = pin.split("-").map(Number)
-  return year && month ? new Date(year, month - 1, 1, 12) : today
-})()
+/** 打开就落在今天：没有钉住月份时选中焦点日期 */
+const startDay = keyDate(focusDate.date)
 const selected = ref<Date>(startDay)
 
-/** 选日期，同时把「这张卡看的月份」记下来：多张日历卡各看各的月 */
+/** 选日期：改全局焦点（日记 / 快速记录一起跟），同时把「这张卡看的月份」记下来 */
 function picked(date: Date) {
   selected.value = date
   state.month = dateKey(date).slice(0, 7)
+  setFocusDate(dateKey(date))
 }
 const today = new Date()
 
@@ -273,6 +267,9 @@ function lunarLabel(date: Date): { text: string; isFestival: boolean } {
 }
 
 /* ── 日程：同一天最多三个点，没做完的排在前面 ────────────── */
+
+/* 别的卡改了焦点日期（日记详情里翻页）→ 这边选中跟着走 */
+watch(() => focusDate.date, (key) => { selected.value = keyDate(key) })
 
 const selectedKey = computed(() => dateKey(selected.value))
 const dayItems = computed(() => itemsOf(selectedKey.value))

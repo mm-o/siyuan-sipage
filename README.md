@@ -76,6 +76,8 @@ The desk has its own clock panel on the left (same grid layer as the tool group)
 | Daily English | One English sentence with Chinese meaning, text-to-speech |
 | Quick open | One document per cell, opens in a tab |
 | Recent docs | The 1–8 most recently updated documents |
+| Quick search | Full-text search in the card — ↑/↓ to pick, Enter opens a tab; details add scope filters and recent searches |
+| Condition docs | Turn a query into a card — eleven built-in views (stale, created/updated today, new in 7 days, untagged, unfinished tasks, most referenced) or your own read-only SELECT |
 | Shortcuts | Reuses common toolbar actions, one per cell |
 | SiYuan block | Renders any SiYuan block as-is (document block / custom block) |
 
@@ -174,7 +176,7 @@ Copy `.env.example` to `.env` and set the workspace path (Windows accepts forwar
 
 **Before every release**, run the 2-minute real-SiYuan smoke checklist in [`docs/SMOKE.md`](docs/SMOKE.md) — the browser suites run against mocks and cannot catch real-app issues.
 
-Layout: `src/core` (state / schema migrations / images / registry), `src/cards` (17 cards, styles in per-card CSS), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (global tokens + shared components).
+Layout: `src/core` (state / schema migrations / images / registry), `src/cards` (19 cards, styles in per-card CSS), `src/ui` (desk shell / settings / controls), `src/embed` (document embeds), `src/styles` (global tokens + shared components).
 
 ## Releasing and listing in the bazaar
 

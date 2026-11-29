@@ -25,6 +25,17 @@ function apiData(request) {
   }
   if (pathname === '/api/query/sql') {
     const stmt = String(body.stmt || '')
+    /* 快速搜索：固定样本；关键词 boom 用来验证错误态，其余按"是否命中"返回 0 / 2 条 */
+    if (/from blocks where content like/.test(stmt)) {
+      if (stmt.includes('boom')) return { code: 1, msg: 'mock search failure', data: null }
+      if (stmt.includes("'项目'") || stmt.includes('项目')) {
+        return { code: 0, data: [
+          { id: 'b1', root_id: 'doc-a', content: '项目周报：本周完成了卡片体系改造', hpath: '/工作/周报', type: 'p' },
+          { id: 'b2', root_id: 'doc-b', content: '项目排期表', hpath: '/工作/计划', type: 'd' },
+        ] }
+      }
+      return { code: 0, data: [] }
+    }
     /* 日记卡：固定的「今天日记」样本（attributes → 文档 → 统计 / 正文） */
     if (/from attributes where type = 'b' and name = 'custom-dailynote-/.test(stmt)) {
       /* 只有「今天」有日记：换一天就是空态，方便验证固定行高 */
@@ -43,12 +54,39 @@ function apiData(request) {
       ] }
     }
     if (/count\(\*\) as docs/i.test(stmt)) return { code: 0, data: [{ docs: 0, words: 0, today: 0, week: 0, month: 0 }] }
+    /* 条件文档卡：内置视图都返回同一批样本；空文档 / 带标签 / join refs / 待办子查询单独认一下 */
+    if (/length = 0/i.test(stmt) || /tag like '%#%'/i.test(stmt)) {
+      return {
+        code: 0,
+        data: [
+          { id: 'doc-stale', title: '很久没动的笔记' },
+          { id: 'doc-untagged', title: '没有标签的笔记' },
+        ],
+      }
+    }
+    if (/join refs/i.test(stmt) || /id in \(select root_id from blocks where markdown like/i.test(stmt)) {
+      return {
+        code: 0,
+        data: [
+          { id: 'doc-stale', title: '很久没动的笔记' },
+          { id: 'doc-untagged', title: '没有标签的笔记' },
+        ],
+      }
+    }
+    /* 条件文档卡：其余内置视图都返回同一批样本；写 boom 触发错误态 */
+    if (/from blocks where type = 'd'/.test(stmt) && /order by (updated|created)/.test(stmt)) {
+      if (stmt.includes('boom')) return { code: 1, msg: 'mock condition failure', data: null }
+      return { code: 0, data: [
+        { id: 'doc-stale', title: '很久没动的笔记' },
+        { id: 'doc-untagged', title: '没有标签的笔记' },
+      ] }
+    }
   }
   if (pathname === '/api/notebook/lsNotebooks') return { code: 0, data: { notebooks: [] } }
   return { code: 0, data: [] }
 }
 
-export async function openBrowser({ viewport = { width: 1440, height: 960 }, storage = {}, clock } = {}) {
+export async function openBrowser({ viewport = { width: 1440, height: 960 }, storage = {}, clock, api } = {}) {
   if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Run pnpm dev:card before browser verification')
   fs.mkdirSync(out, { recursive: true })
   const server = http.createServer((req, res) => {
@@ -90,7 +128,11 @@ export async function openBrowser({ viewport = { width: 1440, height: 960 }, sto
       const target = new URL(request.url())
       if (target.pathname.startsWith('/appearance/covers/')) return target.pathname.endsWith('.json')
         ? route.fulfill({ json: [] }) : route.fulfill({ contentType: 'image/svg+xml', body: wallpaper })
-      if (target.origin === url && target.pathname.startsWith('/api/')) return route.fulfill({ json: apiData(request) })
+      if (target.origin === url && target.pathname.startsWith('/api/')) {
+        /* 单个脚本可以覆盖某几条接口（例如"每一天都有日记"的样本），没覆盖的仍走默认桩 */
+        const custom = api ? api(request) : undefined
+        return route.fulfill({ json: custom ?? apiData(request) })
+      }
       if (target.origin === url) return route.continue()
       if (target.hostname === 'base.itab.link') {
         const data = target.pathname.includes('todayEnglish') ? { content: 'Simplicity is prerequisite for reliability.', note: '简单是可靠的前提。', tts: '' }

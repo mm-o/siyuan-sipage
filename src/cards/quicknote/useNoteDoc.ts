@@ -5,7 +5,9 @@
  * - 钉住了就用钉住的那篇；否则只"查"今天有没有日记（`peekDaily`，不创建）。
  * - 刷新靠换 key 重挂：appendBlock 之后 Protyle 手里的块是旧的，重挂最省事也最可靠。
  */
-import { nextTick, ref } from "vue"
+import { nextTick, ref, watch } from "vue"
+import { focus } from "@/core/store"
+import { keyDate } from "@/core/agenda"
 import { peekDaily } from "@/core/dailyNote"
 import { quickNoteOf } from "./quicknote"
 
@@ -20,7 +22,7 @@ export function useNoteDoc(uid: string) {
       return
     }
     try {
-      docId.value = (await peekDaily(new Date()))?.id || ""
+      docId.value = (await peekDaily(keyDate(focus.date)))?.id || ""
     } catch {
       docId.value = ""
     }
@@ -41,6 +43,9 @@ export function useNoteDoc(uid: string) {
     await nextTick()
     pane?.scrollToEnd?.()
   }
+
+  /* 焦点日期变了（日历点了别的天）→ 跟着换目标文档 */
+  watch(() => focus.date, () => void refresh())
 
   void resolve()
 

@@ -15,7 +15,7 @@
       <div class="desk-detail-foot">
         <SeriesNav :series="series" />
 
-        <div class="desk-fab">
+        <div class="desk-fab" data-no-expand>
           <GlassButton :icon="Heart" :label="liked ? t('card.yiyan.unlike') : t('card.yiyan.like')" :active="liked" @click="liked = !liked" />
           <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copy" />
           <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />

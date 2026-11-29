@@ -18,7 +18,7 @@
  * 和日历、日程同一套日期：每张日记卡可以看不同的一天（实例状态 offset），
  * 顶部给「字 · 待办」，正文给前几行。
  */
-import { computed, onBeforeUnmount, onMounted, watch } from "vue"
+import { computed, onBeforeUnmount, onMounted } from "vue"
 import { EmptyArt } from "@/ui/controls"
 import DocPane from "@/ui/DocPane.vue"
 import { useCardVisible } from "@/ui/visible"
@@ -28,8 +28,8 @@ import { t } from "@/core/i18n"
 import "./DailyCard.css"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
-/* 每张日记卡一份：看哪天（相对今天的偏移） */
-const { state, date, preview, load } = useDailyView(props.uid || "daily")
+/* 看哪天由全局「焦点日期」决定：日历点哪天，这里跟着变 */
+const { date, preview, load } = useDailyView(props.uid || "daily")
 const visible = useCardVisible(props.uid || "daily")
 /** 可见且不小于 4×4 才挂 Protyle：同屏编辑器实例有上限（CARD-SYSTEM.md §7） */
 const active = computed(() => visible.value && (props.w ?? 2) * (props.h ?? 2) >= 16)
@@ -38,7 +38,7 @@ const label = computed(() => {
   return `${dayLabel(key)} · ${weekdayOf(key)}`
 })
 
-const empty = computed(() => (state.offset === 0 ? t("card.daily.emptyToday") : t("card.daily.emptyDay")))
+const empty = computed(() => (dateKey(date.value) === dateKey(new Date()) ? t("card.daily.emptyToday") : t("card.daily.emptyDay")))
 
 const meta = computed(() => {
   const p = preview.value
@@ -54,7 +54,6 @@ onMounted(() => {
   void load()
   timer = window.setInterval(() => void load(), 60_000)
 })
-onBeforeUnmount(() => window.clearInterval(timer))
-watch(() => state.offset, () => void load())
+onBeforeUnmount(() => window.clearInterval(timer))
 </script>
 

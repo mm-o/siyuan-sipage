@@ -10,7 +10,7 @@
  */
 import { card, type CardSize, type CardSpec } from "@/core/card"
 import { cardDesc, cardName } from "@/core/i18n"
-import { BarChart3, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer } from "lucide-vue-next"
+import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer } from "lucide-vue-next"
 import DailyCard from "@/cards/daily/DailyCard.vue"
 import DailyPanel from "@/cards/daily/DailyPanel.vue"
 import QuickNoteCard from "@/cards/quicknote/QuickNoteCard.vue"
@@ -32,6 +32,10 @@ import PomodoroCard from "@/cards/pomodoro/PomodoroCard.vue"
 import PomodoroPanel from "@/cards/pomodoro/PomodoroPanel.vue"
 import QuickPickCard from "@/cards/quickpick/QuickPickCard.vue"
 import QuickPickPanel from "@/cards/quickpick/QuickPickPanel.vue"
+import ConditionCard from "@/cards/condition/ConditionCard.vue"
+import ConditionPanel from "@/cards/condition/ConditionPanel.vue"
+import QuickSearchCard from "@/cards/quicksearch/QuickSearchCard.vue"
+import QuickSearchPanel from "@/cards/quicksearch/QuickSearchPanel.vue"
 import RecentDocsCard from "@/cards/recent/RecentCard.vue"
 import RecentPanel from "@/cards/recent/RecentPanel.vue"
 import BlockCard from "@/cards/block/BlockCard.vue"
@@ -276,6 +280,36 @@ export const CARDS: CardSpec[] = [
     detail: BlockPanel,
     detailSize: { width: "min(760px, 92vw)", height: "min(620px, 86vh)" },
     states: ["empty"],
+  }),
+  card({
+    id: "quicksearch",
+    category: "note",
+    kind: "list",
+    skeleton: "collection",
+    name: cardName("quicksearch"),
+    desc: cardDesc("quicksearch"),
+    component: QuickSearchCard,
+    icon: Search,
+    detail: QuickSearchPanel,
+    writable: true,
+    constrain: { step: 1, min: 2, max: 16 },
+    detailSize: { width: "min(920px, 92vw)", height: "min(640px, 86vh)" },
+    states: ["empty", "loading", "error"],
+  }),
+  card({
+    id: "condition",
+    category: "note",
+    kind: "list",
+    skeleton: "collection",
+    name: cardName("condition"),
+    desc: cardDesc("condition"),
+    component: ConditionCard,
+    icon: Filter,
+    detail: ConditionPanel,
+    writable: true,
+    constrain: { step: 1, min: 2, max: 16 },
+    detailSize: { width: "min(960px, 94vw)", height: "min(680px, 88vh)" },
+    states: ["empty", "loading", "error"],
   }),
 ]
 
