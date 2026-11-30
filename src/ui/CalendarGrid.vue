@@ -150,8 +150,9 @@ function pick(key: string) {
 .mc-grid {
   flex: 1 1 auto;
   min-height: 0;
-  grid-auto-rows: minmax(0, 1fr);
-  align-content: stretch;
+  grid-auto-rows: minmax(1.9em, max-content);
+  align-content: center;
+  overflow: auto;
 }
 
 .mc-cell {

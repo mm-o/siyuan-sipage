@@ -43,21 +43,12 @@
 
       <!-- 编辑区：名称一行（右侧「修改」）+ 底部 SQL 预览 / 编辑框 -->
       <div class="cd-editor desk-stack">
-        <div class="cd-editor-top desk-inline">
-          <template v-if="editing">
+        <template v-if="editing">
+          <div class="cd-editor-top desk-inline">
             <GlassField v-model="draft.name" class="cd-name" :label="t('card.condition.viewName')" />
             <GlassButton text variant="primary" :icon="Save" :label="t('common.save')" @click="save" />
             <GlassButton text :label="t('common.cancel')" @click="cancelEdit" />
-          </template>
-          <template v-else>
-            <b class="cd-preview-name desk-ellipsis">{{ active?.name }}</b>
-            <GlassButton text :icon="Pencil" :label="t('card.condition.edit')" @click="beginEdit" />
-            <GlassButton v-if="restorable" text :icon="RotateCcw" :label="t('common.restoreDefault')" @click="restore" />
-            <GlassButton v-if="canDelete && !restorable" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
-          </template>
-        </div>
-
-        <template v-if="editing">
+          </div>
           <GlassField v-model="draft.stmt" class="cd-stmt" as="textarea" :label="t('card.condition.stmt')" />
           <div class="cd-editor-foot desk-inline">
             <GlassField v-model.number="draft.limit" class="cd-limit" type="number" :label="t('card.condition.limit')" />
@@ -65,7 +56,17 @@
             <GlassButton v-if="canDelete" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
           </div>
         </template>
-        <code v-else class="cd-sql">{{ active?.stmt }}</code>
+
+        <!-- 只读：名称一行，SQL 与「修改」同一行（按钮在框的右侧） -->
+        <template v-else>
+          <b class="cd-preview-name desk-ellipsis">{{ active?.name }}</b>
+          <div class="cd-sql-row desk-inline">
+            <code class="cd-sql">{{ active?.stmt }}</code>
+            <GlassButton text :icon="Pencil" :label="t('card.condition.edit')" @click="beginEdit" />
+            <GlassButton v-if="restorable" text :icon="RotateCcw" :label="t('common.restoreDefault')" @click="restore" />
+            <GlassButton v-if="canDelete && !restorable" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
+          </div>
+        </template>
       </div>
     </section>
   </div>

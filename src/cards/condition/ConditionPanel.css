@@ -45,6 +45,16 @@
   font-size: var(--desk-fs-caption);
 }
 
+:is([data-card="condition"][data-view="detail"]) .cd-sql-row {
+  align-items: flex-start;
+  gap: var(--desk-sp-1h);
+}
+
+:is([data-card="condition"][data-view="detail"]) .cd-sql-row .cd-sql {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 :is([data-card="condition"][data-view="detail"]) .cd-sql {
   max-height: 96px;
   overflow: auto;
