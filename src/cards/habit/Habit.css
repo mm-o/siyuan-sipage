@@ -1,10 +1,4 @@
 /* 习惯打卡：卡片 */
-:is([data-card="habit"][data-view="card"]) [data-color="blue"] { --hb: var(--c-habit-blue); }
-:is([data-card="habit"][data-view="card"]) [data-color="green"] { --hb: var(--c-habit-green); }
-:is([data-card="habit"][data-view="card"]) [data-color="amber"] { --hb: var(--c-habit-amber); }
-:is([data-card="habit"][data-view="card"]) [data-color="violet"] { --hb: var(--c-habit-violet); }
-:is([data-card="habit"][data-view="card"]) [data-color="rose"] { --hb: var(--c-habit-rose); }
-:is([data-card="habit"][data-view="card"]) [data-color="cyan"] { --hb: var(--c-habit-cyan); }
 
 /* 概览：今日完成 n / 总数 */
 :is([data-card="habit"][data-view="card"]) .hb-summary {

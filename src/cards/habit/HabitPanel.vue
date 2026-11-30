@@ -32,14 +32,22 @@
           <span class="desk-note">{{ t("card.habit.hint") }}</span>
         </header>
 
-        <HabitCalendar
+        <CalendarGrid
           v-if="current"
+          class="hb-cal"
           :month="month"
           :selected="picked"
-          :data="marks"
+          nav
+          today
           @update:month="month = $event"
           @pick="onPick"
-        />
+        >
+          <template #default="{ cell }">
+            <span class="hb-cal-day">{{ cell.day }}</span>
+            <small v-if="marks[cell.key]">{{ marks[cell.key].label }}</small>
+            <i v-if="marks[cell.key]" class="hb-cal-bar" :style="{ '--hb-a': marks[cell.key].level }" />
+          </template>
+        </CalendarGrid>
       </section>
 
       <!-- 右：统计 + 完整设置 -->
@@ -127,10 +135,10 @@ import { GlassButton, GlassField, Segmented } from "@/ui/controls"
 import { HABIT_ICONS, iconKey, iconOf } from "@/ui/habitIcons"
 import { t, weekdayShort } from "@/core/i18n"
 import {
-  COLORS, activeHabit, addHabit, bump, dayKey, habits, isDone, keyDate, metaOf, progressOf, recentCount,
-  removeHabit, shiftDay, streakOf, totalDone, valueOf, type Habit,
+  COLORS, activeHabit, addHabit, bump, dayKey, habits, isDone, keyDate, progressOf, recentCount,
+  removeHabit, streakOf, totalDone, valueOf, type Habit,
 } from "@/core/habits"
-import HabitCalendar from "./HabitCalendar.vue"
+import CalendarGrid from "@/ui/CalendarGrid.vue"
 import "./HabitPanel.css"
 
 const list = computed(() => habits.list)
@@ -170,10 +178,6 @@ const marks = computed(() => {
 })
 
 const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
-const meta = (habit: Habit, key: string) => metaOf(habit, key, nameOf, { done: t("card.habit.done"), pending: t("card.habit.pending") })
-void shiftDay
-void isDone
-void meta
 
 function shortOf(habit: Habit) {
   if (habit.goal === "count") return `${valueOf(habit, today)}/${habit.target}`

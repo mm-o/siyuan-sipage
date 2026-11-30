@@ -48,11 +48,11 @@ try {
   await page.waitForSelector('.hb-panel')
   await page.waitForTimeout(400)
   /* 详情：习惯月历 + 点格子补卡 / 取消 */
-  const cells = page.locator('.hb-panel .hc-cell')
+  const cells = page.locator('.hb-panel .mc-cell')
   checks.push(`月历格子: ${await cells.count()}`)
   assert.equal(await cells.count(), 42, '月历 6×7')
 
-  const todayCell = page.locator('.hb-panel .hc-cell.is-today')
+  const todayCell = page.locator('.hb-panel .mc-cell.is-today')
   const label = async () => (await todayCell.textContent() || '').replace(/\s+/g, ' ').trim()
   checks.push(`今天格子: ${await label()}`)
 

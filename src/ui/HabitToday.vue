@@ -81,27 +81,17 @@ const meta = (habit: Habit) =>
   width: 20px;
   height: 20px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--c-habit-blue) 18%, transparent);
-  color: var(--c-habit-blue);
+  background: color-mix(in srgb, var(--hb, var(--c-accent)) 18%, transparent);
+  color: var(--hb, var(--c-accent));
 }
 
-[data-color="green"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-green) 18%, transparent); color: var(--c-habit-green); }
-[data-color="amber"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-amber) 18%, transparent); color: var(--c-habit-amber); }
-[data-color="violet"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-violet) 18%, transparent); color: var(--c-habit-violet); }
-[data-color="rose"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-rose) 18%, transparent); color: var(--c-habit-rose); }
-[data-color="cyan"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-cyan) 18%, transparent); color: var(--c-habit-cyan); }
 
 .hb-today-row.is-done .hb-today-tile {
-  background: var(--c-habit-blue);
+  background: var(--hb, var(--c-accent));
   color: var(--c-on-accent);
 }
 
-.hb-today-row.is-done[data-color="green"] .hb-today-tile { background: var(--c-habit-green); }
-.hb-today-row.is-done[data-color="amber"] .hb-today-tile { background: var(--c-habit-amber); }
-.hb-today-row.is-done[data-color="violet"] .hb-today-tile { background: var(--c-habit-violet); }
-.hb-today-row.is-done[data-color="rose"] .hb-today-tile { background: var(--c-habit-rose); }
-.hb-today-row.is-done[data-color="cyan"] .hb-today-tile { background: var(--c-habit-cyan); }
-
+.hb-today-row.is-done.hb-today-row.is-done.hb-today-row.is-done.hb-today-row.is-done.hb-today-row.is-done
 .hb-today-row em {
   margin-left: auto;
   color: var(--desk-text-3);

@@ -28,6 +28,34 @@ export default class SiPagePlugin extends Plugin {
       console.error("[siyuan-sipage] 读取插件状态失败，改用默认值", error) // i18n-keep
     }
 
+    /* 侧栏 dock：思源的 dock 原生支持"固定/取消固定"，不想开页签时钉在侧栏用 */
+    try {
+      ;(this as any).addDock?.({
+        type: TAB_TYPE,
+        icon: "iconSiPage",
+        title: t("ui.app.title"),
+        hotkeys: [],
+        index: 0,
+        init(this: any) {
+          const el: HTMLElement = this.element
+          if (!el) return
+          el.classList.add("desk-tab-root")
+          el.dataset.sipageDock = "1"
+          const app: App = createApp(DeskShell)
+          app.mount(el)
+          this.__sipageDockApp = app
+        },
+        destroy(this: any) {
+          try {
+            this.__sipageDockApp?.unmount()
+          } catch {}
+          this.__sipageDockApp = undefined
+        },
+      })
+    } catch (error) {
+      console.warn("[siyuan-sipage] dock 注册失败（不影响页签）", error) // i18n-keep
+    }
+
     // 页签：往 this.element 挂载 DeskShell（思源的标准约定）
     this.addTab({
       type: TAB_TYPE,

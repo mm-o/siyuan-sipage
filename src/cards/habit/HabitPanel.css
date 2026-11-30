@@ -1,10 +1,4 @@
 /* 习惯打卡：详情（三栏骨架来自 index.css） */
-:is([data-card="habit"][data-view="detail"]) [data-color="blue"] { --hb: var(--c-habit-blue); }
-:is([data-card="habit"][data-view="detail"]) [data-color="green"] { --hb: var(--c-habit-green); }
-:is([data-card="habit"][data-view="detail"]) [data-color="amber"] { --hb: var(--c-habit-amber); }
-:is([data-card="habit"][data-view="detail"]) [data-color="violet"] { --hb: var(--c-habit-violet); }
-:is([data-card="habit"][data-view="detail"]) [data-color="rose"] { --hb: var(--c-habit-rose); }
-:is([data-card="habit"][data-view="detail"]) [data-color="cyan"] { --hb: var(--c-habit-cyan); }
 
 :is([data-card="habit"][data-view="detail"]) .hb-panel {
   display: flex;
@@ -17,11 +11,38 @@
   flex: 1 1 auto;
   gap: var(--c-gap);
   min-height: 0;
-  padding: var(--c-pad);
+  padding: 0;
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-col { flex: 0 0 210px; }
-:is([data-card="habit"][data-view="detail"]) .hb-main { flex: 1 1 auto; }
+:is([data-card="habit"][data-view="detail"]) .hb-main {
+  flex: 1 1 auto;
+  gap: var(--desk-sp-1);
+}
+
+/* 中栏：共享月格 + 这一项的打卡标记 */
+:is([data-card="habit"][data-view="detail"]) .hb-cal {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: clamp(11px, 1.5cqmin, 14px);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cal-day {
+  font-size: .82em;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cal small {
+  color: var(--c-text-3);
+  font-size: .66em;
+  line-height: 1;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-cal-bar {
+  width: 70%;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--hb, var(--c-accent)) calc(var(--hb-a, 0) * 100%), transparent);
+}
 :is([data-card="habit"][data-view="detail"]) .hb-side { flex: 0 0 250px; }
 
 /* 左：列表 + 新建 */
