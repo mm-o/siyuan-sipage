@@ -91,7 +91,23 @@
   padding-top: var(--desk-sp-2);
   border-top: 1px solid var(--desk-stroke);
 }
-/* ── 中：月历 ───────────────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-main {
+/* ── 中：月历 ───────────────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  font-size: clamp(11px, 1.5cqmin, 14px);
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap .cal-cell-day {
+  font-size: .95em;
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap .cal-cell-lunar {
+  color: var(--c-text-3);
+  font-size: .68em;
+  line-height: 1;
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-main {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -115,113 +131,10 @@
   width: 100%;
   min-width: 0;
 }
-:is([data-card="calendar"][data-view="detail"]) .cal-head {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin: 0;
-  padding: var(--desk-sp-1) 0;
-  margin-top: var(--desk-sp-1);
-  color: var(--c-text-2);
-  list-style: none;
-  font-size: 12px;
-  color: var(--desk-text-3);
-  text-align: center;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-head .is-weekend {
-  color: var(--desk-danger);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-grid {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr));
-  gap: var(--desk-sp-0);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-grid > li {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--desk-sp-0);
-  border: 1px solid transparent;
-  border-radius: var(--desk-r-control);
-  overflow: hidden;
-  cursor: pointer;
-  transition:
-    background var(--desk-dur-fast) var(--desk-ease),
-    border-color var(--desk-dur-fast) var(--desk-ease);
-}
 :is([data-card="calendar"][data-view="detail"]) .cal-cell:hover {
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
 }
-:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-selected {
-  background: color-mix(in srgb, var(--desk-accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--desk-accent) 45%, transparent);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-other {
-  opacity: 0.45;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell-day {
-  color: var(--desk-text);
-  font-variant-numeric: tabular-nums;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-weekend .cal-cell-day {
-  color: var(--desk-danger);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-today .cal-cell-day {
-  color: var(--desk-accent);
-  font-weight: var(--desk-fw-semibold);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell-lunar {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--desk-fs-caption);
-  color: var(--desk-text-3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-cell.is-festival .cal-cell-lunar {
-  color: var(--desk-accent);
-}
-/* 日程点：贴底一行，不参与文字排版 */:is([data-card="calendar"][data-view="detail"]) .cal-dots {
-  position: absolute;
-  right: 0;
-  bottom: var(--desk-sp-0);
-  left: 0;
-  display: flex;
-  justify-content: center;
-  gap: var(--desk-sp-0);
-  pointer-events: none;
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-dot {
-  width: 0.25em;
-  height: 0.25em;
-  border-radius: 50%;
-  background: var(--desk-text-3);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-open {
-  background: var(--desk-accent);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-late {
-  background: var(--desk-danger);
-}
-:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-done {
-  background: color-mix(in srgb, var(--desk-text-3) 60%, transparent);
-}
-/* ── 右：这一天的日程 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
+/* 日程点：贴底一行，不参与文字排版 *//* ── 右：这一天的日程 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
   flex: 0 0 var(--desk-detail-w);
   width: var(--desk-detail-w);
   display: flex;

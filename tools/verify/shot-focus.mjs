@@ -55,7 +55,7 @@ try {
   /* 打开日历详情，点一个"非今天"的日期格 */
   await page.click('.desk-root .item:has(.cal-root)')
   await page.waitForSelector('.desk-expanded .cal-panel', { timeout: 8000 })
-  const cell = page.locator('.desk-expanded .cal-cell:not(.is-today)').first()
+  const cell = page.locator('.desk-expanded .mc-cell:not(.is-today)').first()
   const cellText = (await cell.textContent())?.trim()
   await cell.click()
   await page.waitForTimeout(500)

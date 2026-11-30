@@ -119,12 +119,12 @@ try {
     document.querySelectorAll('.desk-root .item:not(.is-panel)')[1].querySelector('.frame').dispatchEvent(new MouseEvent('click', { bubbles: true }))
   })
   await sheet.locator('.cal-panel').waitFor()
-  await sheet.locator('.cal-cell.is-today').click()
+  await sheet.locator('.mc-cell.is-today').click()
   const agenda = await sheet.locator('.desk-block-list .mm-text').allTextContents()
   assert.ok(agenda.includes('今天的站会'), agenda.join('|'))
   assert.ok(agenda.includes('收件箱里的一条备忘'), agenda.join('|'))
   assert.ok(agenda.includes('新加的一条日程'), agenda.join('|'))
-  assert.ok(await sheet.locator('.cal-cell.is-today .cal-dot.is-open').count() >= 1, 'today carries schedule dots')
+  assert.ok(await sheet.locator('.mc-cell.is-today .cal-dot.is-open').count() >= 1, 'today carries schedule dots')
   /* 右栏同时是这天的日记摘要 */
   /* 右栏日记是思源渲染区（验证页是替身，真实渲染在思源里） */
   await sheet.locator('.cal-day-diary .protyle-view').waitFor()

@@ -34,32 +34,21 @@
           <GlassButton text :label="t('common.today')" :disabled="isToday" @click="picked(new Date())" />
         </div>
 
-        <ul class="cal-head">
-          <li v-for="label in headLabels" :key="label" :class="{ 'is-weekend': label === weekdayShort(6) || label === weekdayShort(0) }">
-            {{ label }}
-          </li>
-        </ul>
-
-        <ul class="cal-grid" @wheel.prevent="onWheel">
-          <li v-for="cell in cells" :key="cell.key" @click="picked(cell.date)">
-            <div
-              class="cal-cell"
-              :class="{
-                'is-today': cell.isToday,
-                'is-selected': cell.isSelected,
-                'is-other': cell.isOther,
-                'is-weekend': cell.isWeekend,
-                'is-festival': cell.isFestival,
-              }"
-            >
-              <span class="cal-cell-day">{{ cell.day }}</span>
-              <span class="cal-cell-lunar ariaLabel" data-position="north" data-tooltip-encoding="none" :aria-label="cell.lunar">{{ cell.lunar }}</span>
-              <span v-if="cell.dots.length" class="cal-dots" aria-hidden="true">
-                <i v-for="(dot, index) in cell.dots" :key="index" class="cal-dot" :class="`is-${dot}`" />
-              </span>
-            </div>
-          </li>
-        </ul>
+        <CalendarGrid
+          class="cal-grid-wrap"
+          :month="monthKey"
+          :selected="selectedKey"
+          @update:month="onMonth"
+          @pick="onPick"
+        >
+          <template #default="{ cell }">
+            <span class="cal-cell-day">{{ cell.day }}</span>
+            <span class="cal-cell-lunar">{{ lunarOf[cell.key] || "" }}</span>
+            <i v-if="dotsOf[cell.key]?.length" class="cal-dots" aria-hidden="true">
+              <b v-for="(dot, i) in dotsOf[cell.key]" :key="i" class="cal-dot" :class="`is-${dot}`" />
+            </i>
+          </template>
+        </CalendarGrid>
       </section>
 
       <!-- 右：这一天的日程 + 日记（日程与备忘卡同一份数据，日记与日记卡同一份取数） -->
@@ -127,6 +116,7 @@ import { EmptyArt, GlassButton, GlassField, GlassSelect, Segmented, toast } from
 import ProtyleView from "@/ui/ProtyleView.vue"
 import HabitToday from "@/ui/HabitToday.vue"
 import { computed, ref, watch } from "vue"
+import CalendarGrid from "@/ui/CalendarGrid.vue"
 import { ChevronLeft, ChevronRight, NotebookPen, Plus } from "lucide-vue-next"
 import { EarthBranch, SolarDay, SolarMonth, SolarYear, Zodiac } from "tyme4ts"
 import { keyDate, addItem, dateKey, dayDots, itemsOf, todayKey, toggleItem  } from "@/core/agenda"
@@ -136,8 +126,30 @@ import { focus as focusDate, setFocusDate } from "@/core/store"
 import { t, weekdayFull, weekdayShort } from "@/core/i18n"
 import { calendarOf } from "./calendar"
 import "./CalendarPanel.css"
-const WEEK_NAMES = [0, 1, 2, 3, 4, 5, 6].map(weekdayShort)
-const MONDAY_FIRST = [...WEEK_NAMES.slice(1), WEEK_NAMES[0]]
+
+/* 月格：交给共享 CalendarGrid；这里只把"这一格显示什么"算出来 */
+const monthKey = computed(() => `${viewYear.value}-${String(viewMonth.value + 1).padStart(2, "0")}-01`)
+const lunarOf = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {}
+  for (const cell of cells.value) out[dateKey(cell.date)] = cell.lunar
+  return out
+})
+
+const dotsOf = computed<Record<string, string[]>>(() => {
+  const out: Record<string, string[]> = {}
+  for (const cell of cells.value) if (cell.dots.length) out[dateKey(cell.date)] = cell.dots
+  return out
+})
+
+function onMonth(key: string) {
+  const d = keyDate(key)
+  viewYear.value = d.getFullYear()
+  viewMonth.value = d.getMonth()
+}
+
+function onPick(key: string) {
+  picked(keyDate(key))
+}
 const WEEK_OPTIONS = [
   { label: weekdayShort(1), value: "mon" },
   { label: weekdayShort(0), value: "sun" },
@@ -155,7 +167,6 @@ const weekBegin = computed({
   },
 })
 const mondayFirst = computed(() => weekBegin.value === "mon")
-const headLabels = computed(() => (mondayFirst.value ? MONDAY_FIRST : [...WEEK_NAMES]))
 
 /** 打开就落在今天：没有钉住月份时选中焦点日期 */
 const startDay = keyDate(focusDate.date)
@@ -371,11 +382,6 @@ function shift(delta: number) {
   picked(next)
 }
 
-let wheelLock = false
-function onWheel(event: WheelEvent) {
-  if (wheelLock) return
-  shift(event.deltaY < 0 ? -1 : 1)
-}
 
 /* ── 这一天的日程：内联添加 + 手写日记 ─────────────────── */
 

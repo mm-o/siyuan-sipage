@@ -106,7 +106,7 @@ function pick(key: string) {
 .cg {
   display: flex;
   flex-direction: column;
-  gap: .3em;
+  gap: 4px;
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -130,7 +130,7 @@ function pick(key: string) {
 .mc-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: .1em;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;

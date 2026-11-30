@@ -41,9 +41,21 @@
         </li>
       </ul>
 
+      <!-- 编辑区：名称一行（右侧「修改」）+ 底部 SQL 预览 / 编辑框 -->
       <div class="cd-editor desk-stack">
+        <div class="cd-editor-top desk-inline">
+          <template v-if="editing">
+            <GlassField v-model="draft.name" class="cd-name" :label="t('card.condition.viewName')" />
+          </template>
+          <template v-else>
+            <b class="cd-preview-name desk-ellipsis">{{ active?.name }}</b>
+            <GlassButton text :icon="Pencil" :label="t('card.condition.edit')" @click="beginEdit" />
+            <GlassButton v-if="restorable" text :icon="RotateCcw" :label="t('common.restoreDefault')" @click="restore" />
+            <GlassButton v-if="canDelete && !restorable" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
+          </template>
+        </div>
+
         <template v-if="editing">
-          <GlassField v-model="draft.name" :label="t('card.condition.viewName')" />
           <GlassField v-model="draft.stmt" class="cd-stmt" as="textarea" :label="t('card.condition.stmt')" />
           <div class="cd-editor-foot desk-inline">
             <GlassField v-model.number="draft.limit" class="cd-limit" type="number" :label="t('card.condition.limit')" />
@@ -53,17 +65,7 @@
             <GlassButton v-if="canDelete" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
           </div>
         </template>
-        <template v-else>
-          <div class="cd-preview desk-stack">
-            <span class="cd-preview-name desk-ellipsis">{{ active?.name }}</span>
-            <code class="cd-sql">{{ active?.stmt }}</code>
-          </div>
-          <div class="cd-editor-foot desk-inline">
-            <GlassButton text :icon="Pencil" :label="t('card.condition.edit')" @click="beginEdit" />
-            <GlassButton v-if="restorable" text :icon="RotateCcw" :label="t('common.restoreDefault')" @click="restore" />
-            <GlassButton v-if="canDelete && !restorable" text :icon="Trash2" :label="t('common.delete')" @click="remove" />
-          </div>
-        </template>
+        <code v-else class="cd-sql">{{ active?.stmt }}</code>
       </div>
     </section>
   </div>

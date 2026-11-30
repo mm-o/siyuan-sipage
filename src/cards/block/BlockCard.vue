@@ -50,6 +50,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="bk-card">
     <div ref="host" class="bk-body db-block desk-seq" />
+    <!-- 点击层：块预览只读，点哪儿都交给卡片去开详情 -->
+    <div class="bk-hit" aria-hidden="true" />
     <p v-if="!blockState.id" class="bk-empty" data-state="empty">{{ t("card.block.empty") }}</p>
   </div>
 </template>

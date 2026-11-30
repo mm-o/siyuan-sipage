@@ -23,3 +23,11 @@
   font-size: var(--desk-fs-caption);
   color: var(--desk-text-3);
 }
+
+/* 块预览的点击层：铺满卡片，点哪儿都是"打开详情" */
+:is([data-card="block"][data-view="card"]) .bk-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+}

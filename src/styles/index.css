@@ -984,12 +984,12 @@ html.dark,
  *   .desk-scroll  绝对定位、overflow:auto —— 唯一滚动层，滚动条只在这里
  */
 
-.desk-root [data-color="blue"] { --hb: var(--c-habit-blue); }
-.desk-root [data-color="green"] { --hb: var(--c-habit-green); }
-.desk-root [data-color="amber"] { --hb: var(--c-habit-amber); }
-.desk-root [data-color="violet"] { --hb: var(--c-habit-violet); }
-.desk-root [data-color="rose"] { --hb: var(--c-habit-rose); }
-.desk-root [data-color="cyan"] { --hb: var(--c-habit-cyan); }
+[data-color="blue"] { --hb: var(--c-habit-blue); }
+[data-color="green"] { --hb: var(--c-habit-green); }
+[data-color="amber"] { --hb: var(--c-habit-amber); }
+[data-color="violet"] { --hb: var(--c-habit-violet); }
+[data-color="rose"] { --hb: var(--c-habit-rose); }
+[data-color="cyan"] { --hb: var(--c-habit-cyan); }
 
 .desk-root {
   position: absolute;
