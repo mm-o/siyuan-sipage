@@ -15,7 +15,7 @@
 | 卡片数 | 20 | 见下表（含阶段 1 新增的「快速记录」） |
 | `src/cards/**` 代码量 | 约 8 100 行（.vue） | 含模板、脚本、样式 |
 | 其中样式行数 | 约 4 100 行 | 独立 `styles.css` 3 个（calendar / heatmap / quicknote） |
-| 单文件入口 | 656.5 KB（gzip 215.2 KB） | 无分包 |
+| 单文件入口 | 662.7 KB（gzip 217.2 KB） | 无分包 |
 | 词条 | 678 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
 | 浏览器回归 | 19 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |

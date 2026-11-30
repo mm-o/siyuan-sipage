@@ -22,7 +22,7 @@
           :aria-label="`${nameOf(habit)} · ${meta(habit)}`"
           @click.stop="bump(habit, today)"
         >
-          <i class="hb-mark">{{ isDone(habit, today) ? "✓" : habit.icon }}</i>
+          <span class="hb-tile"><component :is="iconOf(habit.icon)" :size="14" :stroke-width="1.9" /></span>
           <span class="hb-text">
             <strong class="hb-name desk-ellipsis">{{ nameOf(habit) }}</strong>
             <em class="hb-meta">{{ meta(habit) }}</em>
@@ -46,6 +46,7 @@ import { EmptyArt } from "@/ui/controls"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { bump, dayKey, dueToday, isDone, metaOf, progressOf, valueOf, type Habit } from "@/core/habits"
+import { iconOf } from "@/ui/habitIcons"
 import "./Habit.css"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()

@@ -18,7 +18,7 @@
           :aria-pressed="isDone(habit, today)"
           @click="bump(habit, today)"
         >
-          <i class="hb-today-mark">{{ isDone(habit, today) ? "✓" : "" }}</i>
+          <span class="hb-today-tile"><component :is="iconOf(habit.icon)" :size="12" :stroke-width="2" /></span>
           <span class="desk-ellipsis">{{ nameOf(habit) }}</span>
           <em>{{ meta(habit) }}</em>
         </button>
@@ -38,6 +38,7 @@ import { Settings2 } from "lucide-vue-next"
 import { GlassButton } from "@/ui/controls"
 import { requestDetail } from "@/core/store"
 import { t } from "@/core/i18n"
+import { iconOf } from "@/ui/habitIcons"
 import { bump, dayKey, dueToday, isDone, metaOf, type Habit } from "@/core/habits"
 
 /* 只列今天该做的：按"每周哪几天"过滤，归档的不出现 */
@@ -73,34 +74,33 @@ const meta = (habit: Habit) =>
   color: var(--desk-text);
 }
 
-.hb-today-mark {
+.hb-today-tile {
   flex: none;
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--c-habit-blue);
-  border-radius: 50%;
-  color: var(--c-on-accent);
-  font-size: 10px;
-  font-style: normal;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-habit-blue) 18%, transparent);
+  color: var(--c-habit-blue);
 }
 
-.hb-today-row[data-color="green"] .hb-today-mark { border-color: var(--c-habit-green); }
-.hb-today-row[data-color="amber"] .hb-today-mark { border-color: var(--c-habit-amber); }
-.hb-today-row[data-color="violet"] .hb-today-mark { border-color: var(--c-habit-violet); }
-.hb-today-row[data-color="rose"] .hb-today-mark { border-color: var(--c-habit-rose); }
-.hb-today-row[data-color="cyan"] .hb-today-mark { border-color: var(--c-habit-cyan); }
+[data-color="green"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-green) 18%, transparent); color: var(--c-habit-green); }
+[data-color="amber"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-amber) 18%, transparent); color: var(--c-habit-amber); }
+[data-color="violet"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-violet) 18%, transparent); color: var(--c-habit-violet); }
+[data-color="rose"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-rose) 18%, transparent); color: var(--c-habit-rose); }
+[data-color="cyan"] .hb-today-tile { background: color-mix(in srgb, var(--c-habit-cyan) 18%, transparent); color: var(--c-habit-cyan); }
 
-.hb-today-row.is-done .hb-today-mark {
+.hb-today-row.is-done .hb-today-tile {
   background: var(--c-habit-blue);
+  color: var(--c-on-accent);
 }
 
-.hb-today-row.is-done[data-color="green"] .hb-today-mark { background: var(--c-habit-green); }
-.hb-today-row.is-done[data-color="amber"] .hb-today-mark { background: var(--c-habit-amber); }
-.hb-today-row.is-done[data-color="violet"] .hb-today-mark { background: var(--c-habit-violet); }
-.hb-today-row.is-done[data-color="rose"] .hb-today-mark { background: var(--c-habit-rose); }
-.hb-today-row.is-done[data-color="cyan"] .hb-today-mark { background: var(--c-habit-cyan); }
+.hb-today-row.is-done[data-color="green"] .hb-today-tile { background: var(--c-habit-green); }
+.hb-today-row.is-done[data-color="amber"] .hb-today-tile { background: var(--c-habit-amber); }
+.hb-today-row.is-done[data-color="violet"] .hb-today-tile { background: var(--c-habit-violet); }
+.hb-today-row.is-done[data-color="rose"] .hb-today-tile { background: var(--c-habit-rose); }
+.hb-today-row.is-done[data-color="cyan"] .hb-today-tile { background: var(--c-habit-cyan); }
 
 .hb-today-row em {
   margin-left: auto;

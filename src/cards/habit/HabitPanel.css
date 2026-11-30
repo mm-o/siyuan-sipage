@@ -43,12 +43,15 @@
   opacity: .55;
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-dot {
+:is([data-card="habit"][data-view="detail"]) .hb-tile {
   flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--hb, var(--c-accent));
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--hb, var(--c-accent)) 18%, transparent);
+  color: var(--hb, var(--c-accent));
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-count {
@@ -62,54 +65,13 @@
 :is([data-card="habit"][data-view="detail"]) .hb-new-field { flex: 1 1 auto; min-width: 0; }
 
 /* 中：日历（原样复用）+ 选中那天的清单 */
-:is([data-card="habit"][data-view="detail"]) .hb-cal {
+:is([data-card="habit"][data-view="detail"]) .hb-head {
   flex: none;
-  font-size: clamp(12px, 1.5cqmin, 15px);
+  justify-content: space-between;
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-day {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-day-row {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--c-text-2);
-  font: inherit;
-  font-size: var(--desk-fs-sm);
-  text-align: left;
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-day-row.is-done {
-  color: var(--c-text);
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid color-mix(in srgb, var(--hb, var(--c-accent)) 60%, var(--c-border));
-  border-radius: 50%;
-  color: var(--c-on-accent);
-  font-size: var(--desk-fs-caption);
-  font-style: normal;
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-day-row.is-done .hb-mark {
-  border-color: var(--hb, var(--c-accent));
-  background: var(--hb, var(--c-accent));
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-meta {
-  margin-left: auto;
-  color: var(--c-text-3);
-  font-size: var(--desk-fs-caption);
-  font-style: normal;
-  font-variant-numeric: tabular-nums;
+:is([data-card="habit"][data-view="detail"]) .hb-title {
+  font-size: var(--desk-fs-body);
 }
 
 /* 右：统计 + 设置 */
@@ -148,20 +110,21 @@
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-icon {
-  width: 26px;
-  height: 26px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--c-radius-sm);
-  background: transparent;
-  font-size: 15px;
-  line-height: 1;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hb, var(--c-accent)) 14%, transparent);
+  color: var(--hb, var(--c-accent));
   cursor: pointer;
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-icon.is-on {
-  border-color: var(--c-accent);
-  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  border-color: var(--hb, var(--c-accent));
+  color: var(--c-text);
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-colors {

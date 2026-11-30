@@ -50,23 +50,22 @@
   color: var(--c-text);
 }
 
-/* 打卡圆圈：未完成描边，完成填充（颜色 = 习惯色） */
-:is([data-card="habit"][data-view="card"]) .hb-mark {
+/* 图标块：柔色底 + 线条图标（对齐倒数日的 cd-tile） */
+:is([data-card="habit"][data-view="card"]) .hb-tile {
   flex: none;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid color-mix(in srgb, var(--hb, var(--c-accent)) 65%, var(--c-border));
-  border-radius: 50%;
-  color: var(--c-on-accent);
-  font-size: var(--desk-fs-caption);
-  font-style: normal;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--hb, var(--c-accent)) 18%, transparent);
+  color: var(--hb, var(--c-accent));
 }
 
-:is([data-card="habit"][data-view="card"]) .hb-row.is-done .hb-mark {
-  border-color: var(--hb, var(--c-accent));
+/* 完成：图标块变实色，右上角不再叠字 */
+:is([data-card="habit"][data-view="card"]) .hb-row.is-done .hb-tile {
   background: var(--hb, var(--c-accent));
+  color: var(--c-on-accent);
 }
 
 :is([data-card="habit"][data-view="card"]) .hb-text {

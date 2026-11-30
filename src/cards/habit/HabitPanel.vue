@@ -1,7 +1,7 @@
 <template>
   <div class="hb-panel desk-seq">
     <div class="hb-body">
-      <!-- 左：习惯列表（颜色点 + 今日进度）+ 新建 -->
+      <!-- 左：习惯列表（图标块 + 今日进度）+ 新建 -->
       <aside class="hb-col desk-pane-col desk-pane is-left">
         <ul class="hb-habits desk-card-rows">
           <li v-for="habit in list" :key="habit.id">
@@ -12,7 +12,7 @@
               type="button"
               @click="habits.activeId = habit.id"
             >
-              <i class="hb-dot" />
+              <span class="hb-tile"><component :is="iconOf(habit.icon)" :size="14" :stroke-width="1.9" /></span>
               <span class="hb-name desk-ellipsis">{{ nameOf(habit) }}</span>
               <span class="hb-count">{{ shortOf(habit) }}</span>
             </button>
@@ -25,28 +25,24 @@
         </form>
       </aside>
 
-      <!-- 中：日历（原样复用，不改它）+ 选中那天的打卡清单 -->
+      <!-- 中：习惯月历（版式同日历，格子里是这一项的打卡） -->
       <section class="hb-main desk-pane-main desk-pane is-mid">
-        <MiniCalendar v-model="picked" class="hb-cal" nav today :dots="false" />
+        <header class="hb-head desk-inline">
+          <b class="hb-title">{{ current ? nameOf(current) : "" }}</b>
+          <span class="desk-note">{{ t("card.habit.hint") }}</span>
+        </header>
 
-        <ul class="hb-day desk-card-rows">
-          <li v-for="habit in list" :key="habit.id">
-            <button
-              class="hb-day-row desk-card-row"
-              :class="{ 'is-done': isDone(habit, picked) }"
-              :data-color="habit.color"
-              type="button"
-              @click="bump(habit, picked)"
-            >
-              <i class="hb-mark">{{ isDone(habit, picked) ? "✓" : habit.icon }}</i>
-              <span class="hb-name desk-ellipsis">{{ nameOf(habit) }}</span>
-              <em class="hb-meta">{{ meta(habit, picked) }}</em>
-            </button>
-          </li>
-        </ul>
+        <HabitCalendar
+          v-if="current"
+          :month="month"
+          :selected="picked"
+          :data="marks"
+          @update:month="month = $event"
+          @pick="onPick"
+        />
       </section>
 
-      <!-- 右：统计 + 完整设置（图标 / 名字 / 颜色 / 目标类型 / 目标与单位 / 每周哪几天 / 备注 / 归档） -->
+      <!-- 右：统计 + 完整设置 -->
       <aside class="hb-side desk-pane-col desk-pane is-right">
         <template v-if="current">
           <div class="hb-stats">
@@ -57,13 +53,17 @@
 
           <div class="hb-icons" role="group" :aria-label="t('card.habit.iconLabel')">
             <button
-              v-for="icon in ICONS"
-              :key="icon"
+              v-for="item in HABIT_ICONS"
+              :key="item.key"
               class="hb-icon"
-              :class="{ 'is-on': current.icon === icon }"
+              :class="{ 'is-on': iconKey(current.icon) === item.key }"
+              :data-color="current.color"
               type="button"
-              @click="current.icon = icon"
-            >{{ icon }}</button>
+              :aria-label="item.key"
+              @click="current.icon = item.key"
+            >
+              <component :is="item.icon" :size="15" :stroke-width="1.9" />
+            </button>
           </div>
 
           <GlassField v-model="current.name" class="hb-field" :label="t('card.habit.nameLabel')" :placeholder="nameOf(current)" />
@@ -118,18 +118,19 @@
 /**
  * 习惯打卡详情（三栏）
  *
- * 中栏直接复用 `ui/MiniCalendar`（日历卡、日记详情同一个组件，**没有为这里改过它**）：
- * 日历只负责选日期，选中那天该做什么、做了多少，放在日历下方的清单里点。
+ * 中栏是"习惯月历"：用日历的版式装习惯——格子显示这一项当天做到了多少，
+ * 点格子就是在那天打卡 / 取消（数据与卡片同源，不再重复列一遍清单）。
  */
 import { computed, ref } from "vue"
 import { Archive, Plus, Trash2 } from "lucide-vue-next"
-import MiniCalendar from "@/ui/MiniCalendar.vue"
 import { GlassButton, GlassField, Segmented } from "@/ui/controls"
+import { HABIT_ICONS, iconKey, iconOf } from "@/ui/habitIcons"
 import { t, weekdayShort } from "@/core/i18n"
 import {
-  COLORS, ICONS, activeHabit, addHabit, bump, dayKey, habits, isDone, metaOf, recentCount,
-  removeHabit, streakOf, totalDone, valueOf, type Habit,
+  COLORS, activeHabit, addHabit, bump, dayKey, habits, isDone, keyDate, metaOf, progressOf, recentCount,
+  removeHabit, shiftDay, streakOf, totalDone, valueOf, type Habit,
 } from "@/core/habits"
+import HabitCalendar from "./HabitCalendar.vue"
 import "./HabitPanel.css"
 
 const list = computed(() => habits.list)
@@ -137,6 +138,7 @@ const current = computed(() => activeHabit())
 const draft = ref("")
 const today = dayKey()
 const picked = ref(today)
+const month = ref(today)
 
 const GOALS = computed(() => [
   { value: "check" as const, label: t("card.habit.goalCheck") },
@@ -144,16 +146,44 @@ const GOALS = computed(() => [
   { value: "duration" as const, label: t("card.habit.goalDuration") },
 ])
 
-/** 周一在前；0 是周日 */
 const WEEK = [1, 2, 3, 4, 5, 6, 0].map((value) => ({ value, label: weekdayShort(value) }))
+
+/** 月历的数据：这一项每天做到多少（勾选型显示 ✓，计数/时长显示数值） */
+const marks = computed(() => {
+  const habit = current.value
+  if (!habit) return {}
+  const base = keyDate(month.value)
+  const y = base.getFullYear()
+  const m = base.getMonth()
+  const days = new Date(y, m + 1, 0).getDate()
+  const out: Record<string, { level: number; label: string }> = {}
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`
+    const value = valueOf(habit, key)
+    if (!value) continue
+    out[key] = {
+      level: progressOf(habit, value),
+      label: habit.goal === "check" ? "✓" : String(value),
+    }
+  }
+  return out
+})
 
 const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
 const meta = (habit: Habit, key: string) => metaOf(habit, key, nameOf, { done: t("card.habit.done"), pending: t("card.habit.pending") })
+void shiftDay
+void isDone
+void meta
 
 function shortOf(habit: Habit) {
   if (habit.goal === "count") return `${valueOf(habit, today)}/${habit.target}`
   if (habit.goal === "duration") return `${valueOf(habit, today)}/${habit.target}m`
   return isDone(habit, today) ? "✓" : "—"
+}
+
+function onPick(key: string) {
+  picked.value = key
+  if (current.value) bump(current.value, key)
 }
 
 function toggleWeekday(day: number) {

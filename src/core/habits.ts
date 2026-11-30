@@ -38,7 +38,8 @@ export interface HabitBox {
 }
 
 export const COLORS: HabitColor[] = ["blue", "green", "amber", "violet", "rose", "cyan"]
-export const ICONS = ["💧", "📖", "🏃", "🧘", "🌙", "✍️", "🥗", "🎯", "🎸", "🧹"]
+/** 图标 key（渲染在 ui/habitIcons.ts） */
+export const ICONS = ["water", "read", "run", "meditate", "sleep", "write", "eat", "target", "music", "clean"]
 
 const pad = (n: number) => (n < 10 ? `0${n}` : String(n))
 
@@ -66,10 +67,22 @@ function seed(): Habit[] {
     id, name: "", icon, color, goal, target, step: 1, unit, weekdays: [], note: "", archived: false, values: {}, createdAt: today,
   })
   return [
-    make("water", "💧", "blue", "count", 8, "杯"),
-    make("read", "📖", "green", "duration", 30, "分钟"),
-    make("move", "🏃", "amber", "check", 1),
+    make("water", "water", "blue", "count", 8, "杯"),
+    make("read", "read", "green", "duration", 30, "分钟"),
+    make("move", "run", "amber", "check", 1),
   ]
+}
+
+/** 老的 emoji 图标 → key，认不出就 target */
+const EMOJI_KEY: Record<string, string> = {
+  "💧": "water", "📖": "read", "🏃": "run", "🧘": "meditate", "🌙": "sleep",
+  "✍️": "write", "🥗": "eat", "🎯": "target", "🎸": "music", "🧹": "clean",
+}
+
+function normaliseIcon(value: string | undefined): string {
+  if (!value) return "target"
+  if (ICONS.includes(value)) return value
+  return EMOJI_KEY[value] ?? "target"
 }
 
 /** 老数据（days 数组 / 缺字段）当场升级：不写迁移脚本，也不丢打卡记录 */
@@ -87,7 +100,7 @@ export function normaliseHabit(habit: LegacyHabit): Habit {
   habit.target ??= 1
   habit.step ??= 1
   habit.unit ??= ""
-  habit.icon ??= "🎯"
+  habit.icon = normaliseIcon(habit.icon)
   habit.weekdays ??= []
   habit.note ??= ""
   habit.archived ??= false
