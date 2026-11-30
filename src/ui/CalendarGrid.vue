@@ -151,11 +151,14 @@ function pick(key: string) {
   flex: 1 1 auto;
   min-height: 0;
   grid-auto-rows: minmax(0, 1fr);
+  align-content: stretch;
 }
 
 .mc-cell {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 1px;
   width: 100%;
   height: 100%;
@@ -167,7 +170,7 @@ function pick(key: string) {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: .82em;
+  font-size: .95em;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease);
