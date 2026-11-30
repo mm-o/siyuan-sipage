@@ -160,6 +160,8 @@
   "card.habit.empty": "No habits yet — open details to add one",
   "card.habit.goalCheck": "Check",
   "card.habit.goalCount": "Count",
+  "card.habit.hint": "Click a day to check in / undo",
+  "card.habit.manage": "Manage",
   "card.habit.name": "Habit tracker",
   "card.habit.nameLabel": "Habit name",
   "card.habit.newPlaceholder": "New habit, press Enter",

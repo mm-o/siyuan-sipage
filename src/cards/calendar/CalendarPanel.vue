@@ -109,6 +109,7 @@
             <GlassButton text :icon="NotebookPen" :label="t('common.writeDay')" @click="createDiary" />
           </div>
         </section>
+        <HabitToday />
       </aside>
     </div>
   </div>
@@ -124,6 +125,7 @@
  */
 import { EmptyArt, GlassButton, GlassField, GlassSelect, Segmented, toast } from "@/ui/controls"
 import ProtyleView from "@/ui/ProtyleView.vue"
+import HabitToday from "@/ui/HabitToday.vue"
 import { computed, ref, watch } from "vue"
 import { ChevronLeft, ChevronRight, NotebookPen, Plus } from "lucide-vue-next"
 import { EarthBranch, SolarDay, SolarMonth, SolarYear, Zodiac } from "tyme4ts"

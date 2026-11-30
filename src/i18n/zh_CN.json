@@ -160,6 +160,8 @@
   "card.habit.empty": "还没有习惯，点开详情添加",
   "card.habit.goalCheck": "勾选",
   "card.habit.goalCount": "计数",
+  "card.habit.hint": "点格子打卡 / 取消",
+  "card.habit.manage": "管理",
   "card.habit.name": "习惯打卡",
   "card.habit.nameLabel": "习惯名称",
   "card.habit.newPlaceholder": "新习惯，回车添加",

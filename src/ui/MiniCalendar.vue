@@ -16,9 +16,10 @@
         <button
           class="mc-cell"
           type="button"
-          :class="{ 'is-today': cell.isToday, 'is-selected': cell.isSelected, 'is-other': !cell.inMonth }"
+          :class="{ 'is-today': cell.isToday, 'is-selected': cell.isSelected, 'is-other': !cell.inMonth, 'is-level': cell.level > 0 }"
           :aria-label="cell.key"
           :aria-current="cell.isSelected ? 'date' : undefined"
+          :style="cell.level ? { '--mc-level': cell.level } : undefined"
           @click="pick(cell)"
         >
           <span class="mc-day">{{ cell.day }}</span>
@@ -56,7 +57,9 @@ const props = withDefaults(defineProps<{
   dots?: boolean
   /** 头部「今天」按钮：跳回本月并选中今天 */
   today?: boolean
-}>(), { modelValue: "", month: "", weekBegin: "mon", nav: false, dots: true, today: false })
+  /** 每格强度（日期键 → 0..1）：习惯打卡这类完成度用它上色 */
+  marks?: Record<string, number>
+}>(), { modelValue: "", month: "", weekBegin: "mon", nav: false, dots: true, today: false, marks: () => ({}) })
 
 const emit = defineEmits<{ "update:modelValue": [string] }>()
 
@@ -99,6 +102,7 @@ const cells = computed(() => {
       isToday: key === today,
       isSelected: key === selected,
       dots: props.dots ? dayDots(key) : [],
+      level: props.marks[key] ?? 0,
     }
   })
 })
@@ -182,6 +186,10 @@ function shift(delta: number) {
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease);
+}
+
+.mc-cell.is-level {
+  background: color-mix(in srgb, var(--mc-mark, var(--c-accent)) calc(var(--mc-level) * 30%), transparent);
 }
 
 .mc-cell:hover {

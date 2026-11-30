@@ -4,13 +4,13 @@
       <!-- 左：习惯列表（颜色点 + 今日进度）+ 新建 -->
       <aside class="hb-col desk-pane-col desk-pane is-left">
         <ul class="hb-habits desk-card-rows">
-          <li v-for="habit in habits" :key="habit.id">
+          <li v-for="habit in list" :key="habit.id">
             <button
               class="hb-pick desk-card-row"
-              :class="{ 'is-on': habit.id === state.activeId }"
+              :class="{ 'is-on': habit.id === habits.activeId }"
               :data-color="habit.color"
               type="button"
-              @click="state.activeId = habit.id"
+              @click="habits.activeId = habit.id"
             >
               <i class="hb-dot" />
               <span class="hb-name desk-ellipsis">{{ nameOf(habit) }}</span>
@@ -25,38 +25,33 @@
         </form>
       </aside>
 
-      <!-- 中：最近 28 天格子，点格子 = 打卡 / 取消（计数型 +1） -->
+      <!-- 中：复用日历组件，格子按完成度上色，点格子 = 打卡 / 取消 -->
       <section class="hb-main desk-pane-main desk-pane is-mid">
         <header class="hb-head desk-inline">
           <b class="hb-title">{{ current ? nameOf(current) : "" }}</b>
-          <span class="desk-note">{{ t("card.habit.range") }}</span>
+          <span class="desk-note">{{ t("card.habit.hint") }}</span>
         </header>
 
-        <div v-if="current" class="hb-grid">
-          <button
-            v-for="cell in cells"
-            :key="cell.key"
-            class="hb-cell"
-            :class="{ 'is-today': cell.key === today }"
-            :data-color="current.color"
-            :style="{ '--hb-a': cell.progress }"
-            type="button"
-            :aria-label="`${cell.key} · ${cell.value}`"
-            @click="bump(current, cell.key)"
-          >
-            <span class="hb-cell-day">{{ cell.day }}</span>
-            <small v-if="current.goal === 'count' && cell.value" class="hb-cell-value">{{ cell.value }}</small>
-          </button>
-        </div>
+        <MiniCalendar
+          v-if="current"
+          class="hb-cal"
+          :style="{ '--mc-mark': `var(--c-habit-${current.color})` }"
+          :model-value="picked"
+          nav
+          today
+          :dots="false"
+          :marks="levels"
+          @update:model-value="pick"
+        />
       </section>
 
-      <!-- 右：统计 + 编辑器（名字 / 颜色 / 目标类型 / 目标与单位） -->
+      <!-- 右：统计 + 编辑器 -->
       <aside class="hb-side desk-pane-col desk-pane is-right">
         <template v-if="current">
           <div class="hb-stats">
             <div class="hb-stat"><b>{{ streakOf(current) }}</b><span>{{ t("card.habit.statStreak") }}</span></div>
             <div class="hb-stat"><b>{{ recentCount(current, 7) }}</b><span>{{ t("card.habit.statWeek") }}</span></div>
-            <div class="hb-stat"><b>{{ totalOf(current) }}</b><span>{{ t("card.habit.statTotal") }}</span></div>
+            <div class="hb-stat"><b>{{ totalDone(current) }}</b><span>{{ t("card.habit.statTotal") }}</span></div>
           </div>
 
           <GlassField v-model="current.name" class="hb-field" :label="t('card.habit.nameLabel')" :placeholder="nameOf(current)" />
@@ -92,39 +87,38 @@
 
 <script setup lang="ts">
 /**
- * 习惯打卡详情（三栏，交互对齐 iTab 的习惯打卡）
+ * 习惯打卡详情（三栏）
  *
- * 左：习惯列表（颜色点 + 今日进度）+ 新建；中：最近 28 天格子（点 = 打卡 / 取消，计数型 +1）；
- * 右：连续 / 本周 / 总计 + 改名 / 换色 / 目标类型 / 目标与单位 / 删除。
+ * 中栏直接复用 `ui/MiniCalendar`（日历卡、日记详情用的同一个组件），
+ * 只多传一份"每天完成度"给格子做颜色深浅，点格子就是打卡 / 取消。
  */
 import { computed, ref } from "vue"
 import { Plus, Trash2 } from "lucide-vue-next"
+import MiniCalendar from "@/ui/MiniCalendar.vue"
 import { GlassButton, GlassField, Segmented } from "@/ui/controls"
 import { t } from "@/core/i18n"
 import {
-  COLORS, activeHabit, addHabit, bump, dayKey, habitOf, isDone, progressOf, recentCount, recentDays,
-  removeHabit, streakOf, valueOf, type Habit,
-} from "./habit"
+  COLORS, activeHabit, addHabit, bump, dayKey, habits, isDone, monthLevels, recentCount,
+  removeHabit, streakOf, totalDone, valueOf, type Habit,
+} from "@/core/habits"
 import "./HabitPanel.css"
 
 const props = defineProps<{ uid?: string }>()
-const state = habitOf(props.uid || "habit")
+void props
 
-const habits = computed(() => state.habits)
-const current = computed(() => activeHabit(state))
+const list = computed(() => habits.list)
+const current = computed(() => activeHabit())
 const draft = ref("")
 const today = dayKey()
+const picked = ref(today)
 
 const GOALS = computed(() => [
   { value: "check" as const, label: t("card.habit.goalCheck") },
   { value: "count" as const, label: t("card.habit.goalCount") },
 ])
 
-const cells = computed(() => {
-  const habit = current.value
-  if (!habit) return []
-  return recentDays(habit, 28, today).map((cell) => ({ ...cell, day: Number(cell.key.slice(-2)) }))
-})
+/** 当前月的完成度：日历只用它上色，不关心模型 */
+const levels = computed(() => (current.value ? monthLevels(current.value, picked.value) : {}))
 
 const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
 
@@ -133,19 +127,19 @@ function shortOf(habit: Habit) {
   return isDone(habit, today) ? "✓" : "—"
 }
 
-/* 总计 = 达到目标的天数 */
-function totalOf(habit: Habit) {
-  return Object.keys(habit.values).filter((key) => progressOf(habit, habit.values[key]) >= 1).length
+function pick(key: string) {
+  picked.value = key
+  if (current.value) bump(current.value, key)
 }
 
 function create() {
   const name = draft.value.trim()
   if (!name) return
-  addHabit(state, name)
+  addHabit(name)
   draft.value = ""
 }
 
 function remove(id: string) {
-  removeHabit(state, id)
+  removeHabit(id)
 }
 </script>

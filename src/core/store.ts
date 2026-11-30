@@ -1,4 +1,5 @@
 import { reactive, ref, watch } from "vue"
+import { habits, hydrateHabits } from "@/core/habits"
 import { LunarDay } from "tyme4ts"
 import { listFavs, removeFav, saveFav } from "@/core/image"
 import { t } from "@/core/i18n"
@@ -29,6 +30,7 @@ const LS = {
   weather: "weather",
   countdown: "countdown",
   cardState: "cardState",
+  habits: "habits",
 } as const
 
 let driver: StorageDriver | null = null
@@ -651,6 +653,12 @@ export async function bootStore(cardIds: readonly string[] = []) {
   weather.activeId = wx.activeId || weather.locations[0]?.id || ""
   countdown.events = Array.isArray(cd.events) ? cd.events : []
   cardStates.data = cs?.data && typeof cs.data === "object" ? cs.data : {}
+  const savedHabits = await read<Record<string, unknown>>(LS.habits, {})
+  const legacyHabits = Object.values(cardStates.data).find((box) => box && Array.isArray((box as { habits?: unknown }).habits))
+  hydrateHabits(
+    savedHabits as never,
+    legacyHabits ? ({ list: (legacyHabits as { habits: never[] }).habits, activeId: "" } as never) : undefined,
+  )
   /* 卡片自己的状态（日程、番茄钟、统计缓存）：同一个 driver、同一个前缀，和桌面一起存 */
   await Promise.all([...boxes].map(async ([key, box]) => {
     Object.assign(box.state, await read(key, box.defaults as Record<string, unknown>))
@@ -681,8 +689,9 @@ function persistAll() {
   save(LS.appearance, appearance)
   save(LS.weather, weather)
   save(LS.countdown, countdown)
+  save(LS.habits, habits)
   save(LS.cardState, cardStates)
 }
 
-watch([wallpaper, appearance, desk, weather, countdown, cardStates], persistAll, { deep: true })
+watch([wallpaper, appearance, desk, weather, countdown, habits, cardStates], persistAll, { deep: true })
 watch(appearance, applyAppearanceVars, { deep: true, immediate: true })

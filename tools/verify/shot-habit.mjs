@@ -50,19 +50,19 @@ try {
   /* 切到刚打过卡的那个习惯（列表第 3 行），格子才显示今天的完成度 */
   await page.locator('.hb-panel .hb-pick').nth(2).click()
   await page.waitForTimeout(300)
-  const cells = page.locator('.hb-panel .hb-cell')
+  const cells = page.locator('.hb-panel .mc-cell')
   checks.push(`详情格子: ${await cells.count()}`)
-  assert.equal(await cells.count(), 28, '最近 28 天')
+  assert.equal(await cells.count(), 42, '月历 6×7')
 
-  const last = cells.last()
-  const alpha = async () => (await last.getAttribute('style')) ?? ''
-  checks.push(`今天格子进度: ${(await alpha()).replace(/\s+/g, ' ')}`)
-  assert.match(await alpha(), /--hb-a: 1/)
+  const todayCell = page.locator('.hb-panel .mc-cell.is-today')
+  const level = async () => (await todayCell.getAttribute('style')) ?? ''
+  checks.push(`今天格子强度: ${(await level()).replace(/\s+/g, ' ')}`)
+  assert.match(await level(), /--mc-level: 1/)
 
-  await last.click()
+  await todayCell.click()
   await page.waitForTimeout(300)
-  checks.push(`取消后今天格子进度: ${(await alpha()).replace(/\s+/g, ' ')}`)
-  assert.match(await alpha(), /--hb-a: 0/)
+  checks.push(`取消后今天格子强度: ${(await level()).replace(/\s+/g, ' ')}`)
+  assert.doesNotMatch(await level(), /--mc-level: 1/)
 
   await page.screenshot({ path: path.join(out, 'habit-detail.png') })
   assert.deepEqual(errors, [], `浏览器不应报错：${errors.join(' | ')}`)
