@@ -59,6 +59,12 @@ export type { CardSize }
 type CardCategory = "note" | "task" | "time" | "data" | "life" | "system"
 export const CARD_CATEGORIES: CardCategory[] = ["note", "task", "time", "data", "life", "system"]
 
+
+/** 弹窗尺寸：整体压低，内容自适应（日历那种 6 行的才不会被拉得过高） */
+const DETAIL_WIDE = { width: "min(1040px, 94vw)", height: "min(560px, 76vh)" } as const
+const DETAIL_STD = { width: "min(900px, 92vw)", height: "min(520px, 74vh)" } as const
+const DETAIL_NARROW = { width: "min(760px, 92vw)", height: "min(480px, 72vh)" } as const
+
 export const CARDS: CardSpec[] = [
   card({
     id: "clock",
@@ -83,7 +89,7 @@ export const CARDS: CardSpec[] = [
     icon: CalendarDays,
     detail: CalendarPanel,
     /* 左黄历 240 + 中月历 + 右「日程 / 日记」上下各半 */
-    detailSize: { width: "min(1040px, 94vw)", height: "min(720px, 90vh)" },
+    detailSize: DETAIL_WIDE,
     constrain: { step: 1, min: 2, max: 16 },
     // iTab 的日历是白卡（--bg-card: #fff / #222），不是玻璃
   }),
@@ -141,7 +147,7 @@ export const CARDS: CardSpec[] = [
     icon: CalendarClock,
     detail: CountdownPanel,
     // 详情是三栏（200 / 自适应 / 300），要宽一点才站得住
-    detailSize: { width: "min(1080px, 92vw)", height: "min(680px, 86vh)" },
+    detailSize: DETAIL_NARROW,
     // 对齐 iTab 的倒数日：白卡片面，不是玻璃
     states: ["empty"],
   }),
@@ -156,7 +162,7 @@ export const CARDS: CardSpec[] = [
     icon: Grid3x3,
     detail: HeatmapPanel,
     // 一年 53 周 + 右侧统计栏，弹层要宽、别太高（格子高度按宽度推）
-    detailSize: { width: "min(820px, 92vw)", height: "min(520px, 82vh)" },
+    detailSize: DETAIL_NARROW,
     // 和日历一样是纯色卡面
   }),
   card({
@@ -169,7 +175,7 @@ export const CARDS: CardSpec[] = [
     component: PomodoroCard,
     icon: Timer,
     detail: PomodoroPanel,
-    detailSize: { width: "min(820px, 92vw)", height: "min(520px, 82vh)" },
+    detailSize: DETAIL_NARROW,
   }),
   card({
     id: "daily",
@@ -183,7 +189,7 @@ export const CARDS: CardSpec[] = [
     icon: NotebookPen,
     detail: DailyPanel,
     constrain: { step: 1, min: 2, max: 16 },
-    detailSize: { width: "min(900px, 92vw)", height: "min(640px, 86vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
   card({
@@ -199,7 +205,7 @@ export const CARDS: CardSpec[] = [
     detail: QuickNotePanel,
     writable: true,
     /* 详情是两栏（目标文档 / 格式与历史），不需要三栏那么宽 */
-    detailSize: { width: "min(880px, 92vw)", height: "min(560px, 84vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
   card({
@@ -214,7 +220,7 @@ export const CARDS: CardSpec[] = [
     detail: MemoPanel,
     writable: true,
     // 左分组 / 中列表 / 右编辑，编辑栏带日期与时间，要留够横向空间
-    detailSize: { width: "min(1000px, 94vw)", height: "min(600px, 86vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
   card({
@@ -227,7 +233,7 @@ export const CARDS: CardSpec[] = [
     component: DocStatsCard,
     icon: BarChart3,
     detail: DocStatsPanel,
-    detailSize: { width: "min(980px, 93vw)", height: "min(560px, 84vh)" },
+    detailSize: DETAIL_WIDE,
     constrain: { step: 3, min: 3, max: 12 },
   }),
   card({
@@ -240,7 +246,7 @@ export const CARDS: CardSpec[] = [
     component: QuickPickCard,
     icon: FolderOpen,
     detail: QuickPickPanel,
-    detailSize: { width: "min(560px, 92vw)", height: "min(520px, 82vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
   card({
@@ -253,7 +259,7 @@ export const CARDS: CardSpec[] = [
     component: RecentDocsCard,
     icon: History,
     detail: RecentPanel,
-    detailSize: { width: "min(760px, 92vw)", height: "min(620px, 86vh)" },
+    detailSize: DETAIL_WIDE,
   }),
   card({
     id: "shortcut",
@@ -267,7 +273,7 @@ export const CARDS: CardSpec[] = [
     detail: ShortcutPanel,
     writable: true,
     constrain: { step: 2, min: 2, max: 16 },
-    detailSize: { width: "min(720px, 92vw)", height: "min(520px, 82vh)" },
+    detailSize: DETAIL_WIDE,
   }),
   card({
     id: "block",
@@ -280,7 +286,7 @@ export const CARDS: CardSpec[] = [
     component: BlockCard,
     icon: Boxes,
     detail: BlockPanel,
-    detailSize: { width: "min(760px, 92vw)", height: "min(620px, 86vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
   card({
@@ -295,7 +301,7 @@ export const CARDS: CardSpec[] = [
     detail: QuickSearchPanel,
     writable: true,
     constrain: { step: 1, min: 2, max: 16 },
-    detailSize: { width: "min(920px, 92vw)", height: "min(640px, 86vh)" },
+    detailSize: DETAIL_STD,
     states: ["empty", "loading", "error"],
   }),
   card({
@@ -310,7 +316,7 @@ export const CARDS: CardSpec[] = [
     detail: ConditionPanel,
     writable: true,
     constrain: { step: 1, min: 2, max: 16 },
-    detailSize: { width: "min(960px, 94vw)", height: "min(680px, 88vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty", "loading", "error"],
   }),
   card({
@@ -325,7 +331,7 @@ export const CARDS: CardSpec[] = [
     detail: HabitPanel,
     writable: true,
     constrain: { step: 1, min: 2, max: 16 },
-    detailSize: { width: "min(940px, 94vw)", height: "min(620px, 86vh)" },
+    detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
 ]
