@@ -1,17 +1,81 @@
-/* 习惯打卡卡：骨架（列 / 行 / 空态）在 index.css，这里只有本卡独有的部分 */
-:is([data-card="habit"][data-view="card"]) .hb-emoji {
+/* 习惯打卡：卡片 */
+:is([data-card="habit"][data-view="card"]) [data-color="blue"] { --hb: var(--c-habit-blue); }
+:is([data-card="habit"][data-view="card"]) [data-color="green"] { --hb: var(--c-habit-green); }
+:is([data-card="habit"][data-view="card"]) [data-color="amber"] { --hb: var(--c-habit-amber); }
+:is([data-card="habit"][data-view="card"]) [data-color="violet"] { --hb: var(--c-habit-violet); }
+:is([data-card="habit"][data-view="card"]) [data-color="rose"] { --hb: var(--c-habit-rose); }
+:is([data-card="habit"][data-view="card"]) [data-color="cyan"] { --hb: var(--c-habit-cyan); }
+
+/* 概览：今日完成 n / 总数 */
+:is([data-card="habit"][data-view="card"]) .hb-summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-sp-1h);
   flex: none;
-  width: 1.4em;
-  font-size: var(--desk-fs-body);
-  text-align: center;
+  color: var(--c-text-3);
+  font-size: var(--desk-fs-caption);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-summary b {
+  color: var(--c-text);
+  font-size: var(--desk-fs-lg);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 一行一个习惯：圆圈 + 名字/状态 + 底部进度条 */
+:is([data-card="habit"][data-view="card"]) .hb-list {
+  gap: var(--desk-sp-1h);
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  width: 100%;
+  min-height: var(--c-item-h);
+  padding: var(--desk-sp-1h) var(--desk-sp-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--c-radius-sm);
+  background: color-mix(in srgb, var(--c-text) 5%, transparent);
+  color: var(--c-text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-row.is-done {
+  color: var(--c-text);
+}
+
+/* 打卡圆圈：未完成描边，完成填充（颜色 = 习惯色） */
+:is([data-card="habit"][data-view="card"]) .hb-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, var(--hb, var(--c-accent)) 65%, var(--c-border));
+  border-radius: 50%;
+  color: var(--c-on-accent);
+  font-size: var(--desk-fs-caption);
+  font-style: normal;
+}
+
+:is([data-card="habit"][data-view="card"]) .hb-row.is-done .hb-mark {
+  border-color: var(--hb, var(--c-accent));
+  background: var(--hb, var(--c-accent));
 }
 
 :is([data-card="habit"][data-view="card"]) .hb-text {
   display: flex;
-  flex-direction: column;
   flex: 1 1 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-sp-1h);
   min-width: 0;
-  line-height: 1.25;
 }
 
 :is([data-card="habit"][data-view="card"]) .hb-name {
@@ -19,43 +83,30 @@
 }
 
 :is([data-card="habit"][data-view="card"]) .hb-meta {
-  font-size: var(--desk-fs-caption);
-  color: var(--c-text-3);
-}
-
-/* 打卡圆圈：未打是描边，打过是实心 */
-:is([data-card="habit"][data-view="card"]) .hb-check {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--c-field-rim);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--c-accent);
-  cursor: pointer;
-  transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease);
+  color: var(--c-text-3);
+  font-size: var(--desk-fs-caption);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
 }
 
-:is([data-card="habit"][data-view="card"]) .hb-check:hover {
-  border-color: var(--c-accent);
+/* 进度条：贴在行底，宽度 = 这一行的完成度 */
+:is([data-card="habit"][data-view="card"]) .hb-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--hb, var(--c-accent));
 }
 
-:is([data-card="habit"][data-view="card"]) .hb-check.is-done {
-  border-color: var(--c-accent);
-  background: color-mix(in srgb, var(--c-accent) 18%, transparent);
-}
-
-:is([data-card="habit"][data-view="card"]) .hb-check:focus-visible {
-  outline: var(--desk-ring);
-  outline-offset: 2px;
-}
-
-@container (max-height: 120px) {
+@container (max-width: 120px) {
   :is([data-card="habit"][data-view="card"]) .hb-meta {
     display: none;
+  }
+}
+
+@container (max-height: 200px) {
+  :is([data-card="habit"][data-view="card"]) .hb-summary b {
+    font-size: var(--desk-fs-body);
   }
 }

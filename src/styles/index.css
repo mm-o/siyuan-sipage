@@ -204,6 +204,15 @@
   --c-text-3: var(--desk-text-3);
   --c-accent: var(--desk-accent);
   --c-gap: var(--desk-sp-2);
+  /* 习惯打卡的六种颜色（卡片样式只引用这些令牌） */
+  /* 实心色块上的文字色（习惯打卡的圆圈/进度条） */
+  --c-on-accent: #fff;
+  --c-habit-blue: #4f86e8;
+  --c-habit-green: #34a66f;
+  --c-habit-amber: #d69a31;
+  --c-habit-violet: #8b6de0;
+  --c-habit-rose: #d9667d;
+  --c-habit-cyan: #2ba3ad;
   --c-pad: var(--desk-sp-2h);
   /* 列表行高：命中区不小于 28px（CARD-SYSTEM.md §5） */
   --c-item-h: 28px;

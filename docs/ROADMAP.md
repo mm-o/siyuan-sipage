@@ -15,8 +15,8 @@
 | 卡片数 | 20 | 见下表（含阶段 1 新增的「快速记录」） |
 | `src/cards/**` 代码量 | 约 8 100 行（.vue） | 含模板、脚本、样式 |
 | 其中样式行数 | 约 4 100 行 | 独立 `styles.css` 3 个（calendar / heatmap / quicknote） |
-| 单文件入口 | 649.5 KB（gzip 213.2 KB） | 无分包 |
-| 词条 | 660 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
+| 单文件入口 | 651.7 KB（gzip 213.9 KB） | 无分包 |
+| 词条 | 668 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
 | 浏览器回归 | 19 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
 
@@ -211,7 +211,7 @@
 
 ### 阶段 5 — 可选扩展 + 工程护栏
 
-- [x] 习惯打卡卡（1.4.0 落地：卡片圆圈打卡 + 详情 28 天格子 / 连续 / 每周目标）—— **已完成**
+- [x] 习惯打卡卡（1.4.0 落地，1.5.0 对齐 iTab：概览 + 颜色进度条 + 计数型 + 换色 / 目标类型编辑）—— **已完成**
 - [ ] 子文档卡、便签卡（按 A 档清单，逐张独立发布）
 - [ ] ~~收藏文档卡~~ —— 与「快捷打开」重复，不单独做
 - [x] 截图回归纳入护栏：CI 里装 Chromium 并跑 `pnpm check:browser`（18 个脚本，含中英 × 亮暗）—— **已完成**

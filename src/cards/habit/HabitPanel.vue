@@ -1,19 +1,20 @@
 <template>
   <div class="hb-panel desk-seq">
     <div class="hb-body">
-      <!-- 左：习惯列表 + 新建 -->
+      <!-- 左：习惯列表（颜色点 + 今日进度）+ 新建 -->
       <aside class="hb-col desk-pane-col desk-pane is-left">
         <ul class="hb-habits desk-card-rows">
           <li v-for="habit in habits" :key="habit.id">
             <button
               class="hb-pick desk-card-row"
               :class="{ 'is-on': habit.id === state.activeId }"
+              :data-color="habit.color"
               type="button"
-              @click="pick(habit.id)"
+              @click="state.activeId = habit.id"
             >
-              <span class="hb-emoji" aria-hidden="true">{{ habit.emoji }}</span>
+              <i class="hb-dot" />
               <span class="hb-name desk-ellipsis">{{ nameOf(habit) }}</span>
-              <span class="hb-count">{{ recentCount(habit, 7) }}/{{ habit.target }}</span>
+              <span class="hb-count">{{ shortOf(habit) }}</span>
             </button>
           </li>
         </ul>
@@ -24,7 +25,7 @@
         </form>
       </aside>
 
-      <!-- 中：最近 28 天格子，点格子补卡 / 取消 -->
+      <!-- 中：最近 28 天格子，点格子 = 打卡 / 取消（计数型 +1） -->
       <section class="hb-main desk-pane-main desk-pane is-mid">
         <header class="hb-head desk-inline">
           <b class="hb-title">{{ current ? nameOf(current) : "" }}</b>
@@ -36,29 +37,51 @@
             v-for="cell in cells"
             :key="cell.key"
             class="hb-cell"
-            :class="{ 'is-done': cell.done, 'is-today': cell.key === today }"
+            :class="{ 'is-today': cell.key === today }"
+            :data-color="current.color"
+            :style="{ '--hb-a': cell.progress }"
             type="button"
-            :aria-label="cell.key"
-            :aria-pressed="cell.done"
-            @click="toggle(cell.key)"
+            :aria-label="`${cell.key} · ${cell.value}`"
+            @click="bump(current, cell.key)"
           >
             <span class="hb-cell-day">{{ cell.day }}</span>
+            <small v-if="current.goal === 'count' && cell.value" class="hb-cell-value">{{ cell.value }}</small>
           </button>
         </div>
       </section>
 
-      <!-- 右：统计 + 编辑 -->
+      <!-- 右：统计 + 编辑器（名字 / 颜色 / 目标类型 / 目标与单位） -->
       <aside class="hb-side desk-pane-col desk-pane is-right">
         <template v-if="current">
           <div class="hb-stats">
             <div class="hb-stat"><b>{{ streakOf(current) }}</b><span>{{ t("card.habit.statStreak") }}</span></div>
             <div class="hb-stat"><b>{{ recentCount(current, 7) }}</b><span>{{ t("card.habit.statWeek") }}</span></div>
-            <div class="hb-stat"><b>{{ current.days.length }}</b><span>{{ t("card.habit.statTotal") }}</span></div>
+            <div class="hb-stat"><b>{{ totalOf(current) }}</b><span>{{ t("card.habit.statTotal") }}</span></div>
           </div>
-          <GlassField class="hb-field" v-model="current.name" :label="t('card.habit.nameLabel')" :placeholder="nameOf(current)" />
-          <GlassField class="hb-field" v-model.number="current.target" type="number" :label="t('card.habit.targetLabel')" :placeholder="t('card.habit.targetLabel')" />
+
+          <GlassField v-model="current.name" class="hb-field" :label="t('card.habit.nameLabel')" :placeholder="nameOf(current)" />
+
+          <div class="hb-colors" role="group" :aria-label="t('card.habit.colorLabel')">
+            <button
+              v-for="color in COLORS"
+              :key="color"
+              class="hb-color"
+              :class="{ 'is-on': current.color === color }"
+              :data-color="color"
+              type="button"
+              :aria-label="color"
+              @click="current.color = color"
+            />
+          </div>
+
+          <Segmented v-model="current.goal" :options="GOALS" />
+
+          <div v-if="current.goal === 'count'" class="hb-params desk-inline">
+            <GlassField v-model.number="current.target" type="number" :label="t('card.habit.targetLabel')" />
+            <GlassField v-model="current.unit" :label="t('card.habit.unitLabel')" :placeholder="t('card.habit.unitPlaceholder')" />
+          </div>
+
           <div class="hb-actions desk-inline">
-            <GlassButton text variant="primary" :icon="Check" :label="t('common.done')" @click="close" />
             <GlassButton text variant="danger" :icon="Trash2" :label="t('common.delete')" @click="remove(current.id)" />
           </div>
         </template>
@@ -69,26 +92,33 @@
 
 <script setup lang="ts">
 /**
- * 习惯打卡详情（三栏，对齐倒数日的布局）
+ * 习惯打卡详情（三栏，交互对齐 iTab 的习惯打卡）
  *
- * 左：习惯列表（7 天内次数 / 每周目标）+ 新建；中：最近 28 天格子，点一下就补卡/取消；
- * 右：连续 / 本周 / 总计 + 改名字与每周目标 + 删除。
+ * 左：习惯列表（颜色点 + 今日进度）+ 新建；中：最近 28 天格子（点 = 打卡 / 取消，计数型 +1）；
+ * 右：连续 / 本周 / 总计 + 改名 / 换色 / 目标类型 / 目标与单位 / 删除。
  */
 import { computed, ref } from "vue"
-import { Check, Plus, Trash2 } from "lucide-vue-next"
-import { GlassButton, GlassField } from "@/ui/controls"
+import { Plus, Trash2 } from "lucide-vue-next"
+import { GlassButton, GlassField, Segmented } from "@/ui/controls"
 import { t } from "@/core/i18n"
-import { activeHabit, addHabit, dayKey, habitOf, recentCount, recentDays, removeHabit, streakOf, toggleDay, type Habit } from "./habit"
+import {
+  COLORS, activeHabit, addHabit, bump, dayKey, habitOf, isDone, progressOf, recentCount, recentDays,
+  removeHabit, streakOf, valueOf, type Habit,
+} from "./habit"
 import "./HabitPanel.css"
 
 const props = defineProps<{ uid?: string }>()
-const sup = (globalThis as Record<string, unknown>).__sipageDetailUid as string | undefined
-const state = habitOf(props.uid || sup || "habit")
+const state = habitOf(props.uid || "habit")
 
 const habits = computed(() => state.habits)
 const current = computed(() => activeHabit(state))
 const draft = ref("")
 const today = dayKey()
+
+const GOALS = computed(() => [
+  { value: "check" as const, label: t("card.habit.goalCheck") },
+  { value: "count" as const, label: t("card.habit.goalCount") },
+])
 
 const cells = computed(() => {
   const habit = current.value
@@ -96,16 +126,16 @@ const cells = computed(() => {
   return recentDays(habit, 28, today).map((cell) => ({ ...cell, day: Number(cell.key.slice(-2)) }))
 })
 
-function nameOf(habit: Habit) {
-  return habit.name || t(`card.habit.preset.${habit.id}`)
+const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
+
+function shortOf(habit: Habit) {
+  if (habit.goal === "count") return `${valueOf(habit, today)}/${habit.target}`
+  return isDone(habit, today) ? "✓" : "—"
 }
 
-function pick(id: string) {
-  state.activeId = id
-}
-
-function toggle(key: string) {
-  if (current.value) toggleDay(current.value, key)
+/* 总计 = 达到目标的天数 */
+function totalOf(habit: Habit) {
+  return Object.keys(habit.values).filter((key) => progressOf(habit, habit.values[key]) >= 1).length
 }
 
 function create() {
@@ -117,10 +147,5 @@ function create() {
 
 function remove(id: string) {
   removeHabit(state, id)
-}
-
-function close() {
-  /* 详情由外层弹层关闭，这里只清草稿 */
-  draft.value = ""
 }
 </script>

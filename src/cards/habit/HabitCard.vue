@@ -1,25 +1,34 @@
 <template>
   <div class="hb-card desk-card-col">
+    <!-- 概览：今日完成 n / 总数（对齐 iTab 的大数字 + 小标签） -->
+    <div v-if="habits.length" class="hb-summary">
+      <b>{{ doneCount }}<small> / {{ habits.length }}</small></b>
+      <span>{{ t("card.habit.summary") }}</span>
+    </div>
+
     <div v-if="!habits.length" class="hb-state desk-card-body desk-empty is-tight" data-state="empty">
       <EmptyArt />
       <span>{{ t("card.habit.empty") }}</span>
     </div>
+
+    <!-- 一行一个习惯：圆圈 + 名字 + 状态 + 底部进度条 -->
     <ul v-else class="hb-list desk-card-rows">
-      <li v-for="habit in habits" :key="habit.id" class="hb-row desk-card-row" data-part="item">
-        <span class="hb-emoji" aria-hidden="true">{{ habit.emoji }}</span>
-        <span class="hb-text">
-          <span class="hb-name desk-ellipsis">{{ nameOf(habit) }}</span>
-          <span class="hb-meta">{{ t("card.habit.streak", { n: streakOf(habit) }) }}</span>
-        </span>
+      <li v-for="habit in habits" :key="habit.id">
         <button
-          class="hb-check"
+          class="hb-row"
           :class="{ 'is-done': isDone(habit, today) }"
+          :data-color="habit.color"
           type="button"
-          :aria-label="t('card.habit.toggle', { name: nameOf(habit) })"
           :aria-pressed="isDone(habit, today)"
+          :aria-label="labelOf(habit)"
           @click.stop="check(habit)"
         >
-          <Check v-if="isDone(habit, today)" :size="13" :stroke-width="3" />
+          <i class="hb-mark">{{ isDone(habit, today) ? "✓" : "" }}</i>
+          <span class="hb-text">
+            <strong class="hb-name desk-ellipsis">{{ nameOf(habit) }}</strong>
+            <em class="hb-meta">{{ metaOf(habit) }}</em>
+          </span>
+          <b class="hb-bar" :style="{ width: `${progressOf(habit, valueOf(habit, today)) * 100}%` }" />
         </button>
       </li>
     </ul>
@@ -30,16 +39,16 @@
 /**
  * 习惯打卡卡（桌面）
  *
- * 一行一个习惯：左边表情 + 名字 + 连续天数，右边圆圈点一下就是今天的打卡。
- * 点行的其它地方打开详情（日历格子、改名字、每周目标都放详情里）。
+ * 对齐 iTab / Homepage 的交互：顶部"今日完成 n / 总数"，一行一个习惯，
+ * 左边的圆圈点一下就是打卡（勾选型切换，计数型 +1，到目标封顶），
+ * 行底部一条按习惯颜色走的进度条，右侧文字是"已完成 / 待完成"或"3 / 8 杯"。
  */
 import { computed, watchEffect } from "vue"
-import { Check } from "lucide-vue-next"
 import { EmptyArt } from "@/ui/controls"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
+import { bump, dayKey, habitOf, isDone, progressOf, valueOf, type Habit } from "./habit"
 import "./Habit.css"
-import { dayKey, habitOf, isDone, streakOf, toggleDay, type Habit } from "./habit"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
@@ -47,17 +56,19 @@ const state = habitOf(props.uid || "habit")
 const habits = computed(() => state.habits)
 const today = dayKey()
 const doneCount = computed(() => habits.value.filter((h) => isDone(h, today)).length)
+const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
 
-/** 种子习惯没有名字：回落到占位名，避免空行 */
-function nameOf(habit: Habit) {
-  return habit.name || t(`card.habit.preset.${habit.id}`)
+function metaOf(habit: Habit) {
+  if (habit.goal === "count") return `${valueOf(habit, today)} / ${habit.target} ${habit.unit}`.trim()
+  return isDone(habit, today) ? t("card.habit.done") : t("card.habit.pending")
 }
+
+const labelOf = (habit: Habit) => `${nameOf(habit)} · ${metaOf(habit)}`
 
 function check(habit: Habit) {
-  toggleDay(habit, dayKey())
+  bump(habit, dayKey())
 }
 
-/* 标题：今天打了几个 */
 watchEffect(() =>
   setCaption(props.uid || "habit", t("card.habit.today", { done: doneCount.value, total: habits.value.length })),
 )
