@@ -147,7 +147,7 @@ export const CARDS: CardSpec[] = [
     icon: CalendarClock,
     detail: CountdownPanel,
     // 详情是三栏（200 / 自适应 / 300），要宽一点才站得住
-    detailSize: DETAIL_NARROW,
+    detailSize: DETAIL_STD,
     // 对齐 iTab 的倒数日：白卡片面，不是玻璃
     states: ["empty"],
   }),
@@ -246,7 +246,7 @@ export const CARDS: CardSpec[] = [
     component: QuickPickCard,
     icon: FolderOpen,
     detail: QuickPickPanel,
-    detailSize: DETAIL_WIDE,
+    detailSize: DETAIL_STD,
     states: ["empty"],
   }),
   card({

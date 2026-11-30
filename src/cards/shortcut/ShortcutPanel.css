@@ -9,7 +9,7 @@
 }
 :is([data-card="shortcut"][data-view="detail"]) .sc-col.is-left { flex: 0 0 124px; }
 :is([data-card="shortcut"][data-view="detail"]) .sc-col.is-mid { flex: 1 1 auto; }
-:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-right { flex: 0 0 208px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-right { flex: 0 0 232px; }
 :is([data-card="shortcut"][data-view="detail"]) .sc-list {
   list-style: none;
   margin: 0;

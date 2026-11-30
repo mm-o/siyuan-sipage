@@ -1656,6 +1656,14 @@ html.dark,
 }
 .desk-card-row:hover { background: color-mix(in srgb, var(--c-text) 7%, transparent); }
 .desk-card-row.is-on { background: color-mix(in srgb, var(--c-text) 7%, transparent); }
+/* 嵌套的 pane 不重复画玻璃：内层交回父层材质（快速记录右栏白底、日记详情同理） */
+.desk-pane .desk-pane {
+  background: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
 .desk-pane-col {
   display: flex;
   flex-direction: column;
@@ -2010,6 +2018,20 @@ body.desk-overlay .protyle-util {
 .db-block .protyle-hint,
 .db-block .protyle-util {
   display: none !important;
+}
+
+/* 弹层里的文档/编辑器：Protyle 自己画的背景一律透明，露出弹层材质（快速记录右栏白底就是这个） */
+.desk-expanded .protyle,
+.desk-expanded .protyle-content,
+.desk-expanded .protyle-wysiwyg,
+.desk-expanded .protyle-background,
+.desk-expanded .protyle-title,
+.desk-expanded .protyle-breadcrumb {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 
 /* 宿主本身也要透明：Protyle 会往我们给的容器上写内联背景，
@@ -2507,3 +2529,7 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
   background: var(--b3-theme-surface-lighter, rgb(0 0 0 / 6%));
   color: var(--b3-theme-on-background, var(--desk-text));
 }
+
+
+
+

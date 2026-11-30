@@ -8,7 +8,7 @@
   overflow: auto;
 }
 :is([data-card="quickopen"][data-view="detail"]) .qp-col.is-left {
-  flex: 0 0 216px;
+  flex: 0 0 192px;
 }
 :is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right {
   flex: 1 1 auto;
