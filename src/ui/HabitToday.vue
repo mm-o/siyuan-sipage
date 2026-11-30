@@ -20,7 +20,7 @@
         >
           <i class="hb-today-mark">{{ isDone(habit, today) ? "✓" : "" }}</i>
           <span class="desk-ellipsis">{{ nameOf(habit) }}</span>
-          <em>{{ metaOf(habit) }}</em>
+          <em>{{ meta(habit) }}</em>
         </button>
       </li>
     </ul>
@@ -38,19 +38,18 @@ import { Settings2 } from "lucide-vue-next"
 import { GlassButton } from "@/ui/controls"
 import { requestDetail } from "@/core/store"
 import { t } from "@/core/i18n"
-import { bump, dayKey, habits, isDone, valueOf, type Habit } from "@/core/habits"
+import { bump, dayKey, dueToday, isDone, metaOf, type Habit } from "@/core/habits"
 
-const list = computed(() => habits.list)
+/* 只列今天该做的：按"每周哪几天"过滤，归档的不出现 */
+const list = computed(() => dueToday())
 const today = dayKey()
 const done = computed(() => list.value.filter((h) => isDone(h, today)).length)
 const total = computed(() => list.value.length)
 
 const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
 
-function metaOf(habit: Habit) {
-  if (habit.goal === "count") return `${valueOf(habit, today)} / ${habit.target}`
-  return isDone(habit, today) ? t("card.habit.done") : t("card.habit.pending")
-}
+const meta = (habit: Habit) =>
+  metaOf(habit, today, nameOf, { done: t("card.habit.done"), pending: t("card.habit.pending") })
 </script>
 
 <style scoped>

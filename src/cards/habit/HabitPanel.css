@@ -1,4 +1,4 @@
-/* 习惯打卡：详情（三栏骨架来自 index.css，这里只有本卡独有的部分） */
+/* 习惯打卡：详情（三栏骨架来自 index.css） */
 :is([data-card="habit"][data-view="detail"]) [data-color="blue"] { --hb: var(--c-habit-blue); }
 :is([data-card="habit"][data-view="detail"]) [data-color="green"] { --hb: var(--c-habit-green); }
 :is([data-card="habit"][data-view="detail"]) [data-color="amber"] { --hb: var(--c-habit-amber); }
@@ -20,19 +20,11 @@
   padding: var(--c-pad);
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-col {
-  flex: 0 0 220px;
-}
+:is([data-card="habit"][data-view="detail"]) .hb-col { flex: 0 0 210px; }
+:is([data-card="habit"][data-view="detail"]) .hb-main { flex: 1 1 auto; }
+:is([data-card="habit"][data-view="detail"]) .hb-side { flex: 0 0 250px; }
 
-:is([data-card="habit"][data-view="detail"]) .hb-main {
-  flex: 1 1 auto;
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-side {
-  flex: 0 0 240px;
-}
-
-/* 左：列表条目 + 新建 */
+/* 左：列表 + 新建 */
 :is([data-card="habit"][data-view="detail"]) .hb-pick {
   width: 100%;
   border: 0;
@@ -45,6 +37,10 @@
 :is([data-card="habit"][data-view="detail"]) .hb-pick.is-on {
   background: color-mix(in srgb, var(--hb, var(--c-accent)) 14%, transparent);
   color: var(--c-text);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-pick.is-archived {
+  opacity: .55;
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-dot {
@@ -62,33 +58,61 @@
   font-variant-numeric: tabular-nums;
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-new {
-  flex: none;
-}
+:is([data-card="habit"][data-view="detail"]) .hb-new { flex: none; }
+:is([data-card="habit"][data-view="detail"]) .hb-new-field { flex: 1 1 auto; min-width: 0; }
 
-:is([data-card="habit"][data-view="detail"]) .hb-new-field {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* 中：28 天格子（颜色深浅 = 当天完成度） */
-:is([data-card="habit"][data-view="detail"]) .hb-head {
-  flex: none;
-  justify-content: space-between;
-}
-
-:is([data-card="habit"][data-view="detail"]) .hb-title {
-  font-size: var(--desk-fs-body);
-}
-
-/* 中栏：复用日历组件，只给字号（其余尺寸都是 em） */
+/* 中：日历（原样复用）+ 选中那天的清单 */
 :is([data-card="habit"][data-view="detail"]) .hb-cal {
+  flex: none;
+  font-size: clamp(12px, 1.5cqmin, 15px);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-day {
   flex: 1 1 auto;
   min-height: 0;
-  font-size: clamp(11px, 1.6cqmin, 14px);
 }
 
-/* 右：统计 + 编辑器 */
+:is([data-card="habit"][data-view="detail"]) .hb-day-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-2);
+  font: inherit;
+  font-size: var(--desk-fs-sm);
+  text-align: left;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-day-row.is-done {
+  color: var(--c-text);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid color-mix(in srgb, var(--hb, var(--c-accent)) 60%, var(--c-border));
+  border-radius: 50%;
+  color: var(--c-on-accent);
+  font-size: var(--desk-fs-caption);
+  font-style: normal;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-day-row.is-done .hb-mark {
+  border-color: var(--hb, var(--c-accent));
+  background: var(--hb, var(--c-accent));
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-meta {
+  margin-left: auto;
+  color: var(--c-text-3);
+  font-size: var(--desk-fs-caption);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右：统计 + 设置 */
 :is([data-card="habit"][data-view="detail"]) .hb-stats {
   display: flex;
   gap: var(--desk-sp-2);
@@ -116,16 +140,30 @@
   font-size: var(--desk-fs-caption);
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-field,
-:is([data-card="habit"][data-view="detail"]) .hb-params {
+:is([data-card="habit"][data-view="detail"]) .hb-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-sp-1);
   flex: none;
 }
 
-:is([data-card="habit"][data-view="detail"]) .hb-params {
-  align-items: flex-end;
+:is([data-card="habit"][data-view="detail"]) .hb-icon {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--c-radius-sm);
+  background: transparent;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
 }
 
-/* 颜色选择：六个小圆点 */
+:is([data-card="habit"][data-view="detail"]) .hb-icon.is-on {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+}
+
 :is([data-card="habit"][data-view="detail"]) .hb-colors {
   display: flex;
   gap: var(--desk-sp-1h);
@@ -133,8 +171,8 @@
 }
 
 :is([data-card="habit"][data-view="detail"]) .hb-color {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -146,7 +184,44 @@
   border-color: var(--c-text);
 }
 
+:is([data-card="habit"][data-view="detail"]) .hb-field,
+:is([data-card="habit"][data-view="detail"]) .hb-params { flex: none; }
+
+:is([data-card="habit"][data-view="detail"]) .hb-params { align-items: flex-end; }
+
+/* 每周哪几天：七个小胶囊 */
+:is([data-card="habit"][data-view="detail"]) .hb-week {
+  display: flex;
+  flex-direction: column;
+  gap: var(--desk-sp-1);
+  flex: none;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-week-days {
+  display: flex;
+  gap: var(--desk-sp-1);
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-week-day {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 3px 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--desk-r-pill);
+  background: transparent;
+  color: var(--c-text-3);
+  font: inherit;
+  font-size: var(--desk-fs-caption);
+  cursor: pointer;
+}
+
+:is([data-card="habit"][data-view="detail"]) .hb-week-day.is-on {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 14%, transparent);
+  color: var(--c-accent);
+}
+
 :is([data-card="habit"][data-view="detail"]) .hb-actions {
   margin-top: auto;
-  justify-content: flex-end;
+  justify-content: space-between;
 }

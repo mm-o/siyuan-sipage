@@ -47,22 +47,29 @@ try {
   await page.evaluate(() => document.querySelector('.hb-card')?.closest('.item')?.querySelector('.frame')?.dispatchEvent(new MouseEvent('click', { bubbles: true })))
   await page.waitForSelector('.hb-panel')
   await page.waitForTimeout(400)
-  /* 切到刚打过卡的那个习惯（列表第 3 行），格子才显示今天的完成度 */
-  await page.locator('.hb-panel .hb-pick').nth(2).click()
-  await page.waitForTimeout(300)
+  /* 详情：日历（原样复用）+ 选中那天的清单，点清单行打卡 / 取消 */
   const cells = page.locator('.hb-panel .mc-cell')
-  checks.push(`详情格子: ${await cells.count()}`)
+  checks.push(`详情日历格子: ${await cells.count()}`)
   assert.equal(await cells.count(), 42, '月历 6×7')
 
-  const todayCell = page.locator('.hb-panel .mc-cell.is-today')
-  const level = async () => (await todayCell.getAttribute('style')) ?? ''
-  checks.push(`今天格子强度: ${(await level()).replace(/\s+/g, ' ')}`)
-  assert.match(await level(), /--mc-level: 1/)
+  const dayRows = page.locator('.hb-panel .hb-day-row')
+  checks.push(`当天清单行: ${await dayRows.count()}`)
+  assert.ok((await dayRows.count()) >= 3, '三个习惯都在当天清单里')
 
-  await todayCell.click()
+  /* 卡片里已经打卡过一次，进程里应显示 1 条已完成；再点一次应当取消 */
+  const doneRows = () => page.locator('.hb-panel .hb-day-row.is-done').count()
+  checks.push(`清单里已完成行: ${await doneRows()}`)
+  assert.equal(await doneRows(), 1, '卡片里的打卡应同步到详情清单')
+
+  await dayRows.nth(2).click()
   await page.waitForTimeout(300)
-  checks.push(`取消后今天格子强度: ${(await level()).replace(/\s+/g, ' ')}`)
-  assert.doesNotMatch(await level(), /--mc-level: 1/)
+  checks.push(`点一行取消后已完成行: ${await doneRows()}`)
+  assert.equal(await doneRows(), 0, '再点一次应取消打卡')
+
+  await dayRows.nth(2).click()
+  await page.waitForTimeout(300)
+  checks.push(`再点一次恢复已完成行: ${await doneRows()}`)
+  assert.equal(await doneRows(), 1, '第三次点应重新打卡')
 
   await page.screenshot({ path: path.join(out, 'habit-detail.png') })
   assert.deepEqual(errors, [], `浏览器不应报错：${errors.join(' | ')}`)

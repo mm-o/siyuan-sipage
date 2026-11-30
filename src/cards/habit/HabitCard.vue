@@ -1,6 +1,6 @@
 <template>
   <div class="hb-card desk-card-col">
-    <!-- 概览：今日完成 n / 总数 -->
+    <!-- 概览：今日完成 n / 今日应做 m -->
     <div v-if="list.length" class="hb-summary">
       <b>{{ doneCount }}<small> / {{ list.length }}</small></b>
       <span>{{ t("card.habit.summary") }}</span>
@@ -11,7 +11,6 @@
       <span>{{ t("card.habit.empty") }}</span>
     </div>
 
-    <!-- 一行一个习惯：圆圈 + 名字/状态 + 底部进度条 -->
     <ul v-else class="hb-list desk-card-rows">
       <li v-for="habit in list" :key="habit.id">
         <button
@@ -20,13 +19,13 @@
           :data-color="habit.color"
           type="button"
           :aria-pressed="isDone(habit, today)"
-          :aria-label="`${nameOf(habit)} · ${metaOf(habit)}`"
+          :aria-label="`${nameOf(habit)} · ${meta(habit)}`"
           @click.stop="bump(habit, today)"
         >
-          <i class="hb-mark">{{ isDone(habit, today) ? "✓" : "" }}</i>
+          <i class="hb-mark">{{ isDone(habit, today) ? "✓" : habit.icon }}</i>
           <span class="hb-text">
             <strong class="hb-name desk-ellipsis">{{ nameOf(habit) }}</strong>
-            <em class="hb-meta">{{ metaOf(habit) }}</em>
+            <em class="hb-meta">{{ meta(habit) }}</em>
           </span>
           <b class="hb-bar" :style="{ width: `${progressOf(habit, valueOf(habit, today)) * 100}%` }" />
         </button>
@@ -39,28 +38,24 @@
 /**
  * 习惯打卡卡（桌面）
  *
- * 数据在 core/habits（日历详情右侧也读同一份）；这里只做展示与打卡：
- * 概览 n / 总数、一行一个习惯（圆圈 + 名字 + 状态 + 底部进度条），点整行即打卡。
+ * 只列"今天该做"的习惯（按每周哪几天过滤），点整行打卡：
+ * 勾选型切换、计数型 +步长、时长型 +分钟；行底进度条按习惯颜色走。
  */
 import { computed, watchEffect } from "vue"
 import { EmptyArt } from "@/ui/controls"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
-import { bump, dayKey, habits, isDone, progressOf, valueOf, type Habit } from "@/core/habits"
+import { bump, dayKey, dueToday, isDone, metaOf, progressOf, valueOf, type Habit } from "@/core/habits"
 import "./Habit.css"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 
-const list = computed(() => habits.list)
 const today = dayKey()
+const list = computed(() => dueToday(today))
 const doneCount = computed(() => list.value.filter((h) => isDone(h, today)).length)
 
 const nameOf = (habit: Habit) => habit.name || t(`card.habit.preset.${habit.id}`)
-
-function metaOf(habit: Habit) {
-  if (habit.goal === "count") return `${valueOf(habit, today)} / ${habit.target} ${habit.unit}`.trim()
-  return isDone(habit, today) ? t("card.habit.done") : t("card.habit.pending")
-}
+const meta = (habit: Habit) => metaOf(habit, today, nameOf, { done: t("card.habit.done"), pending: t("card.habit.pending") })
 
 watchEffect(() =>
   setCaption(props.uid || "habit", t("card.habit.today", { done: doneCount.value, total: list.value.length })),
