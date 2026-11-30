@@ -20,43 +20,37 @@ export default class SiPagePlugin extends Plugin {
       load: (key) => this.loadData(key),
       save: (key, value) => this.saveData(key, value),
     })
-    /* 存储失败不能连累插件：拿不到已保存的状态就用默认值，
-       否则 onload 抛错 → 页签类型没注册 → 刷新后思源会把恢复的页签标成「不可用」 */
+
+    /* 先把"类型"同步注册好：页签、侧栏、顶栏、命令。
+       思源恢复页签发生在启动早期，晚注册会被标成「此页签的插件暂不可用」。 */
+    this.addIcons(SIPAGE_ICON)
+    this.registerTab()
+    this.registerDock()
+    this.addTopBar({
+      icon: "iconSiPage",
+      title: t("ui.app.title"),
+      position: "right",
+      callback: () => this.openDeskTab(),
+    })
+    this.addCommand({ langKey: "openDesk", hotkey: "", callback: () => this.openDeskTab() })
+    this.addCommand({ langKey: "pinDesk", hotkey: "", callback: () => this.pinDeskTab() })
+    this.addCommand({ langKey: "insertDeskCard", hotkey: "", callback: () => pickCardToInsert() })
+
+    /* 再读状态：失败也不影响已经注册好的页签类型（顶多显示默认桌面）。 */
     try {
       await bootStore(CARDS.map((def) => def.id))
     } catch (error) {
       console.error("[siyuan-sipage] 读取插件状态失败，改用默认值", error) // i18n-keep
     }
 
-    /* 侧栏 dock：思源的 dock 原生支持"固定/取消固定"，不想开页签时钉在侧栏用 */
-    try {
-      ;(this as any).addDock?.({
-        type: TAB_TYPE,
-        icon: "iconSiPage",
-        title: t("ui.app.title"),
-        hotkeys: [],
-        index: 0,
-        init(this: any) {
-          const el: HTMLElement = this.element
-          if (!el) return
-          el.classList.add("desk-tab-root")
-          el.dataset.sipageDock = "1"
-          const app: App = createApp(DeskShell)
-          app.mount(el)
-          this.__sipageDockApp = app
-        },
-        destroy(this: any) {
-          try {
-            this.__sipageDockApp?.unmount()
-          } catch {}
-          this.__sipageDockApp = undefined
-        },
-      })
-    } catch (error) {
-      console.warn("[siyuan-sipage] dock 注册失败（不影响页签）", error) // i18n-keep
-    }
+    // 文档内嵌：先挂载已有占位，再持续监听
+    hydrateCards(document)
+    startCardObserver()
+  }
 
-    // 页签：往 this.element 挂载 DeskShell（思源的标准约定）
+
+  /** 页签类型：同步注册（思源恢复页签要用） */
+  private registerTab() {
     this.addTab({
       type: TAB_TYPE,
       init(this: any) {
@@ -74,21 +68,47 @@ export default class SiPagePlugin extends Plugin {
         this.__sipageApp = undefined
       },
     })
+  }
 
-    // 文档内嵌：先挂载已有占位，再持续监听
-    hydrateCards(document)
-    startCardObserver()
+  /** 侧栏 dock：思源原生支持固定 / 取消固定 */
+  private registerDock() {
+    try {
+      ;(this as any).addDock?.({
+        type: TAB_TYPE,
+        icon: "iconSiPage",
+        title: t("ui.app.title"),
+        hotkeys: [],
+        index: 0,
+        init(this: any) {
+          const el: HTMLElement = this.element
+          if (!el) return
+          el.classList.add("desk-tab-root")
+          const app: App = createApp(DeskShell)
+          app.mount(el)
+          this.__sipageDockApp = app
+        },
+        destroy(this: any) {
+          try {
+            this.__sipageDockApp?.unmount()
+          } catch {}
+          this.__sipageDockApp = undefined
+        },
+      })
+    } catch (error) {
+      console.warn("[siyuan-sipage] dock 注册失败（不影响页签）", error) // i18n-keep
+    }
+  }
 
-    this.addIcons(SIPAGE_ICON)
-    this.addTopBar({
-      icon: "iconSiPage",
-      title: t("ui.app.title"),
-      position: "right",
-      callback: () => this.openDeskTab(),
-    })
-
-    this.addCommand({ langKey: "openDesk", hotkey: "", callback: () => this.openDeskTab() })
-    this.addCommand({ langKey: "insertDeskCard", hotkey: "", callback: () => pickCardToInsert() })
+  /** 固定到页签栏：思源 Tab 自带 pin()，固定状态会随布局保存 */
+  private pinDeskTab() {
+    this.openDeskTab()
+    const tabs = this.getOpenedTab()[TAB_TYPE] || []
+    const tab = tabs[0]?.tab as { pin?: () => void; headElement?: HTMLElement } | undefined
+    try {
+      tab?.pin?.()
+    } catch (error) {
+      console.warn("[siyuan-sipage] 固定页签失败", error) // i18n-keep
+    }
   }
 
   onunload() {

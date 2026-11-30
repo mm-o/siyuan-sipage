@@ -546,6 +546,7 @@
   "embed.unknownCard": "Unknown card: {id}",
   "insertDeskCard": "Insert card",
   "openDesk": "Open SiPage",
+  "pinDesk": "Pin to tab bar",
   "ui.about.changelog": "Changelog",
   "ui.about.readFailed": "Could not read it — open {file} in the plugin folder instead.",
   "ui.app.title": "SiPage",

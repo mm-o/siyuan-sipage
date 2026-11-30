@@ -546,6 +546,7 @@
   "embed.unknownCard": "未注册的卡片：{id}",
   "insertDeskCard": "插入卡片",
   "openDesk": "打开思页",
+  "pinDesk": "固定到页签栏",
   "ui.about.changelog": "更新日志",
   "ui.about.readFailed": "读取失败，请直接看插件目录里的 {file}。",
   "ui.app.title": "思页",
