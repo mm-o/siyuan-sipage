@@ -18,3 +18,5 @@ reference
 skills
 
 tools/_*
+# 临时调试脚本（不进仓库）
+tools/post/
