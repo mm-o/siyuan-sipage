@@ -2,7 +2,7 @@
 
 SiPage adds a tab type to SiYuan. Instead of a document, the tab shows a card desk: a wallpaper backdrop with cards laid out on a grid. Cards can be dragged, resized, opened in a detail sheet, and embedded into ordinary documents as interactive blocks.
 
-The plugin does not modify SiYuan itself; uninstalling it leaves documents and data untouched. Requires SiYuan **3.6.5** or newer; current version **2.0.0**.
+The plugin does not modify SiYuan itself; uninstalling it leaves documents and data untouched. Requires SiYuan **3.6.5** or newer; current version **2.0.6**.
 
 - Repository: <https://github.com/mm-o/siyuan-sipage>
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
