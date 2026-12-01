@@ -207,6 +207,11 @@ pnpm build            # 产出 dist/（plugin.json、index.js、index.css）
 
 ![习惯打卡](https://745201.xyz/siyuan-sipage/2.0/card-habit.webp)
 
+### 书架
+
+思阅书架的三维呈现：书脊排成一排，每个书脊上有序号和竖排书名；点哪本，哪本就被"抽出"露出封面，再点封面直接在思阅里打开。数据来自思阅的只读事件桥（`sireader:request-books` / `sireader:books` / `sireader:open-book`），不复制书籍数据；思阅未安装时卡片显示提示。版式随卡片尺寸变化：一屏几本、字号、是否显示作者与翻页，全部由卡片像素换算。3×3 至 12×12。
+
+![书架](https://745201.xyz/siyuan-sipage/2.0/card-bookshelf.webp)
 ## 卡片库与组件设置
 
 右上角 ＋ 打开卡片库。选中一张卡片后，右栏显示该卡片的实际渲染预览、已放张数与「添加到桌面」按钮。

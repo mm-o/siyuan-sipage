@@ -143,14 +143,19 @@ for (const spec of specs) {
 }
 
 /* ── 5. README 卡片表 ── */
+/* 说明文档里"有没有这张卡"的第一处落点：卡片表的一行，或者一个同名小节标题 */
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const documented = (readme, name) =>
+  readme.includes(`| ${name} |`) ||
+  new RegExp(`^#{2,4}\\s+${escapeRe(name)}\\s*$`, 'm').test(readme)
 const readmeEn = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')
 const readmeZh = fs.readFileSync(path.join(ROOT, 'README.zh-CN.md'), 'utf8')
 const missingReadme = []
 for (const spec of specs) {
   const nameEn = en[`card.${spec.id}.name`]
   const nameZh = zh[`card.${spec.id}.name`]
-  if (nameEn && !readmeEn.includes(`| ${nameEn} |`)) missingReadme.push(`README.md 缺「${nameEn}」一行`)
-  if (nameZh && !readmeZh.includes(`| ${nameZh} |`)) missingReadme.push(`README.zh-CN.md 缺「${nameZh}」一行`)
+  if (nameEn && !documented(readmeEn, nameEn)) missingReadme.push(`README.md 缺「${nameEn}」一行`)
+  if (nameZh && !documented(readmeZh, nameZh)) missingReadme.push(`README.zh-CN.md 缺「${nameZh}」一行`)
 }
 
 /* ── 6. 状态实现（阶段 2 起为失败项） ── *//** 状态标记既可以是字面量 `data-state="empty"`，也可以是绑定 `:data-state="err ? 'error' : 'loading'"` */

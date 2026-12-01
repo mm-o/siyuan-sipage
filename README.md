@@ -131,7 +131,7 @@ One cell per day, shade = blocks created or modified that day. Detail shows the 
 
 ![Pomodoro](https://745201.xyz/siyuan-sipage/2.0/card-pomodoro.webp)
 
-### Diary
+### Daily note
 
 Block count, word count, open todos and the first lines of a given day's diary. Detail uses the native SiYuan editor; the month grid switches days. An unwritten day shows an empty state and starts writing on click without pre-creating a document. 2×2 to 16×16.
 
@@ -143,13 +143,13 @@ Type a line, press Enter, and it is appended to today's diary. Formats: plain te
 
 ![Quick note](https://745201.xyz/siyuan-sipage/2.0/card-quicknote.webp)
 
-### Agenda
+### Agenda memo
 
 Today / this week / overdue / done / memo sections; checking an item completes it. Items without a date land in the inbox.
 
 ![Agenda](https://745201.xyz/siyuan-sipage/2.0/card-memo.webp)
 
-### Document stats
+### Doc stats
 
 Document count, word count, created today, last seven days, arranged as a tile block. Detail adds a radar chart, notebook sunburst, top-five documents and per-notebook breakdown. Sizes step by 3 cells (3×3 up to 12).
 
@@ -161,7 +161,7 @@ One document per cell, opened in a tab on click. Detail lists the added document
 
 ![Quick open](https://745201.xyz/siyuan-sipage/2.0/card-quickopen.webp)
 
-### Recent documents
+### Recent docs
 
 The 1–8 most recently updated documents, opened on click; detail expands to 16.
 
@@ -173,7 +173,7 @@ Full-text search from the card: arrow keys to select, Enter to open in a tab. De
 
 ![Quick search](https://745201.xyz/siyuan-sipage/2.0/card-quicksearch.webp)
 
-### Condition documents
+### Condition docs
 
 Turns a query into a card. Eleven built-in views (not updated in 7 days, created today, modified today, created in the last 7 days, no tags, has todos, most referenced, …), or write your own read-only SELECT. Detail switches views, edits SQL and restores defaults.
 
@@ -191,12 +191,17 @@ Renders any block or a whole document block as-is: tables, code blocks, outlines
 
 ![SiYuan block](https://745201.xyz/siyuan-sipage/2.0/card-block.webp)
 
-### Habits
+### Habit tracker
 
 One habit per row; clicking the circle checks it for today. Goal types: check, count, duration. Detail has three columns: habit list, that habit's month grid (cells show the day's amount), and icon/goal settings.
 
 ![Habits](https://745201.xyz/siyuan-sipage/2.0/card-habit.webp)
 
+### Bookshelf
+
+The SiReader shelf in isometric 3D: spines in a row, each with an index and a vertical title; clicking a book pulls it out to reveal its cover, and clicking the cover opens the book in SiReader. Data comes through SiReader's read-only event bridge (`sireader:request-books` / `sireader:books` / `sireader:open-book`) — no book data is copied. When SiReader is not installed the card says so. Layout adapts to the card size: books per row, type scale, author line and pager are all derived from the card's pixel size. 3×3 to 12×12.
+
+![Bookshelf](https://745201.xyz/siyuan-sipage/2.0/card-bookshelf.webp)
 ## Card library and settings
 
 **＋** opens the card library. Selecting a card shows its live preview, placed count and an "Add to desk" button.

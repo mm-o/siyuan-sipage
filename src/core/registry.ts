@@ -9,8 +9,9 @@
  * 外框、右键菜单、尺寸、弹窗、文档内嵌、持久化 —— 全部由框架统一处理。
  */
 import { card, type CardSize, type CardSpec } from "@/core/card"
+import BookShelfCard from "@/cards/bookshelf/BookShelfCard.vue"
 import { cardDesc, cardName } from "@/core/i18n"
-import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer, CheckCircle2 } from "lucide-vue-next"
+import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer, CheckCircle2, BookOpen } from "lucide-vue-next"
 import DailyCard from "@/cards/daily/DailyCard.vue"
 import DailyPanel from "@/cards/daily/DailyPanel.vue"
 import QuickNoteCard from "@/cards/quicknote/QuickNoteCard.vue"
@@ -333,6 +334,19 @@ export const CARDS: CardSpec[] = [
     constrain: { step: 1, min: 2, max: 16 },
     detailSize: DETAIL_WIDE,
     states: ["empty"],
+  }),
+  card({
+    /* 书架：数据来自思阅（sireader:request-books 事件桥），画法为等轴测 2.5D */
+    id: "bookshelf",
+    category: "life",
+    kind: "list",
+    skeleton: "collection",
+    name: cardName("bookshelf"),
+    desc: cardDesc("bookshelf"),
+    component: BookShelfCard,
+    icon: BookOpen,
+    constrain: { step: 1, min: 3, max: 12 },
+    states: ["empty", "loading", "error"],
   }),
 ]
 
