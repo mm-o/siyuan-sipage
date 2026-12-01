@@ -8,9 +8,9 @@ The plugin does not modify SiYuan itself; uninstalling it leaves documents and d
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - Issues: <https://github.com/mm-o/siyuan-sipage/issues>
 
-![Card desk — light](docs/post/img/01-hero-light.webp)
+![Card desk — light](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/01-hero-light.webp)
 
-![Card desk — dark](docs/post/img/02-hero-dark.webp)
+![Card desk — dark](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/02-hero-dark.webp)
 
 ## Capabilities
 
@@ -71,7 +71,7 @@ Click **＋** in the top-right tool group (or right-click the desk → Add card)
 
 "Tidy up" (toolbar, or right-click the desk) performs 2D back-filling in card order: two empty cells below the time area, one cell between cards and on both sides, rows that do not fit stay empty. Card sizes never change.
 
-![Arrange mode](docs/post/img/03-arrange.webp)
+![Arrange mode](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/03-arrange.webp)
 
 ## The 20 cards
 
@@ -81,127 +81,127 @@ In each figure below, the top row shows the same card at small / medium / large 
 
 Dot-matrix and flip-clock forms; layout adapts automatically to horizontal or vertical placement. Detail shows a full-screen flip clock. 3×3 to 16×16.
 
-![Clock](docs/post/img/card-clock.webp)
+![Clock](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-clock.webp)
 
 ### Calendar
 
 Today's information, month grid and lunar terms, with dots marking scheduled days. Detail has three columns: almanac (solar term, zodiac, constellation, moon phase, 建除, auspicious/inauspicious activities), the month grid (year, month, holidays), and agenda / today's diary / habits. 2×2 to 16×16.
 
-![Calendar](docs/post/img/card-calendar.webp)
+![Calendar](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-calendar.webp)
 
 ### Daily English
 
 One English sentence with a Chinese gloss, readable aloud from the card.
 
-![Daily English](docs/post/img/card-english.webp)
+![Daily English](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-english.webp)
 
 ### Daily quote
 
 One sentence per day over a wallpaper backdrop.
 
-![Daily quote](docs/post/img/card-yiyan.webp)
+![Daily quote](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-yiyan.webp)
 
 ### Daily poem
 
 A classical poem with dynasty and author; click to switch. Detail adds translation and annotations.
 
-![Daily poem](docs/post/img/card-shici.webp)
+![Daily poem](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-shici.webp)
 
 ### Weather
 
 Current temperature, feels-like, humidity and wind, plus hourly and 7-day forecasts; the backdrop follows the sky. Detail manages places: city search, IP-based district lookup, multiple saved places. 2×2 to 16×16.
 
-![Weather](docs/post/img/card-weather.webp)
+![Weather](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-weather.webp)
 
 ### Countdown
 
 Anniversaries and target dates grouped by category; detail shows categories, event cards and creation.
 
-![Countdown](docs/post/img/card-countdown.webp)
+![Countdown](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-countdown.webp)
 
 ### Writing heatmap
 
 One cell per day, shade = blocks created or modified that day. Detail shows the whole year plus active days and streaks.
 
-![Writing heatmap](docs/post/img/card-heatmap.webp)
+![Writing heatmap](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-heatmap.webp)
 
 ### Pomodoro
 
 25-minute focus and 5-minute rest by default; start and reset from the card. Detail adjusts durations, sound and vibration, and lists today's sessions.
 
-![Pomodoro](docs/post/img/card-pomodoro.webp)
+![Pomodoro](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-pomodoro.webp)
 
 ### Diary
 
 Block count, word count, open todos and the first lines of a given day's diary. Detail uses the native SiYuan editor; the month grid switches days. An unwritten day shows an empty state and starts writing on click without pre-creating a document. 2×2 to 16×16.
 
-![Diary](docs/post/img/card-daily.webp)
+![Diary](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-daily.webp)
 
 ### Quick note
 
 Type a line, press Enter, and it is appended to today's diary. Formats: plain text, todo, timestamp; the target document can be any document. Detail shows recent entries.
 
-![Quick note](docs/post/img/card-quicknote.webp)
+![Quick note](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-quicknote.webp)
 
 ### Agenda
 
 Today / this week / overdue / done / memo sections; checking an item completes it. Items without a date land in the inbox.
 
-![Agenda](docs/post/img/card-memo.webp)
+![Agenda](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-memo.webp)
 
 ### Document stats
 
 Document count, word count, created today, last seven days, arranged as a tile block. Detail adds a radar chart, notebook sunburst, top-five documents and per-notebook breakdown. Sizes step by 3 cells (3×3 up to 12).
 
-![Document stats](docs/post/img/card-docstats.webp)
+![Document stats](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-docstats.webp)
 
 ### Quick open
 
 One document per cell, opened in a tab on click. Detail lists the added documents (drag to sort, remove) and offers search plus recent documents.
 
-![Quick open](docs/post/img/card-quickopen.webp)
+![Quick open](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-quickopen.webp)
 
 ### Recent documents
 
 The 1–8 most recently updated documents, opened on click; detail expands to 16.
 
-![Recent documents](docs/post/img/card-recent.webp)
+![Recent documents](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-recent.webp)
 
 ### Quick search
 
 Full-text search from the card: arrow keys to select, Enter to open in a tab. Detail adds scope filters (all / title / body) and recent searches.
 
-![Quick search](docs/post/img/card-quicksearch.webp)
+![Quick search](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-quicksearch.webp)
 
 ### Condition documents
 
 Turns a query into a card. Eleven built-in views (not updated in 7 days, created today, modified today, created in the last 7 days, no tags, has todos, most referenced, …), or write your own read-only SELECT. Detail switches views, edits SQL and restores defaults.
 
-![Condition documents](docs/post/img/card-condition.webp)
+![Condition documents](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-condition.webp)
 
 ### Shortcuts
 
 Reuses SiYuan toolbar actions (global search, command palette, daily note, appearance mode, back/forward, various panels), one per cell; the same action can be added repeatedly. Sizes step by 2 cells (from 2×2).
 
-![Shortcuts](docs/post/img/card-shortcut.webp)
+![Shortcuts](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-shortcut.webp)
 
 ### SiYuan block
 
 Renders any block or a whole document block as-is: tables, code blocks, outlines. A transparent click layer covers the card, so a click anywhere opens the detail where the block is editable. Detail accepts a block ID or a document title search.
 
-![SiYuan block](docs/post/img/card-block.webp)
+![SiYuan block](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-block.webp)
 
 ### Habits
 
 One habit per row; clicking the circle checks it for today. Goal types: check, count, duration. Detail has three columns: habit list, that habit's month grid (cells show the day's amount), and icon/goal settings.
 
-![Habits](docs/post/img/card-habit.webp)
+![Habits](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/card-habit.webp)
 
 ## Card library and settings
 
 **＋** opens the card library. Selecting a card shows its live preview, placed count and an "Add to desk" button.
 
-![Card library](docs/post/img/06-library.webp)
+![Card library](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/06-library.webp)
 
 Component settings apply to the whole desk:
 
@@ -214,7 +214,7 @@ Component settings apply to the whole desk:
 
 Double-click any slider to restore its default.
 
-![Component settings](docs/post/img/05-settings-cards.webp)
+![Component settings](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/05-settings-cards.webp)
 
 ## Wallpaper
 
@@ -224,7 +224,7 @@ Favoriting a wallpaper writes the real image bytes into `<workspace>/data/public
 
 Blur 0–24 px and mask 0–80 % are set under Settings → Component settings → Wallpaper.
 
-![Wallpaper settings](docs/post/img/04-settings-wallpaper.webp)
+![Wallpaper settings](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/04-settings-wallpaper.webp)
 
 ## Embedding cards in documents
 
@@ -241,7 +241,7 @@ Writing the block by hand also works:
 - `data-sipage-card`: card id — `clock`, `calendar`, `weather`, `yiyan`, `shici`, `english`, `countdown`, `heatmap`, `pomodoro`, `memo`, `quicknote`, `daily`, `docstats`, `quickopen`, `recent`, `shortcut`, `block`
 - `data-size`: `1x1`, `1x2`, `2x1`, `2x2`, `2x4`, `4x2`; defaults to `2x2`
 
-![Embedded card](docs/post/img/07-embed.webp)
+![Embedded card](https://cdn.jsdelivr.net/gh/mm-o/siyuan-sipage@main/docs/post/img/07-embed.webp)
 
 ## Data and backup
 
