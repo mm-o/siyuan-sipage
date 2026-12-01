@@ -46,9 +46,17 @@ const inline = (s: string) =>
   esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    /* 图片必须先于链接处理：![](...) 里也含 [...]（...），否则会被链接规则吃掉 */
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_match, alt: string, src: string) =>
+      /^(https?:|\/|data:)/i.test(src) ? `<img src="${src}" alt="${alt}" loading="lazy">` : alt,
+    )
     /* 只认站外链接：文档里的相对链接（比如 README 的 English）点了没有意义 */
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, text: string, href: string) =>
       /^https?:/i.test(href) ? `<a href="${href}" target="_blank" rel="noreferrer">${text}</a>` : text,
+    )
+    /* <https://…> 自动链接（已转义成 &lt; … &gt;） */
+    .replace(/&lt;(https?:\/\/[^&\s]+)&gt;/g, (_match, url: string) =>
+      `<a href="${url}" target="_blank" rel="noreferrer">${url}</a>`,
     )
 
 /** 够用的极简 markdown：标题 / 列表 / 代码块 / 表格行 / 分隔线 / 行内样式 */
@@ -63,6 +71,14 @@ function toHtml(src: string) {
     }
   }
   for (const line of src.split(/\r?\n/)) {
+    /* <details>/<summary>：折叠块在面板里展不开，退化成一行小标题 */
+    if (/^\s*<\/?details[^>]*>\s*$/i.test(line)) continue
+    const summary = /^\s*<summary[^>]*>(.*)<\/summary>\s*$/i.exec(line)
+    if (summary) {
+      endList()
+      out.push(`<p><b>${esc(summary[1])}</b></p>`)
+      continue
+    }
     if (line.startsWith("```")) {
       endList()
       out.push(fence ? "</pre>" : "<pre>")
@@ -198,6 +214,17 @@ const html = computed(() => toHtml(text.value))
 .about-body :deep(b) {
   font-weight: 600;
   color: var(--c-ink);
+}
+
+/* 说明文档里的配图：按面板宽度等比缩放 */
+.about-body :deep(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--desk-sp-2) 0;
+  border: 1px solid var(--c-content-rim);
+  border-radius: var(--desk-r-md);
+  background: var(--c-content-fill);
 }
 
 .about-body :deep(.tr) {
