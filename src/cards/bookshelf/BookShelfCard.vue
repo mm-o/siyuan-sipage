@@ -1,66 +1,71 @@
 <template>
-  <div ref="root" class="bs-card" :data-state="state" @wheel.prevent="onWheel">
+  <div ref="root" class="bs-card" :data-state="state" @wheel.prevent="onWheel" @mouseleave="hover(-1)">
     <svg v-if="books.length" class="bs-shelf" :viewBox="`0 0 ${box.w} ${box.h}`" :width="box.w" :height="box.h">
-      <ellipse :cx="box.w / 2" :cy="g.baseY + g.cover * 0.06" :rx="box.w * 0.42" :ry="Math.max(2, box.h * 0.03)"
-        fill="rgba(16,17,20,.14)" />
+      <g :transform="`translate(${view.x}, ${view.y}) scale(${view.k})`">
+        <ellipse :cx="refW / 2" :cy="baseY + 8" :rx="refW * 0.47" :ry="12" fill="rgba(20,20,20,.10)" />
 
-      <g :transform="`translate(${shiftX}, 0)`">
-        <g v-for="item in painted" :key="item.book.id">
-        <!-- 顶面 -->
-        <polygon :points="item.top" fill="#fff" stroke="#dfe3e8" stroke-width=".6" />
-        <!-- 右侧面 -->
-        <polygon :points="item.side" :fill="item.focused ? '#f7f8fa' : '#f1f3f5'" stroke="#dfe3e8" stroke-width=".6" />
-        <!-- 正面：书脊 or 封面 -->
-        <rect :x="item.x" :y="item.topY" :width="item.faceW" :height="g.bodyH" rx="1"
-          :fill="item.focused ? 'transparent' : '#fff'" stroke="#e2e5ea" stroke-width=".6" />
-        <image v-if="item.focused && item.book.cover" :x="item.x" :y="item.topY" :width="item.faceW" :height="g.bodyH"
-          :href="item.book.cover" preserveAspectRatio="xMidYMid slice" clip-path="none" />
-        <rect v-else-if="item.focused" :x="item.x" :y="item.topY" :width="item.faceW" :height="g.bodyH"
-          :fill="tint(item.book.title)" rx="1" />
-        <text v-if="item.focused" :x="item.x + 5" :y="item.topY + 9" font-size="6" font-weight="700"
-          fill="rgba(255,255,255,.85)">NO.{{ item.n }}</text>
-        <text v-if="item.focused && showTitle && !item.book.cover" :x="item.x + item.faceW / 2" :y="item.topY + g.bodyH * 0.16"
-          text-anchor="middle" :font-size="coverFont" font-weight="800" fill="#fff">{{ short(item.book.title) }}</text>
+        <g :transform="`translate(${rowShift}, 0)`">
+        <g v-for="item in painted" :key="item.book.id" class="bs-book" @mouseenter="hover(item.index)">
+          <!-- 悬停热区：整格都可命中，鼠标扫过去就换书 -->
+          <rect :x="item.hitX" :y="item.topY - 8" :width="pitch" :height="bodyH + 30" fill="transparent" />
 
-        <!-- 未抽出的书：序号 + 竖排书名（不用 template 包裹，SVG 里更稳） -->
-        <text v-if="!item.focused && showNo" :x="item.x + g.spine / 2" :y="item.topY + 7" text-anchor="middle"
-          :font-size="Math.max(4.5, g.spine * 0.45)" font-weight="700" fill="#b3b9c1">{{ item.n }}</text>
-        <text v-if="!item.focused && showSpineText" :x="item.x + g.spine / 2" :y="item.topY + 14"
-          text-anchor="start" :font-size="spineFont" font-weight="600" fill="#101114"
-          :transform="`rotate(90 ${item.x + g.spine / 2} ${item.topY + 14})`">{{ short(item.book.title) }}</text>
-      </g>
+          <!-- 顶面（薄薄一条，表示书厚） -->
+          <polygon :points="item.top" fill="#ffffff" stroke="#e4e4e2" stroke-width=".9" />
+
+          <!-- 书脊：白纸；焦点那本变黑 -->
+          <rect :x="item.x" :y="item.topY" :width="spine" :height="bodyH"
+            :fill="item.focused ? '#1d1d1f' : '#ffffff'" stroke="#e2e2e0" stroke-width=".9" />
+
+          <!-- 焦点的封面：从书脊右边斜着露出来（等轴测，不是平面贴图） -->
+          <template v-if="item.focused">
+            <polygon :points="item.coverQuad" :fill="item.book.cover ? '#2a2a2c' : '#3a3a3c'" stroke="#e2e2e0" stroke-width=".9" />
+            <image v-if="item.book.cover" :href="item.book.cover" preserveAspectRatio="xMidYMid slice"
+              :clip-path="`url(#${clipId(item.index)})`" />
+            <defs>
+              <clipPath :id="clipId(item.index)">
+                <polygon :points="item.coverQuad" />
+              </clipPath>
+            </defs>
+          </template>
+
+          <!-- 书脊文字：序号（竖排）+ 书名（竖排）+ 底部圆圈 -->
+          <text :x="item.x + spine / 2 + 2.2" :y="item.topY + 15" :font-size="7.4" font-weight="700"
+            :fill="item.focused ? 'rgba(255,255,255,.72)' : '#b9b9b5'"
+            :transform="`rotate(90 ${item.x + spine / 2 + 2.2} ${item.topY + 15})`">{{ item.n }}</text>
+          <text :x="item.x + spine / 2 + 2.2" :y="item.topY + 34" :font-size="11.5" font-weight="600"
+            :fill="item.focused ? '#ffffff' : '#1c1d22'"
+            :transform="`rotate(90 ${item.x + spine / 2 + 2.2} ${item.topY + 34})`">{{ short(item.book.title) }}</text>
+          <circle :cx="item.x + spine / 2" :cy="item.topY + bodyH - 11" r="2.4" fill="none"
+            :stroke="item.focused ? 'rgba(255,255,255,.55)' : '#cdcdc8'" stroke-width=".9" />
+        </g>
+        </g>
       </g>
     </svg>
 
     <div v-if="state === 'loading'" class="bs-hint" data-state="loading">{{ t("card.bookshelf.loading") }}</div>
-    <div v-else-if="state === 'error'" class="bs-hint" data-state="error">
-      <span>{{ t("card.bookshelf.needReader") }}</span>
-    </div>
-    <div v-else-if="!books.length" class="bs-hint" data-state="empty">
-      <span>{{ t("card.bookshelf.empty") }}</span>
-    </div>
+    <div v-else-if="state === 'error'" class="bs-hint" data-state="error">{{ t("card.bookshelf.needReader") }}</div>
+    <div v-else-if="!books.length" class="bs-hint" data-state="empty">{{ t("card.bookshelf.empty") }}</div>
 
     <div v-if="current && showMeta" class="bs-meta" @click.stop="open(current)">
       <div class="bs-meta-text">
-        <b>{{ short(current.title, 14) }}</b>
+        <b>{{ short(current.title, 16) }}</b>
         <span v-if="showAuthor">{{ current.author || t("card.bookshelf.unknownAuthor") }}</span>
       </div>
       <i>↗</i>
     </div>
     <div v-if="books.length > 1 && showPager" class="bs-pager">
-      <button type="button" @click.stop="step(-1)">‹</button>
-      <span><b>{{ pad(focus + 1) }}</b> / {{ books.length }}</span>
-      <button type="button" @click.stop="step(1)">›</button>
+      <b>{{ pad(focus + 1) }}</b> / {{ books.length }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * 书架卡：数据来自思阅（`sireader:request-books` 事件桥），画法是等轴测 2.5D。
- * 视觉参考 Wenku8_Flutter（GPL-2.0）的**比例与投影数值**，实现为独立代码：
- *   depthX .66 / depthY .30、书脊 14、封面 100、书体高 (cover-20)*166/118+54、抽出距离 cover*.84
- * 所有尺寸按卡片像素重算，所以 4×4 到 12×12 都成立。
+ * 书架卡：数据来自思阅（`sireader:request-books` 事件桥），画法照 Wenku8_Flutter 的
+ * `ArchiveShelfGeometry`（GPL-2.0，只用数值规律，代码自写）：
+ *   depthX .66 / depthY −.30 · spine clamp(w·.043,14,18) · pitch spine+11
+ *   cover clamp(w·.32,100,128) · bodyH (cover−20)·166/118+54 · pull cover·.84
+ * 交互：鼠标悬停即抽出对应书（不点、不按方向键），点击封面/标题打开。
  */
 import { computed, onBeforeUnmount, onMounted, ref } from "vue"
 import { t } from "@/core/i18n"
@@ -69,94 +74,104 @@ const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string 
 
 interface EcoBook { id: string; title: string; author: string; format: string; cover: string; progress: number; status: string; readAt: number }
 
+const refW = 520
+const refH = 300
+const depthX = 0.66
+const depthY = -0.3
+const spine = 18
+const pitch = 29
+const cover = 128
+const bodyH = ((cover - 20) * 166) / 118 + 54
+const topDx = spine * 0.62               // 书脊顶面的横向投影（薄薄一条）
+const topDy = spine * 0.3                // 书脊顶面的纵向投影
+const pullDistance = cover * 0.84
+const baseY = -cover * depthY + refH * 0.6 + 12
+
 const root = ref<HTMLElement>()
-const box = ref({ w: 200, h: 160 })
+const box = ref({ w: 288, h: 216 })
 const books = ref<EcoBook[]>([])
 const loaded = ref(false)
 const failed = ref(false)
 const focus = ref(0)
+let hovered = false
 
 let ro: ResizeObserver | null = null
 
 const state = computed(() => (failed.value ? "error" : !loaded.value ? "loading" : books.value.length ? "" : "empty"))
 const current = computed(() => books.value[focus.value])
 
-/* ── 尺寸 → 几何（全部由卡片像素推） ───────────────── */
-const g = computed(() => {
-  const { w, h } = box.value
-  const k = Math.min(1.3, Math.max(0.45, h / 220))
-  const spine = Math.min(16, Math.max(8, 13 * k))
-  const cover = Math.min(62 * k, w * 0.34)
-  const pitch = spine + Math.max(4, 5 * k)
-  const bodyH = Math.min(h * 0.66, (cover - 10 * k) * 1.407 + 26 * k)
-  const dx = spine * 2.1
-  const dy = spine * 0.5
-  const pull = cover * 0.7
-  const baseY = Math.min(h * 0.72, h - 26 * k)
-  const per = Math.max(3, Math.min(14, Math.floor(w / (pitch * 1.35))))
-  return { k, spine, cover, pitch, bodyH, dx, dy, pull, baseY, per }
+const view = computed(() => {
+  const k = Math.min(box.value.w / refW, box.value.h / (refH + 46))
+  return { k, x: (box.value.w - refW * k) / 2, y: (box.value.h - refH * k) / 2 + 4 * k }
 })
 
-const showTitle = computed(() => box.value.h >= 130)
-const showAuthor = computed(() => box.value.h >= 190)
-const showMeta = computed(() => box.value.h >= 130)
-const showPager = computed(() => box.value.h >= 170)
-const showNo = computed(() => g.value.spine >= 5)
-const showSpineText = computed(() => g.value.spine >= 9.2)
-const spineFont = computed(() => Math.min(10, Math.max(5.5, g.value.spine * 0.58)))
-const coverFont = computed(() => Math.min(13, Math.max(7, g.value.cover * 0.13)))
+const showMeta = computed(() => box.value.h >= 120)
+const showAuthor = computed(() => box.value.h >= 175)
+const showPager = computed(() => box.value.h >= 150)
 
-/** 每本书的三块面 + 位置（远的先画，焦点最后画，保证在最上层） */
-const painted = computed(() => {
-  const { spine, cover, pitch, bodyH, dx, dy, pull, baseY, per } = g.value
-  const w = box.value.w
-  const cx = w / 2
+const pad = (n: number) => String(n).padStart(2, "0")
+const short = (s: string, n = 11) => (s && s.length > n ? `${s.slice(0, n)}…` : s || "")
+const clipId = (i: number) => `${props.uid || "bs"}-clip-${i}`
+
+const rowShift = computed(() => {
+  const per = Math.ceil(refW / pitch) + 3
   const total = books.value.length
-  const start = Math.max(0, Math.min(total - per, focus.value - Math.floor(per / 2)))
-  const list: Array<Record<string, any>> = []
+  const start = Math.max(0, Math.min(Math.max(0, total - per), focus.value - Math.floor(per / 2)))
+  const focusedSlot = pitch / 2 + (focus.value - start) * pitch
+  let shift = refW * 0.30 - (focusedSlot - spine / 2 - pullDistance * depthX * 0.16)
+  /* 末尾几本时整排不该被抽空：把最后一格顶到卡右边 */
+  const drawn = Math.min(per, total)
+  const lastRight = shift + pitch / 2 + (drawn - 1) * pitch + spine / 2
+  if (lastRight < refW) shift += refW - lastRight
+  return shift
+})
 
-  /* 焦点书固定落在卡宽 32% 处：靠近头尾时整排右移/左移，避免被裁掉 */
-  const slotX = (i: number) => cx + (i - per / 2 + 0.5) * pitch
+const painted = computed(() => {
+  const per = Math.ceil(refW / pitch) + 3
+  const total = books.value.length
+  const start = Math.max(0, Math.min(Math.max(0, total - per), focus.value - Math.floor(per / 2)))
+  const list: Array<Record<string, any>> = []
 
   for (let i = 0; i < per; i++) {
     const index = start + i
     const book = books.value[index]
     if (!book) continue
     const focused = index === focus.value
-    const push = index > focus.value ? cover * 0.55 : index < focus.value ? -cover * 0.5 : 0
-    const x = slotX(i) - spine / 2 + push
-    const weight = focused ? 1 : Math.max(0, 1 - Math.abs(index - focus.value) * 0.5)
-    const fx = focused ? x - pull * 0.66 : x - pull * 0.1 * weight * 0.66
-    const fy = focused ? baseY + pull * 0.3 : baseY + pull * 0.03 * weight
-    const faceW = focused ? cover : spine
-    const topY = fy - bodyH
+    const slot = pitch / 2 + i * pitch
+    /* 抽出的距离与抬起：weight=1 时走满，用源的曲线 */
+    const weight = focused ? 1 : 0
+    const pull = pullDistance * weight * (1.24 - 0.24 * weight)
+    const lift = weight * weight * (3 - 2 * weight)
+    const x = slot - spine / 2 - pull * depthX * 0.16
+    const bottom = baseY + pull * 0.3 - bodyH * 0.62 * lift
+    const topY = bottom - bodyH
+    /* 封面：从书脊右侧沿深度方向斜出去 */
+    const cw = cover * 0.42
+    const cq = `${x + spine},${topY} ${x + spine + cw},${topY - cw * 0.3} ${x + spine + cw},${topY - cw * 0.3 + bodyH} ${x + spine},${topY + bodyH}`
     list.push({
-      index, book, focused, n: pad(index + 1), x: fx, topY, faceW,
-      top: `${fx},${topY} ${fx + dx},${topY - dy} ${fx + faceW + dx},${topY - dy} ${fx + faceW},${topY}`,
-      side: `${fx + faceW},${topY} ${fx + faceW + dx},${topY - dy} ${fx + faceW + dx},${fy - dy} ${fx + faceW},${fy}`,
+      index, book, focused, n: pad(index + 1), x, topY, hitX: slot - pitch / 2,
+      top: `${x},${topY} ${x + topDx},${topY - topDy} ${x + spine + topDx},${topY - topDy} ${x + spine},${topY}`,
+      coverQuad: cq,
     })
   }
-  /* 远的先画：|index - focus| 大的先，焦点最后 */
   return list.sort((a, b) => Math.abs(b.index - focus.value) - Math.abs(a.index - focus.value))
 })
 
-/** 整排平移：让焦点书左边落在卡宽 32% 处（头尾书不会被裁掉） */
-const shiftX = computed(() => {
-  const focused = painted.value.find((item) => item.focused)
-  const target = box.value.w * 0.32
-  return focused ? target - focused.x : 0
-})
-
-const pad = (n: number) => String(n).padStart(2, "0")
-const short = (s: string, n = 12) => (s && s.length > n ? `${s.slice(0, n)}…` : s || "")
-const tint = (title: string) => {
-  const palette = ["#d4608c", "#6c9cd6", "#dfa04a", "#55b889", "#8a73d7", "#c2705a"]
-  let hash = 0
-  for (let i = 0; i < (title || "").length; i++) hash = (hash * 31 + title.charCodeAt(i)) % 9973
-  return palette[hash % palette.length]
+/* ── 悬停即选（不遮挡、不跳动，鼠标扫到哪本就抽哪本） ── */
+function hover(index: number) {
+  if (index < 0) { hovered = false; return }
+  hovered = true
+  if (index !== focus.value && index >= 0 && index < books.value.length) focus.value = index
 }
 
-/* ── 与思阅的桥 ─────────────────────────────── */
+function onWheel(event: WheelEvent) {
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+  if (!delta) return
+  const next = focus.value + (delta > 0 ? 1 : -1)
+  if (next >= 0 && next < books.value.length) focus.value = next
+}
+
+/* ── 与思阅的桥 ── */
 let seq = 0
 async function pull() {
   const requestId = `${Date.now()}-${++seq}`
@@ -182,19 +197,6 @@ async function pull() {
 const open = (book?: EcoBook) => {
   if (!book?.id) return
   window.dispatchEvent(new CustomEvent("sireader:open-book", { detail: { id: book.id } }))
-}
-
-function step(delta: number) {
-  const next = focus.value + delta
-  if (next < 0 || next >= books.value.length) return
-  focus.value = next
-}
-
-function onWheel(event: WheelEvent) {
-  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
-  if (!delta) return
-  event.preventDefault()
-  step(delta > 0 ? 1 : -1)
 }
 
 let refreshTimer = 0
@@ -227,6 +229,7 @@ onBeforeUnmount(() => {
   window.clearTimeout(refreshTimer)
   ro?.disconnect()
   ro = null
+  void hovered
 })
 </script>
 
@@ -236,25 +239,20 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  cursor: pointer;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(240, 243, 247, 0.28));
-}
-.bs-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
+  cursor: default;
+  background: #f7f7f5;
   background-image:
-    linear-gradient(to right, rgba(16, 17, 20, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 17, 20, 0.05) 1px, transparent 1px);
-  background-size: 46px 46px;
+    linear-gradient(to right, rgba(20, 20, 20, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 20, 20, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
 }
 .bs-shelf {
   position: absolute;
   inset: 0;
   display: block;
+}
+.bs-book {
+  cursor: pointer;
 }
 .bs-hint {
   position: absolute;
@@ -282,9 +280,9 @@ onBeforeUnmount(() => {
   left: -9px;
   right: -9px;
   bottom: -7px;
-  height: 40px;
+  height: 38px;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(250, 251, 252, 0), rgba(250, 251, 252, 0.92) 60%);
+  background: linear-gradient(180deg, rgba(247, 247, 245, 0), rgba(247, 247, 245, 0.94) 62%);
 }
 .bs-meta-text {
   display: flex;
@@ -316,25 +314,15 @@ onBeforeUnmount(() => {
 }
 .bs-pager {
   position: absolute;
-  right: 8px;
-  bottom: 22px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  right: 9px;
+  bottom: 26px;
   font-size: 8px;
-  color: var(--c-text-3, #9ba1a7);
+  color: #b8b8b4;
+  letter-spacing: 0.4px;
   z-index: 2;
 }
 .bs-pager b {
-  color: var(--c-text, #101114);
+  color: #4a4a48;
   font-size: 9px;
-}
-.bs-pager button {
-  padding: 0 2px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 </style>
