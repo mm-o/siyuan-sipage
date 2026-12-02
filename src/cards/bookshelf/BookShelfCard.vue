@@ -2,7 +2,7 @@
   <div
     ref="root"
     class="bs-card"
-    :class="{ 'desk-surface': detail }"
+    :class="{ 'desk-pane': detail }"
     :data-state="state"
     :data-mode="detail ? 'detail' : 'card'"
     @pointerdown="onDown"
@@ -631,12 +631,6 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
-/* 弹窗里卡片就是那块玻璃（卡片自己的背景更具体，所以这里显式给） */
-.bs-card[data-mode="detail"] {
-  background: linear-gradient(145deg, var(--c-panel-glow), transparent 35%), var(--c-surface-solid);
-  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
-  border-radius: inherit;
-}
 .bs-card[data-mode="detail"] .bs-meta {
   padding: 0 var(--desk-detail-pad, 20px);
   border-top: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);

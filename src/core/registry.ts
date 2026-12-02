@@ -41,7 +41,6 @@ import ConditionPanel from "@/cards/condition/ConditionPanel.vue"
 import QuickSearchCard from "@/cards/quicksearch/QuickSearchCard.vue"
 import QuickSearchPanel from "@/cards/quicksearch/QuickSearchPanel.vue"
 import RecentDocsCard from "@/cards/recent/RecentCard.vue"
-import RecentPanel from "@/cards/recent/RecentPanel.vue"
 import BlockCard from "@/cards/block/BlockCard.vue"
 import BlockPanel from "@/cards/block/BlockPanel.vue"
 import ShiciCard from "@/cards/shici/ShiciCard.vue"
@@ -255,12 +254,12 @@ export const CARDS: CardSpec[] = [
     id: "recent",
     category: "note",
     kind: "list",
-    skeleton: "collection",
+    skeleton: "visual",
     name: cardName("recent"),
     desc: cardDesc("recent"),
     component: RecentDocsCard,
     icon: History,
-    detail: RecentPanel,
+    detail: RecentDocsCard,
     detailSize: DETAIL_WIDE,
   }),
   card({
@@ -341,7 +340,7 @@ export const CARDS: CardSpec[] = [
     id: "bookshelf",
     category: "life",
     kind: "list",
-    skeleton: "collection",
+    skeleton: "visual",
     name: cardName("bookshelf"),
     desc: cardDesc("bookshelf"),
     component: BookShelfCard,
