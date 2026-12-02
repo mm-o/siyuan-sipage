@@ -55,6 +55,8 @@
             v-else
             :inert="arranging || undefined"
             :card-id="inst.cardId"
+            :label="inst.label || ''"
+            @rename="startRename(inst)"
             :w="inst.w"
             :h="inst.h"
             @expand="(r) => expand(inst, r)"
@@ -86,16 +88,30 @@
         </div>
 
         <!-- 卡片标题：浮在卡片下方（不参与布局、不改卡片尺寸） -->
-        <div v-if="a.cardCaptions" class="desk-caption-layer" aria-hidden="true">
+        <div v-if="a.cardCaptions || renameUid" class="desk-caption-layer" aria-hidden="true">
           <span
             v-for="inst in captionCards"
             :key="inst.uid"
             class="desk-item-caption"
             :data-uid="inst.uid"
             :style="captionStyle(inst)"
+            v-show="a.cardCaptions || renameUid === inst.uid"
           >
-            <b class="desk-caption-name">{{ itemName(inst) }}</b>
-            <span v-if="captions[inst.uid]" class="desk-caption-note">{{ captions[inst.uid] }}</span>
+            <input
+              v-if="renameUid === inst.uid"
+              v-model="renameDraft"
+              class="desk-caption-input"
+              :aria-label="t('common.rename')"
+              @pointerdown.stop
+              @click.stop
+              @keydown.enter.stop.prevent="commitRename"
+              @keydown.esc.stop="renameUid = ''"
+              @blur="commitRename"
+            />
+            <template v-else>
+              <b class="desk-caption-name">{{ itemName(inst) }}</b>
+              <span v-if="captions[inst.uid]" class="desk-caption-note">{{ captions[inst.uid] }}</span>
+            </template>
           </span>
         </div>
       </div>
@@ -137,7 +153,7 @@
       v-model:open="s.open"
       v-model:pinned="s.pinned"
       :origin="s.origin"
-      :title="defOf(s)?.name"
+      :title="titleOf(s)"
       :icon="defOf(s)?.icon"
       :width="sizeOf(s)?.width || 'min(760px, 86vw)'"
       :height="sizeOf(s)?.height || 'min(560px, 78vh)'"
@@ -156,8 +172,8 @@
 
 <script setup lang="ts">
 import { GlassButton, toast } from "@/ui/controls"
-import { computed, onBeforeUnmount, onMounted, provide, reactive, ref, watch } from "vue"
-import { appearance, detailRequest, stateOf } from "@/core/store"
+import { computed, onBeforeUnmount, onMounted, provide, reactive, ref, watch, nextTick } from "vue"
+import { appearance, detailRequest, renameCard, stateOf } from "@/core/store"
 import { t } from "@/core/i18n"
 import { syncDeskStyle } from "@/ui/style"
 import { Check, LayoutGrid, Maximize2, Minimize2, Move, MoveHorizontal, MoveVertical, Plus, Settings } from "lucide-vue-next"
@@ -215,13 +231,41 @@ const canvasStyle = computed(() => ({
 }))
 const panel = (c: { cardId: string }) => c.cardId.startsWith("@")
 const captionCards = computed(() => desk.cards.filter((c) => !panel(c)))
+/* 改名：输入框就地落在卡片下面那行标题的原位 */
+const renameUid = ref("")
+const renameDraft = ref("")
+function startRename(inst: { uid: string; cardId: string; label?: string }) {
+  /* 预填「现在看到的那个名字」，不是空框：空框连位置都看不见 */
+  renameDraft.value = itemName(inst)
+  renameUid.value = inst.uid
+  /* 只可能有一个标题在编辑：直接取它并全选 */
+  nextTick(() => document.querySelector<HTMLInputElement>(".desk-caption-input")?.select())
+}
+function commitRename() {
+  const uid = renameUid.value
+  if (!uid) return
+  const inst = desk.cards.find((c) => c.uid === uid)
+  const next = renameDraft.value.trim()
+  renameUid.value = ""
+  if (!inst) return
+  /* 改回默认名就等于清掉自定义名 */
+  if (next === baseName(inst)) renameCard(uid, "")
+  else if (next && next !== inst.label) renameCard(uid, next)
+}
+
 const captionStyle = (c: { x: number; y: number; w: number; h: number }) => {
   const u = grid.value.unit
   return { left: `${c.x * u}px`, top: `${(c.y + c.h) * u + 2}px`, width: `${c.w * u}px` }
 }
 const cardCount = computed(() => desk.cards.filter((c) => !panel(c)).length)
 /** 卡片下方那行字：卡片自己写的（日期 / 视图名 / 目标…）优先，没写就用卡片名 */
-const itemName = (c: { cardId: string }) => c.cardId === PANEL_CLOCK ? t("ui.desk.panelClock") : panel(c) ? t("ui.desk.panelTools") : getCard(c.cardId)?.name || t("common.card")
+const baseName = (c: { cardId: string }) =>
+  c.cardId === PANEL_CLOCK
+    ? t("ui.desk.panelClock")
+    : panel(c)
+      ? t("ui.desk.panelTools")
+      : getCard(c.cardId)?.name || t("common.card")
+const itemName = (c: { cardId: string; label?: string }) => c.label || baseName(c)
 const arrangeFeedback = ref("")
 let feedbackTimer = 0
 const arrangeHint = computed(() => {
@@ -269,6 +313,7 @@ let sheetSeq = 0
 const full = ref<{ open: boolean; uid: string; cardId: string; size: CardSize | "" }>({ open: false, uid: "", cardId: "", size: "" })
 const refreshKey = ref(0)
 const defOf = (s: DetailSheet) => getCard(s.cardId)
+const titleOf = (s: DetailSheet) => desk.cards.find((c) => c.uid === s.uid)?.label || defOf(s)?.name || ""
 const sizeOf = (s: DetailSheet) => defOf(s)?.detailSize
 
 const dropSheet = (s: DetailSheet) => { sheets.value = sheets.value.filter((item) => item !== s) }

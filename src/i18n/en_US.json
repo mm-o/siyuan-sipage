@@ -690,5 +690,6 @@
     "card.bookshelf.open":  "Open",
     "card.bookshelf.statusUnread":  "Unread",
     "card.bookshelf.statusReading":  "Reading",
-    "card.bookshelf.statusFinished":  "Finished"
+    "card.bookshelf.statusFinished":  "Finished",
+    "common.rename":  "Rename"
 }

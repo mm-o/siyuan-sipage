@@ -18,6 +18,7 @@
       <slot />
     </div>
 
+    <span v-if="label" class="frame-name">{{ label }}</span>
   </article>
 </template>
 
@@ -39,9 +40,10 @@ import { shellOf } from "@/ui/shell"
 import { t } from "@/core/i18n"
 
 /** preview=true 时只做静态展示（设置里的卡片预览用），不渲染悬浮控件、不弹菜单 */
-const props = defineProps<{ cardId: string; w: number; h: number; preview?: boolean }>()
+const props = defineProps<{ cardId: string; w: number; h: number; preview?: boolean; label?: string }>()
 
 const emit = defineEmits<{
+  rename: []
   expand: [DOMRect]
   refresh: []
   remove: []
@@ -101,6 +103,7 @@ function openMenu(e: MouseEvent) {
   if (props.preview) return
   const menu = new Menu("desk-card")
   menu.addItem({ icon: "iconOpen", label: t("common.open"), click: () => emit("expand", rect() as DOMRect) })
+  menu.addItem({ icon: "iconEdit", label: t("common.rename"), click: () => emit("rename") })
   menu.addItem({ icon: "iconRefresh", label: t("common.refresh"), click: () => emit("refresh") })
   menu.addSeparator()
   menu.addItem({ icon: "iconTrashcan", label: t("common.remove"), click: () => emit("remove") })
@@ -116,6 +119,24 @@ function anchorOf(target: EventTarget | null) {
 </script>
 
 <style scoped>
+.frame-name {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 8px;
+  max-width: calc(100% - 16px);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text-3);
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
 .frame {
   position: relative;
   width: 100%;

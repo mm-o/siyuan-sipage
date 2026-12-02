@@ -280,6 +280,8 @@ interface CardInstance {
   /** 占格数（列 × 行） */
   w: number
   h: number
+  /** 自定义名称：空 = 用卡片默认名（同一张卡放多张时可以分别命名） */
+  label?: string
   /** 格坐标（左上角） */
   x: number
   y: number
@@ -334,15 +336,18 @@ export function adoptNewCards(ids: readonly string[]) {
   }
   const known = new Set(desk.known ?? [])
   let added = false
+  const fresh: CardInstance[] = []
   for (const id of ids) {
     if (known.has(id)) continue
     known.add(id)
     added = true
     if (desk.cards.some((c) => c.cardId === id)) continue
     pushCard(id)
+    fresh.push(desk.cards[desk.cards.length - 1])
   }
   if (added) desk.known = [...known]
-  flowDesk(desk.cols ?? 0)
+  /* 只摆新来的那张，已摆好的位置一律不动 */
+  placeNewCards(fresh, desk.cols ?? 0)
 }
 
 /** 某张卡当前在桌面上有几个实例 */
@@ -356,6 +361,12 @@ export function removeFromDesk(uid: string) {
   if (i >= 0) desk.cards.splice(i, 1)
   dropState(uid)
   delete captions[uid]
+}
+
+/** 改卡片名称（只改这一张实例） */
+export function renameCard(uid: string, label: string) {
+  const card = desk.cards.find((c) => c.uid === uid)
+  if (card) card.label = label.trim().slice(0, 24)
 }
 
 /** 改尺寸（格）：只钳制范围，不做任何避让（自由摆放） */
@@ -442,34 +453,33 @@ function seedDefaultDesk() {
 export function flowDesk(cols: number) {
   if (cols <= 0) return
   alignPanels(cols, true)
-
-  /* 大卡先放、小卡后补：小卡才有机会塞进大卡留下的空隙 */
   const cards = desk.cards.filter((c) => !c.cardId.startsWith("@")).sort((a, b) => b.w * b.h - a.w * a.h)
-  if (!cards.length) return
+  for (const card of cards) card.x = card.y = -1
+  placeOnDesk(cards, cols)
+}
 
-  /* 时钟底部留 1 格，卡片从这里开始排 */
+/** 只给这几张新卡找位置：其他卡原地不动，用户摆好的布局不会被顶掉 */
+function placeNewCards(fresh: CardInstance[], cols: number) {
+  if (cols <= 0 || !fresh.length) return
+  for (const card of fresh) card.x = card.y = -1
+  placeOnDesk(fresh, cols)
+}
+
+function placeOnDesk(cards: CardInstance[], cols: number) {
+  if (!cards.length) return
   const clock = desk.cards.find((c) => c.cardId === PANEL_CLOCK)
   const top = (clock ? clock.y + clock.h : 0) + 1
-
-  /* 先全部抬到 (-1,-1)：否则未排的卡会拿旧坐标参与碰撞，把后面的卡挤下一行 */
-  for (const card of cards) {
-    card.x = -1
-    card.y = -1
-  }
-
   const overlap = (x: number, y: number, w: number, h: number, o: { x: number; y: number; w: number; h: number }) =>
     x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h
-
-  /* 当前矩形四周各扩 1 格后仍不与已放置卡片重叠 → 卡片间至少 1 格间距 */
-  const isEmpty = (x: number, y: number, w: number, h: number) =>
-    !cards.some((c) => c.x >= 0 && overlap(x - 1, y - 1, w + 2, h + 2, c))
+  /* 四周各扩 1 格仍不重叠 → 卡片间至少留 1 格；只看已落位（x ≥ 0）的卡 */
+  const free = (x: number, y: number, w: number, h: number) =>
+    !desk.cards.some((c) => !c.cardId.startsWith("@") && c.x >= 0 && c.y >= 0 && overlap(x - 1, y - 1, w + 2, h + 2, c))
 
   for (const card of cards) {
     const w = Math.min(card.w, cols - 1)
-    const maxX = cols - w
     outer: for (let y = top; ; y++) {
-      for (let x = 1; x <= maxX; x++) {
-        if (isEmpty(x, y, w, card.h)) {
+      for (let x = 1; x <= cols - w; x++) {
+        if (free(x, y, w, card.h)) {
           card.x = x
           card.y = y
           break outer

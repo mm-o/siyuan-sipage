@@ -9,7 +9,6 @@
     @pointermove="onMove"
     @pointerup="onUp"
     @pointercancel="onUp"
-    @pointerleave="setPulled(-1)"
   >
     <!-- 分组：只在弹窗里出现 -->
     <div v-if="chips" class="bs-chips" @pointerdown.stop @click.stop>
@@ -137,18 +136,17 @@ const inst = stateOf<{ group: string }>(props.uid || "bookshelf-preview", { grou
 const focus = ref(0)
 /** 一屏从第几本开始（连续值，负责滑动） */
 const shown = ref(0)
-/** 抽出的那本（-1 = 没抽）＋ 连续跟随值 ＋ 抽出强度 */
-const pulled = ref(-1)
+/** 当前（抽出的）那本 ＋ 让它连续滑出的跟随值 */
+const pulled = ref(0)
 const pullAt = ref(0)
-const strength = ref(0)
 /** 整排的目标位置（一屏从哪本开始） */
 const shownAt = ref(0)
 
 const uid = (props.uid || "bs").replace(/[^\w-]/g, "")
 const topId = `bs-top-${uid}`
 const detail = computed(() => props.mode === "detail")
-const current = computed(() => books.value[clamp(focus.value, 0, books.value.length - 1)])
-const code = computed(() => String(clamp(focus.value, 0, books.value.length - 1) + 1).padStart(2, "0"))
+const current = computed(() => books.value[clamp(pulled.value, 0, books.value.length - 1)])
+const code = computed(() => String(clamp(pulled.value, 0, books.value.length - 1) + 1).padStart(2, "0"))
 const chips = computed(() => detail.value && groups.value.length > 0)
 const sub = computed(() => {
   const b = current.value
@@ -223,7 +221,7 @@ const volumes = computed<Volume[]>(() => {
     if (row < -1 || row > rows || col < -1 || col > cols) continue
 
     const book = books.value[i]
-    const weight = strength.value * weightOf(i - pullAt.value)
+    const weight = weightOf(i - pullAt.value)
     const o = origin(weight)
     const sx = Math.max(0, left + col * pitch + o.x * k) // 抽出时别探出卡片
     const sy = top + row * (rowH + gap) + (o.y - CONTENT_TOP) * k + railY(col - (cols - 1) / 2) * k
@@ -295,22 +293,12 @@ function tick(now: number) {
     busy = true
   }
 
-  if (pulled.value >= 0) {
-    const dp = pulled.value - pullAt.value
-    if (Math.abs(dp) < 0.002) pullAt.value = pulled.value
-    else {
-      pullAt.value += dp * (1 - Math.exp(-dt / 110))
-      busy = true
-    }
-  }
-  const want = pulled.value >= 0 ? 1 : 0
-  const ds2 = want - strength.value
-  if (Math.abs(ds2) < 0.004) strength.value = want
+  const dp = pulled.value - pullAt.value
+  if (Math.abs(dp) < 0.002) pullAt.value = pulled.value
   else {
-    strength.value += ds2 * (1 - Math.exp(-dt / 90))
+    pullAt.value += dp * (1 - Math.exp(-dt / 110))
     busy = true
   }
-
   if (busy) raf = requestAnimationFrame(tick)
   else stamp = 0
 }
@@ -322,7 +310,8 @@ function kick() {
 }
 const setPulled = (i: number) => {
   const n = books.value.length
-  pulled.value = i < 0 || !n ? -1 : clamp(Math.round(i), 0, n - 1)
+  if (!n) return
+  pulled.value = clamp(Math.round(i), 0, n - 1)
   kick()
 }
 /** 翻页：滑动到 focus，并让它抽出 */
@@ -331,6 +320,7 @@ const step = (d: number) => {
   if (!n) return
   focus.value = clamp(focus.value + d, 0, n - 1)
   shownAt.value = start(focus.value)
+  setPulled(focus.value)
 }
 
 /* ── 指针：悬停只换「抽出哪本」 ── */
@@ -427,7 +417,7 @@ async function pull() {
   if (!data.books.length) return
   focus.value = mod(focus.value, data.books.length)
   shownAt.value = shown.value = start(focus.value)
-  setPulled(-1)
+  setPulled(focus.value)
 }
 
 const pick = (id: string) => {

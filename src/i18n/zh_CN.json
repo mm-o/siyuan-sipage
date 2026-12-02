@@ -690,5 +690,6 @@
     "card.bookshelf.open":  "打开",
     "card.bookshelf.statusUnread":  "未读",
     "card.bookshelf.statusReading":  "在读",
-    "card.bookshelf.statusFinished":  "读完"
+    "card.bookshelf.statusFinished":  "读完",
+    "common.rename":  "重命名"
 }
