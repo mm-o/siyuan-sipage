@@ -1,4 +1,6 @@
 /** 隔离浏览器验证：只服务 dev-dist，所有 API/外部请求都在浏览器内拦截，不访问真实思源。 */
+/* 节点侧也钉成同一个时区：脚本里的「今天」和页面里的「今天」必须同一天（CI 跑在 UTC） */
+process.env.TZ = 'Asia/Shanghai'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
@@ -117,7 +119,8 @@ export async function openBrowser({ viewport = { width: 1440, height: 960 }, sto
       }
     }
     if (!browser) throw new Error(`没有可用的浏览器可执行文件：${lastError?.message ?? '未找到 Edge，也未安装 Playwright Chromium'}`)
-    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 })
+    /* 时区固定成 Asia/Shanghai：CI 跑在 UTC，否则「今天 / 23:59 / 周四」这类断言全跟着机器时区漂 */
+    const page = await browser.newPage({ viewport, deviceScaleFactor: 1, timezoneId: 'Asia/Shanghai', locale: 'zh-CN' })
     const url = `http://127.0.0.1:${server.address().port}`
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
