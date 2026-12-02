@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { openBrowser, out } from './browser.mjs'
 
-const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block','habit']
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut','block','habit','bookshelf']
 const cards = [{ uid: 'habit-1', cardId: 'habit', w: 8, h: 6, x: 1, y: 1 }]
 const h = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards, known: ALL_CARDS } } })
 const { page, errors } = h

@@ -1,7 +1,7 @@
 /** 当前 UI 回归：设置/卡片库/材质/全部卡片/详情全屏/文档内嵌生命周期。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut', 'block', 'habit']
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut', 'block','habit','bookshelf']
 import { openBrowser, panels, out, report } from './browser.mjs'
 
 const cards = [
@@ -9,7 +9,7 @@ const cards = [
   ['yiyan', '每日一言', false], ['shici', '每日诗词', false], ['weather', '天气', false],
   ['countdown', '倒数日', true], ['heatmap', '写作热力图', true], ['pomodoro', '番茄钟', true],
   ['memo', '日程备忘', true], ['docstats', '文档统计', true], ['quickopen', '快捷打开', true],
-  ['recent', '最近文档', true], ['quicksearch', '快速搜索', true], ['condition', '条件文档', true], ['shortcut', '快捷方式', true], ['block', '思源块', true], ['habit', '习惯打卡', true],
+  ['recent', '最近文档', false], ['quicksearch', '快速搜索', true], ['condition', '条件文档', true], ['shortcut', '快捷方式', true], ['block', '思源块', true], ['habit', '习惯打卡', true], ['bookshelf', '书架', false],
 ]
 const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: panels, known: ALL_CARDS } } })
 const { page, errors } = harness

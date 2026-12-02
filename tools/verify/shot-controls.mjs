@@ -1,7 +1,7 @@
 /** 校验快捷方式图标为描边、弹层无描边、下拉为玻璃面。 */
 import assert from 'node:assert/strict'
 import path from 'node:path'
-const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut', 'block', 'habit']
+const ALL_CARDS = ['clock','calendar','english','yiyan','shici','weather','countdown','heatmap','pomodoro','daily','quicknote','memo','docstats','quickopen','recent','quicksearch','condition','shortcut', 'block','habit','bookshelf']
 import { openBrowser, out, report } from './browser.mjs'
 
 const harness = await openBrowser({ storage: { 'siyuan-sipage-petal:desk': { cards: [
