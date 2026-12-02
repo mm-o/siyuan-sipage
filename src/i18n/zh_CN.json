@@ -683,5 +683,12 @@
     "card.bookshelf.loading":  "正在读取思阅书架…",
     "card.bookshelf.empty":  "思阅书架还是空的",
     "card.bookshelf.needReader":  "需要安装并启用「思阅」",
-    "card.bookshelf.unknownAuthor":  "未知作者"
+    "card.bookshelf.unknownAuthor":  "未知作者",
+    "card.bookshelf.allGroups":  "全部",
+    "card.bookshelf.prev":  "上一本",
+    "card.bookshelf.next":  "下一本",
+    "card.bookshelf.open":  "打开",
+    "card.bookshelf.statusUnread":  "未读",
+    "card.bookshelf.statusReading":  "在读",
+    "card.bookshelf.statusFinished":  "读完"
 }

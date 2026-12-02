@@ -31,6 +31,10 @@
     "colors": 0,
     "deepTokens": 0
   },
+  "src/cards/bookshelf/BookShelfCard.vue": {
+    "colors": 2,
+    "deepTokens": 0
+  },
   "src/cards/clock/ClockCard.css": {
     "colors": 0,
     "deepTokens": 0

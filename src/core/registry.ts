@@ -10,7 +10,7 @@
  */
 import { card, type CardSize, type CardSpec } from "@/core/card"
 import BookShelfCard from "@/cards/bookshelf/BookShelfCard.vue"
-import BookShelfPanel from "@/cards/bookshelf/BookShelfPanel.vue"
+
 import { cardDesc, cardName } from "@/core/i18n"
 import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer, CheckCircle2, BookOpen } from "lucide-vue-next"
 import DailyCard from "@/cards/daily/DailyCard.vue"
@@ -345,10 +345,10 @@ export const CARDS: CardSpec[] = [
     name: cardName("bookshelf"),
     desc: cardDesc("bookshelf"),
     component: BookShelfCard,
-    detail: BookShelfPanel,
+    detail: BookShelfCard,
     detailSize: DETAIL_WIDE,
     icon: BookOpen,
-    constrain: { step: 1, min: 3, max: 12 },
+    constrain: { step: 1, min: 2, max: 20 },
     states: ["empty", "loading", "error"],
   }),
 ]

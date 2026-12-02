@@ -683,5 +683,12 @@
     "card.bookshelf.loading":  "Loading SiReader shelf…",
     "card.bookshelf.empty":  "SiReader shelf is empty",
     "card.bookshelf.needReader":  "Install and enable SiReader",
-    "card.bookshelf.unknownAuthor":  "Unknown author"
+    "card.bookshelf.unknownAuthor":  "Unknown author",
+    "card.bookshelf.allGroups":  "All",
+    "card.bookshelf.prev":  "Previous",
+    "card.bookshelf.next":  "Next",
+    "card.bookshelf.open":  "Open",
+    "card.bookshelf.statusUnread":  "Unread",
+    "card.bookshelf.statusReading":  "Reading",
+    "card.bookshelf.statusFinished":  "Finished"
 }
