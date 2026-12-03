@@ -864,29 +864,11 @@ html.dark,
    块与块之间靠缝分开；只有落在弹窗外缘的角是大弧度。 */
 /* 内部角小、外部角大：四角顺序 左上 / 右上 / 右下 / 左下。
    顶栏在上面 → 内容栏的上边两角是内部；最左栏左下、最右栏右下才落在弹窗外。 */
-.desk-pane.is-left {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane);
-}
 
-.desk-pane.is-mid {
-  border-radius: var(--desk-r-pane-in);
-}
 
-.desk-pane.is-right {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane-in);
-}
 
-.desk-pane.is-top {
-  border-radius: var(--desk-r-pane) var(--desk-r-pane) var(--desk-r-pane-in) var(--desk-r-pane-in);
-}
 
-.desk-pane.is-bottom {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane);
-}
 
-.desk-pane.is-solo {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane);
-}
 
 /* 动作组：详情的「上一条 / 下一条 · 喜欢 / 复制 / 换背景」都装在这个 flex 行里
    （`SeriesNav` 的 ‹ › 也用它）。少了这条，组内按钮会跟着行高各自落位 → 看起来不在一条线上。 */
