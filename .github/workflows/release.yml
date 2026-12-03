@@ -42,18 +42,36 @@ jobs:
           echo "tag=v$PKG" >> "$GITHUB_OUTPUT"
           echo "版本 $PKG"
 
-      - name: 已发过就跳过（tag 与 Release 都在）
+      - name: 只有版本号真的变了才发版
         id: gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.version.outputs.tag }}"
+          NOW="${{ steps.version.outputs.version }}"
+          # 上一个发版 tag 里的版本号（没有 tag 就退回上一提交）
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            PREV=$(git show "$PREV_TAG:package.json" 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))" 2>/dev/null || echo "")
+            FROM="$PREV_TAG"
+          else
+            PREV=$(git show HEAD^:package.json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))" 2>/dev/null || echo "")
+            FROM="HEAD^"
+          fi
+          echo "本次 $NOW ／ $FROM 里是 ${PREV:-未知}"
+          if [ -n "${PREV:-}" ] && [ "$PREV" = "$NOW" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "版本号没变（仍是 $NOW），不发版"
+            exit 0
+          fi
+          # 版本变了，但如果这个版本的 tag 与 Release 都在，也不重复发
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && gh release view "$TAG" >/dev/null 2>&1; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "$TAG 已经发过，本次不动"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "版本 $PREV → $NOW，准备发版"
 
       - name: 安装依赖
         if: steps.gate.outputs.skip == 'false'

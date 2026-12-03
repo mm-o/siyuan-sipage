@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1.4 — 发版只看版本号有没有变
+
+- **显式比对版本号**：`release.yml` 现在先读「上一个发版 tag 里记录到 `package.json` 的版本」，和本次对比；
+  相同就直接跳过并打印「版本号没变（仍是 x.y.z），不发版」——改文档、改样式、改脚本都不会误发。
+- 版本真的变了才继续：tag 与 Release 都已存在时同样跳过，所以重复推送也不会重发。
+- 判定顺序：版本号变了？→ 这个版本发过了？→ 都没有才 构建 + 打 tag + 发 Release。
+
 ## v2.1.3 — 发版自动化
 
 - **版本号一改，CI 自动发版**：新增 `.github/workflows/release.yml`。推到 `main` 且 `package.json` / `plugin.json` / `package.zip` / `CHANGELOG.md` 有变化时，自动核对三处版本一致 → 打 annotated tag → 用 CHANGELOG 里本版那一段做发版说明 → 发 Release 并附上 `package.zip`（集市读的就是它）。
