@@ -2,7 +2,6 @@
  * 闪卡数据：一面问、一面答，按「记忆强度」排下次复习。
  * 状态挂在卡片实例上（stateOf），同一张卡放多份互不影响。
  */
-import { computed } from "vue"
 import { stateOf } from "@/core/store"
 import { t } from "@/core/i18n"
 
@@ -67,9 +66,9 @@ export const newItem = (front = "", back = ""): FlashItem => ({
   seen: 0,
 })
 
-/** 队列：按到期时间排，没到期的排后面 */
-export function queueOf(state: FlashState) {
-  return computed(() => [...state.items].sort((a, b) => a.due - b.due || a.ivl - b.ivl).filter((c) => c.front || c.back))
+/** 排一次就固定的学习顺序：按到期时间，没到期的排后面；含空卡过滤 */
+export function queueOf(state: FlashState): FlashItem[] {
+  return [...state.items].filter((c) => c.front || c.back).sort((a, b) => a.due - b.due || a.ivl - b.ivl)
 }
 
 /** 打分：更新间隔、下次到期时间，并记一笔当天成绩 */

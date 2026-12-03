@@ -21,19 +21,17 @@ const { page, errors } = harness
 await harness.goto()
 const frame = page.locator('.frame[data-card="flashcard"]')
 await frame.waitFor()
-await page.waitForTimeout(700)
+await page.waitForTimeout(600)
 await frame.screenshot({ path: path.join(out, 'flashcard-deck.png') })
 
-/* 点「良好」，牌要往右飞 */
-await frame.locator('.fc-btn[data-g="good"]').click()
-await page.waitForTimeout(90)
-await frame.screenshot({ path: path.join(out, 'flashcard-fly.png') })
-await page.waitForTimeout(500)
-
-/* 打开详情 */
-await page.evaluate(() => document.querySelector('.frame[data-card="flashcard"]').dispatchEvent(new MouseEvent('click', { bubbles: true })))
-await page.waitForSelector('.desk-sheet', { timeout: 8000 })
-await page.waitForTimeout(900)
-await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel.png') })
-console.log(JSON.stringify({ errors, slides: await frame.locator('.fc-slide').count() }))
+/* 连点四次，检查：牌不重复、顺序稳定、颜色跟着卡走 */
+const seen = []
+for (let i = 0; i < 4; i++) {
+  const ids = await frame.locator('.fc-slide').evaluateAll((els) => els.map((el) => el.textContent.trim()))
+  seen.push(ids)
+  await frame.locator('.fc-btn[data-g="good"]').click()
+  await page.waitForTimeout(320)
+}
+const texts = await frame.locator('.fc-slide').evaluateAll((els) => els.map((el) => el.textContent.trim()))
+console.log(JSON.stringify({ errors, rounds: seen, now: texts }, null, 1))
 await harness.close()

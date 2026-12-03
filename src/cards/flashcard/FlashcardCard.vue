@@ -1,6 +1,6 @@
 <template>
   <div class="fc" tabindex="0" @keydown="onKey">
-    <div v-if="!queue.length" class="fc-empty" data-state="empty">
+    <div v-if="!order.length" class="fc-empty" data-state="empty">
       <span>{{ t("card.flashcard.empty") }}</span>
     </div>
 
@@ -18,7 +18,7 @@
           :key="card.id"
           class="fc-slide"
           :class="{ 'is-top': i === 0 }"
-          :style="[slotStyle(i), { '--tone': TONES[(index + i) % TONES.length] }]"
+          :style="[slotStyle(i), { '--tone': toneOf(card.id) }]"
         >
           <b class="fc-text">{{ i === 0 && revealed ? card.back : card.front }}</b>
         </div>
@@ -48,7 +48,7 @@
  * 闪卡：照 Swiper effect-cards 的手感 —— 一叠牌正对堆着，抓住顶张左右推，
  * 松手越过阈值就飞出去，下一张顺势落位；轻点翻面。四档评分按钮与思源闪卡一致。
  */
-import { computed, ref, watch, watchEffect } from "vue"
+import { computed, onMounted, ref, watch, watchEffect } from "vue"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { dueCount, flashOf, queueOf, rate, type Grade } from "./flashcard"
@@ -56,13 +56,27 @@ import { dueCount, flashOf, queueOf, rate, type Grade } from "./flashcard"
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string; mode?: string }>()
 const uid = props.uid || "flashcard"
 const state = flashOf(uid)
-const queue = queueOf(state)
 const due = computed(() => dueCount(state))
 
 /** 与参考示例同一组配色（令牌在 styles/index.css），按顺序循环 */
 const TONES = Array.from({ length: 10 }, (_, i) => `var(--fc-tone-${i + 1})`)
+/** 同一张卡永远同一个颜色：按 id 取，不按位置取 */
+const toneOf = (id: string) => {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % TONES.length
+  return TONES[h]
+}
 /** 重来 / 困难 / 良好 / 简单 —— 和思源闪卡的按钮一一对应 */
 const GRADES: Grade[] = ["again", "hard", "good", "easy"]
+
+/* 学习顺序只排一次（增删卡时重建），打分不改动顺序 —— 不会重洗、不会闪 */
+const order = ref(queueOf(state))
+const sync = () => {
+  order.value = queueOf(state)
+  index.value = 0
+}
+onMounted(sync)
+watch(() => state.items.length, sync)
 
 const index = ref(0)
 const revealed = ref(false)
@@ -71,10 +85,12 @@ const dragging = ref(false)
 const busy = ref(false)
 const THRESHOLD = 62
 
-const current = computed(() => queue.value[Math.min(index.value, queue.value.length - 1)])
+const current = computed(() => order.value[index.value % (order.value.length || 1)])
+/** 只渲染「接下来要看的 0/1/2 张」，同一张卡只出现一次 */
 const visible = computed(() => {
-  const list = queue.value
-  return [0, 1, 2].map((k) => list[(index.value + k) % list.length]).filter(Boolean)
+  const list = order.value
+  if (!list.length) return []
+  return Array.from({ length: Math.min(3, list.length) }, (_, d) => list[(index.value + d) % list.length])
 })
 
 watch(current, () => {
@@ -144,7 +160,7 @@ function pick(g: Grade) {
   window.setTimeout(() => {
     const item = current.value
     if (item) rate(state, item, g)
-    index.value = index.value + 1 >= queue.value.length ? 0 : index.value + 1
+    index.value = order.value.length ? (index.value + 1) % order.value.length : 0
     revealed.value = false
     dx.value = 0
     busy.value = false
