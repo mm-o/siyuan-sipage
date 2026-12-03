@@ -277,10 +277,15 @@ onBeforeUnmount(() => {
   flex-direction: column;
   /* 壳只是布局容器：面在每一栏上（同底色、同不透明度），块与块之间留缝 */
   max-height: min(86vh, 820px);
-  padding: var(--desk-detail-inset);
+  padding: 0;
   border-radius: var(--desk-r-sheet);
-  /* 壳只是布局容器：面在每一栏上（同一块液态玻璃），栏与栏之间留缝 */
-  overflow: visible;
+  /* 一整块玻璃：壳铺面，标题栏与各栏都是它的内部区域 */
+  background-color: var(--c-panel-fill);
+  background-image: linear-gradient(145deg, var(--c-panel-glow), transparent 35%);
+  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
+  box-shadow: inset 0 1px 0 var(--c-panel-rim), var(--c-panel-shadow);
+  overflow: hidden;
   color: var(--desk-text);
   transform-origin: center center;
 }
@@ -360,16 +365,4 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* 壳不存在：不画底、不描边、不投影、不模糊，只当布局容器。
-   屏幕上只有每一栏那块面，缝里直接透出模态背景。 */
-.desk-sheet.desk-sheet {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  overflow: visible;
-  /* 聚焦兜底：思源全局会给 tabindex 元素画主题色 focus 环，弹窗壳不需要 */
-  outline: none;
-}
 </style>

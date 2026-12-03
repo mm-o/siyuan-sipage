@@ -1,5 +1,5 @@
 ﻿import { chromium } from 'playwright-core'
-const ALLOWED = new Set(['18px 18px 6px 6px', '6px 6px 18px 18px', '18px 6px 6px 18px', '6px 18px 18px 6px', '6px'])
+const PANE_RADIUS = '0px'
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true })
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } })
 await page.goto('http://127.0.0.1:6806/', { waitUntil: 'domcontentloaded' })
@@ -20,19 +20,26 @@ for (const card of cards) {
   const rows = await page.evaluate(() => {
     const sheet = document.querySelector('.desk-sheet')
     if (!sheet) return []
-    const base = getComputedStyle(sheet.querySelector('.desk-sheet-head') || sheet).backgroundColor
-    return [...sheet.querySelectorAll('.desk-pane')].map((el) => {
-      const s = getComputedStyle(el)
-      return { cls: String(el.className).slice(0, 34), r: s.borderRadius, bg: s.backgroundColor, base }
-    })
+    const s = getComputedStyle(sheet)
+    return {
+      shell: { r: s.borderRadius, alpha: s.backgroundColor, blur: s.backdropFilter },
+      panes: [...sheet.querySelectorAll('.desk-pane')].map((el) => {
+        const c = getComputedStyle(el)
+        return { cls: String(el.className).slice(0, 34), r: c.borderRadius, bg: c.backgroundColor, blur: c.backdropFilter }
+      }),
+    }
   })
-  for (const row of rows) {
+  if (rows.length === 0) continue
+  if (rows.shell.alpha === 'rgba(0, 0, 0, 0)') bad.push(`${card} :: 壳没有铺面`)
+  if (!rows.shell.blur.includes('blur')) bad.push(`${card} :: 壳没有背景模糊`)
+  for (const row of rows.panes) {
     const problems = []
-    if (!ALLOWED.has(row.r)) problems.push(`圆角 ${row.r}`)
-    if (row.bg !== rows[0]?.bg) problems.push(`底色 ${row.bg} ≠ ${rows[0]?.bg}`)
+    if (row.r !== PANE_RADIUS) problems.push(`栏圆角 ${row.r}`)
+    if (row.bg !== 'rgba(0, 0, 0, 0)') problems.push(`栏自带底色 ${row.bg}`)
+    if (row.blur !== 'none') problems.push('栏又叠了一层模糊')
     if (problems.length) bad.push(`${card} :: ${row.cls} → ${problems.join(' / ')}`)
   }
   await page.keyboard.press('Escape'); await page.waitForTimeout(400)
 }
-console.log(bad.length ? bad.join('\n') : '全部合规：圆角只有 5 种，底色一致')
+console.log(bad.length ? bad.join('\n') : '全部合规：壳一块玻璃，栏无底无角无模糊')
 await browser.close()

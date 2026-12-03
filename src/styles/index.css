@@ -2598,27 +2598,27 @@ html.sipage-wall .layout-tab-bar .item--focus {
   background-image: none !important;
 }
 
-/* ══ 弹窗内的栏：同一块液态玻璃（标题栏与内容栏完全同色同透）══════
-   圆角规则也只有一条：靠外的角 18px，栏与栏之间 6px。 */
+/* ══ 弹窗的唯一结构规则 ══════════════════════════════════════
+   一块玻璃（.desk-sheet）+ 内部发丝线；栏本身不画底、不画角、不画影。
+   只有两个令牌管这里：--desk-r-sheet（外圆角）、--desk-hairline（分隔线）。 */
 html .desk-sheet .desk-pane {
-  background: linear-gradient(145deg, var(--c-panel-glow), transparent 35%), var(--c-panel-fill) !important;
-  box-shadow: inset 0 1px 0 var(--c-panel-rim), var(--c-panel-shadow) !important;
-  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35) !important;
-  -webkit-backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35) !important;
-  border-radius: var(--desk-r-pane-in) !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
 }
+/* 上下栏之间 */
 html .desk-sheet .desk-pane.is-top {
-  border-radius: var(--desk-r-pane) var(--desk-r-pane) var(--desk-r-pane-in) var(--desk-r-pane-in) !important;
+  box-shadow: inset 0 -1px 0 var(--desk-hairline) !important;
 }
-html .desk-sheet .desk-pane.is-solo {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane) !important;
+/* 左右栏之间 */
+html .desk-sheet .desk-pane.is-left,
+html .desk-sheet .desk-pane.is-mid {
+  box-shadow: inset -1px 0 0 var(--desk-hairline) !important;
 }
-html .desk-sheet .desk-pane.is-left {
-  border-radius: var(--desk-r-pane) var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) !important;
-}
-html .desk-sheet .desk-pane.is-right {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane) var(--desk-r-pane-in) !important;
-}
-html .desk-sheet .desk-pane.is-bottom {
-  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane) !important;
+/* 栏与栏之间不再留缝：缝隙由发丝线代替 */
+html .desk-sheet .desk-panel-row {
+  gap: 0 !important;
 }
