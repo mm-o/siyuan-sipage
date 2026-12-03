@@ -1,33 +1,29 @@
 /**
- * 闪卡数据层 —— 全部读写思源原生闪卡（riff）：
- *   读：/api/riff/getRiffDecks、/api/riff/getRiffDueCards、SQL 取块内容
- *   写：/api/riff/reviewRiffCard（1 重来 / 2 困难 / 3 良好 / 4 简单）
- * 本地只额外记一份「自己复习过的流水」，用来画热力格与留存曲线（思源不提供历史接口）。
+ * 闪卡数据层 —— 读写思源 3.9 的新闪卡接口（/api/flashcard/*）：
+ *   queryCards 取卡与 FSRS 状态 → getRenderModel 找块引用 → getBlockDOM 取内容
+ *   startSession / reviewCard 写回评分
+ * 本地只记一份「复习流水」，用来画留存曲线与热力格（思源未开放历史接口）。
  */
 import { stateOf } from "@/core/store"
-import { post, sql } from "@/core/util"
+import { post } from "@/core/util"
 
-export const RATING = { again: 1, hard: 2, good: 3, easy: 4 } as const
-export type Rating = keyof typeof RATING
+const API = "/api/flashcard"
+/** 四档评分：思源新接口用名字，不用 1-4 */
+export type Rating = "again" | "hard" | "good" | "easy"
 
 export interface RiffCard {
-  deckID: string
   cardID: string
-  blockID: string
-  reps: number
-  lapses: number
-  state: number
-  /** 正面：挖空处留白；背面：完整内容 */
+  sourceRevisionID: string
+  deckID: string
+  due: number
+  state: string
   front: string
   back: string
 }
 
 interface FlashState {
-  /** 选中的卡包（"" = 全部） */
   deckID: string
-  /** 本地流水：日期 → 记对/记错次数 */
   history: Record<string, { easy: number; again: number }>
-  /** 每日目标 */
   goal: number
 }
 
@@ -43,73 +39,120 @@ export const todayKey = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
-/** 卡包列表：思源的自定义卡包 + 有卡的笔记本，合并成可选项 */
+/** 卡包（思源叫复习集 reviewSet） */
 export async function deckList(): Promise<{ id: string; name: string; count: number }[]> {
-  const out: { id: string; name: string; count: number }[] = [{ id: "", name: "全部", count: 0 }]
+  const out = [{ id: "", name: "全部", count: 0 }]
   try {
-    const decks = await post<{ id: string; name: string; size: number }[]>("/api/riff/getRiffDecks", {}).catch(() => [])
-    for (const d of (decks || []) as { id: string; name: string; size: number }[]) out.push({ id: d.id, name: d.name || d.id, count: d.size || 0 })
+    const res = await post<{ entities?: { entityID: string; payload?: { name?: string } }[] }>(`${API}/listEntities`, {
+      entityType: "reviewSet",
+      options: { limit: 50, offset: 0 },
+    })
+    for (const e of res?.entities || []) out.push({ id: e.entityID, name: e.payload?.name || "卡包", count: 0 })
   } catch {
-    /* 没有自定义卡包就算了 */
+    /* 没有复习集就只留「全部」 */
   }
   return out
 }
 
-/** 去掉 markdown 行内标记，挖空（==高亮== 或 {{}}）在正面留白 */
-function plain(md: string) {
-  return md
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[*_~`#>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-}
-
-export function frontOf(content: string) {
-  const text = plain(content)
-  return text.replace(/==([^=]+)==/g, "____").replace(/\{\{([^}]+)\}\}/g, "____")
-}
-
-export function backOf(content: string) {
-  return plain(content).replace(/==([^=]+)==/g, "$1")
-}
-
-/** 取到期卡片：deckID 为空表示全部卡包 */
-export async function loadDue(deckID: string): Promise<RiffCard[]> {
-  const res = await post<{ cards?: { deckID: string; cardID: string; blockID: string; reps: number; lapses: number; state: number }[] }>(
-    "/api/riff/getRiffDueCards",
-    { deckID, reviewedCards: [] },
-  )
-  const cards = (res?.cards || []).filter((c) => c.blockID)
-  if (!cards.length) return []
-  const ids = [...new Set(cards.map((c) => c.blockID))]
-  const rows = await sql(
-    `select id, content, type from blocks where id in (${ids.map((id) => `'${id.replace(/'/g, "''")}'`).join(",")})`,
-  ).catch(() => [])
-  const text = new Map<string, string>()
-  for (const r of rows) text.set(String(r.id), String(r.content || ""))
-  return cards.map((c) => {
-    const content = text.get(String(c.blockID)) || ""
-    return {
-      ...c,
-      front: frontOf(content) || c.blockID,
-      back: backOf(content) || c.blockID,
-    }
+/** 块 DOM → 纯文本；blank=true 时把 <mark> 挖空 */
+function toText(html: string, blank: boolean) {
+  const box = document.createElement("div")
+  box.innerHTML = html
+  /* 思源的高亮在 DOM 里是 <mark data-type="mark">，两种都当挖空 */
+  box.querySelectorAll('mark, [data-type="mark"]').forEach((m) => {
+    if (blank) m.textContent = "____"
   })
+  return (box.textContent || "").replace(/\s+/g, " ").trim()
 }
 
-/** 打分：写回思源 */
-export async function review(card: RiffCard, rating: Rating, durationMS: number, reviewed: RiffCard[]) {
-  await post("/api/riff/reviewRiffCard", {
-    deckID: card.deckID,
+async function blockText(id: string) {
+  try {
+    const res = await post<{ dom?: string }>("/api/block/getBlockDOM", { id })
+    return String(res?.dom || "")
+  } catch {
+    return ""
+  }
+}
+
+interface RawCard {
+  card: { id: string; sourceID: string }
+  reviewState: { state: string; due: number; suspended: boolean; stateRevisionID: string }
+  source?: { defaultPresetID?: string }
+}
+
+/** 取到期卡片（含正面/背面文本） */
+export async function loadDue(deckID: string, limit = 12): Promise<RiffCard[]> {
+  const res = await post<{ cards?: RawCard[] }>(`${API}/queryCards`, { limit: 200 })
+  const now = Date.now()
+  const due = (res?.cards || [])
+    .filter((c) => !c.reviewState.suspended && c.reviewState.due <= now)
+    .sort((a, b) => a.reviewState.due - b.reviewState.due)
+    .slice(0, limit)
+  const out: RiffCard[] = []
+  for (const raw of due) {
+    const model = await post<{ references?: { entityType: string; entityID: string }[] }>(`${API}/getRenderModel`, {
+      cardID: raw.card.id,
+    }).catch(() => null)
+    const ref = model?.references?.find((r) => r.entityType === "block")
+    const html = ref ? await blockText(ref.entityID) : ""
+    out.push({
+      cardID: raw.card.id,
+      sourceRevisionID: raw.reviewState.stateRevisionID,
+      deckID: deckID,
+      due: raw.reviewState.due,
+      state: raw.reviewState.state,
+      front: toText(html, true) || "（空卡）",
+      back: toText(html, false) || "（空卡）",
+    })
+  }
+  return out
+}
+
+/* ── 复习会话：思源要求先开一次会话，再逐张 reviewCard ── */
+const sessions = new Map<string, string>()
+
+async function sessionOf(uid: string, cardIDs: string[]) {
+  const hit = sessions.get(uid)
+  if (hit) return hit
+  const now = Date.now()
+  const sessionID = crypto.randomUUID()
+  await post(`${API}/startSession`, {
+    operationID: crypto.randomUUID(),
+    sessionID,
+    reviewSetID: "",
+    reviewSetIDs: [],
+    cardIDs,
+    query: null,
+    reviewMode: "normal",
+    seed: sessionID,
+    now,
+    newLimit: 200,
+    reviewLimit: 200,
+    includeSuspended: false,
+  })
+  sessions.set(uid, sessionID)
+  return sessionID
+}
+
+/** 打分：写回思源（rating 用名字） */
+export async function review(uid: string, card: RiffCard, rating: Rating, durationMS: number, queue: RiffCard[]) {
+  const sessionID = await sessionOf(uid, queue.map((c) => c.cardID))
+  await post(`${API}/reviewCard`, {
+    operationID: crypto.randomUUID(),
     cardID: card.cardID,
-    rating: RATING[rating],
+    stateRevisionID: card.sourceRevisionID,
+    rating,
+    reviewedAt: Date.now(),
     durationMS: Math.max(0, Math.round(durationMS)),
-    reviewedCards: reviewed,
+    sessionID,
+    reviewSetID: "",
+    reviewMode: "normal",
+    buryUntil: 0,
+    answerResult: rating === "again" || rating === "hard" ? "wrong" : "correct",
   })
 }
 
-/** 记一笔本地流水（只用于图表） */
+/** 本地流水（只喂图表） */
 export function logReview(state: FlashState, rating: Rating) {
   const day = todayKey()
   const slot = (state.history[day] ||= { easy: 0, again: 0 })
@@ -134,7 +177,6 @@ export function streakOf(s: FlashState) {
   return n
 }
 
-/** 最近 n 天，给热力格 */
 export function recentDays(s: FlashState, n = 70) {
   const out: { key: string; easy: number; again: number }[] = []
   const d = new Date()
@@ -148,19 +190,17 @@ export function recentDays(s: FlashState, n = 70) {
   return out
 }
 
-/** 留存曲线：按「第几天复习」分桶，算各档留存率 */
+/** 留存曲线：按当前留存反推衰减系数，画到 14 天 */
 export function retentionCurve(s: FlashState) {
   const days = Object.values(s.history)
   const total = days.reduce((n, d) => n + d.easy + d.again, 0)
   if (!total) return [] as { x: number; y: number }[]
   const easy = days.reduce((n, d) => n + d.easy, 0)
   const base = easy / total
-  /* 艾宾浩斯式衰减：R(t)=e^{-t/S}，S 由当前留存反推，画到 14 天 */
   const S = Math.max(0.6, -1 / Math.log(Math.min(0.98, Math.max(0.35, base))))
   return Array.from({ length: 15 }, (_, t) => ({ x: t, y: Math.round(Math.exp(-t / S) * 100) }))
 }
 
-/** 7 日留存 */
 export function rateOf(s: FlashState, n = 7) {
   const days = recentDays(s, n)
   const all = days.reduce((k, d) => k + d.easy + d.again, 0)

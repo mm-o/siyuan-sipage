@@ -11,7 +11,7 @@
           :key="card.cardID"
           class="fc-slide"
           :class="{ 'is-top': i === 0 }"
-          :style="[slotStyle(i), { '--tone': toneOf(card.blockID) }]"
+          :style="[slotStyle(i), { '--tone': toneOf(card.cardID) }]"
         >
           <b class="fc-text">{{ i === 0 && revealed ? card.back : card.front }}</b>
         </div>
@@ -166,7 +166,7 @@ function pick(rating: Rating) {
   dx.value = (right ? 1 : -1) * 280
   const cost = Date.now() - shownAt
   window.setTimeout(() => {
-    void review(card, rating, cost, cards.value).catch(() => {})
+    void review(uid, card, rating, cost, cards.value).catch(() => {})
     logReview(state, rating)
     cards.value = cards.value.filter((c) => c.cardID !== card.cardID)
     if (index.value >= cards.value.length) index.value = 0

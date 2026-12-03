@@ -99,7 +99,7 @@ function pickDeck(id: string) {
 
 function openSiYuan() {
   const first = cards.value[0]
-  if (first) void openDoc(first.blockID)
+  if (first) void openDoc(first.cardID)
 }
 
 onMounted(reload)
