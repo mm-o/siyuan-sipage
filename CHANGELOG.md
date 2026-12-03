@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.3 — 发版自动化
+
+- **版本号一改，CI 自动发版**：新增 `.github/workflows/release.yml`。推到 `main` 且 `package.json` / `plugin.json` / `package.zip` / `CHANGELOG.md` 有变化时，自动核对三处版本一致 → 打 annotated tag → 用 CHANGELOG 里本版那一段做发版说明 → 发 Release 并附上 `package.zip`（集市读的就是它）。
+- **版本不一致直接红**：源码版本、`plugin.json` 版本、`package.zip` 里的版本只要有一个对不上就失败并打印原因，不会再出现「推了代码，集市还停在旧版」。
+- **`pnpm release:ship` 变成一条龙**：`pnpm check`（含重新打包）→ 提交 → 推送；tag 与 Release 全部交给 CI，不用再手工 `gh release create`。
+
 ## v2.1.2 — 浏览器回归修绿（CI）
 
 ### 修复

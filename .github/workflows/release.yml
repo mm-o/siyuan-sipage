@@ -1,0 +1,123 @@
+name: Release
+
+# 版本号一改就发版：package.json / plugin.json 变了 → 构建 → 建 tag → 发 Release（附 package.zip）
+# package.zip 不进仓库（.gitignore），由本工作流现场构建，保证包与源码同源。
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - plugin.json
+      - CHANGELOG.md
+      - .github/workflows/release.yml
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 读版本号并核对两处一致
+        id: version
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          PLUGIN=$(node -p "require('./plugin.json').version")
+          test "$PKG" = "$PLUGIN" || { echo "package.json($PKG) 与 plugin.json($PLUGIN) 版本不一致"; exit 1; }
+          echo "version=$PKG" >> "$GITHUB_OUTPUT"
+          echo "tag=v$PKG" >> "$GITHUB_OUTPUT"
+          echo "版本 $PKG"
+
+      - name: 已发过就跳过（tag 与 Release 都在）
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "$TAG 已经发过，本次不动"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 安装依赖
+        if: steps.gate.outputs.skip == 'false'
+        run: pnpm install --frozen-lockfile --config.confirmModulesPurge=false
+
+      - name: 构建并打包（产物 dist + package.zip）
+        if: steps.gate.outputs.skip == 'false'
+        run: pnpm check
+
+      - name: 核对包里的版本
+        if: steps.gate.outputs.skip == 'false'
+        run: |
+          ZIP=$(unzip -p package.zip plugin.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).version))")
+          test "$ZIP" = "${{ steps.version.outputs.version }}" || { echo "package.zip 里是 $ZIP，源码是 ${{ steps.version.outputs.version }}"; exit 1; }
+          ls -lh package.zip
+
+      - name: 建 tag（已存在就跳过）
+        if: steps.gate.outputs.skip == 'false'
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "tag $TAG 已存在"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "$TAG"
+            echo "已建并推送 tag $TAG"
+          fi
+
+      - name: 从 CHANGELOG 生成本版说明
+        if: steps.gate.outputs.skip == 'false'
+        run: |
+          node - "${{ steps.version.outputs.version }}" <<'NODE' > release-body.md
+          const fs = require("node:fs")
+          const version = process.argv[2]
+          const text = fs.existsSync("CHANGELOG.md") ? fs.readFileSync("CHANGELOG.md", "utf8") : ""
+          const lines = text.split("\n")
+          const head = new RegExp(`^##\\s+v${version.replace(/\./g, "\\.")}(\\s|$)`)
+          const start = lines.findIndex((l) => head.test(l))
+          let body = `## v${version}`
+          if (start >= 0) {
+            const out = [lines[start]]
+            for (let i = start + 1; i < lines.length; i++) {
+              if (/^##\s+v\d+\.\d+\.\d+/.test(lines[i])) break
+              out.push(lines[i])
+            }
+            body = out.join("\n").trim()
+          }
+          console.log(body)
+          console.log("\n---\n")
+          console.log(`完整变更见 [CHANGELOG.md](https://github.com/${process.env.GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)。`)
+          NODE
+          cat release-body.md
+
+      - name: 发 Release（附 package.zip，集市读的就是它）
+        if: steps.gate.outputs.skip == 'false'
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          artifacts: package.zip
+          bodyFile: release-body.md
+          token: ${{ secrets.GITHUB_TOKEN }}
+          makeLatest: true
+          allowUpdates: true
+          replacesArtifacts: true
