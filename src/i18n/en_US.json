@@ -726,5 +726,8 @@
     "card.flashcard.curveTip":  "Day 1 {d1}% · Day 7 {d7}%",
     "card.flashcard.curveEmpty":  "Review a few cards to see the curve",
     "card.flashcard.heat":  "Review calendar · last 10 weeks",
-    "card.flashcard.openInSiYuan":  "Open in SiYuan"
+    "card.flashcard.openInSiYuan":  "Open in SiYuan",
+    "ui.wall.scopeTab":  "Tab only",
+    "ui.wall.scopeApp":  "Whole app",
+    "ui.wall.scopeHint":  "With “Whole app”, the wallpaper also covers the toolbar, docks and status bar"
 }

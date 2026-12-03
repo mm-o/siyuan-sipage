@@ -3,6 +3,12 @@
     <h2 class="desk-set-h2">{{ t("common.wallpaper") }}</h2>
     <p class="desk-set-p">{{ t("ui.wall.desc") }}</p>
 
+    <!-- 壁纸范围：只铺思页，还是连整个思源一起铺 -->
+    <div class="scope">
+      <Chips v-model="scope" :options="SCOPES" />
+      <p class="desk-hint">{{ t("ui.wall.scopeHint") }}</p>
+    </div>
+
     <!-- 来源统一选择：图标与来源一一对应，同一尺寸同一线宽 -->
     <div class="sources">
       <button
@@ -302,6 +308,18 @@ const assetMore = computed(() => Math.max(assetFiltered.value.length - assetShow
 const total = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0))
 
 /** 分类标签（分类 + 数量），与其它面板共用 Chips；标签全部换行列出来 */
+/** 壁纸范围：标签页 / 整个应用（写在 wallpaper 上，随桌面一起持久化） */
+const SCOPES = [
+  { label: t("ui.wall.scopeTab"), value: "tab" },
+  { label: t("ui.wall.scopeApp"), value: "app" },
+]
+const scope = computed({
+  get: () => wallpaper.scope || "tab",
+  set: (v: string) => {
+    wallpaper.scope = v === "app" ? "app" : "tab"
+  },
+})
+
 const catOptions = computed(() => [
   { label: t("ui.wall.catAll", { n: total.value }), value: "" },
   ...groups.value.map((g) => ({ label: `${g.label} ${g.items.length}`, value: g.key })),

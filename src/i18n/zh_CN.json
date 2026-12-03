@@ -726,5 +726,8 @@
     "card.flashcard.curveTip":  "第 1 天 {d1}% · 第 7 天 {d7}%",
     "card.flashcard.curveEmpty":  "复习几次后这里会出现曲线",
     "card.flashcard.heat":  "复习日历 · 最近 10 周",
-    "card.flashcard.openInSiYuan":  "在思源里打开"
+    "card.flashcard.openInSiYuan":  "在思源里打开",
+    "ui.wall.scopeTab":  "仅标签页",
+    "ui.wall.scopeApp":  "整个应用",
+    "ui.wall.scopeHint":  "选「整个应用」后壁纸会铺满思源：顶栏、左右栏、底部状态栏一起透出来"
 }

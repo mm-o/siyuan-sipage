@@ -2580,3 +2580,49 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
   --fc-good: var(--c-primary);
   --fc-easy: oklch(0.62 0.16 152);
 }
+
+
+/* ══ 壁纸覆盖整个思源（设置里把范围切到「整个应用」时才生效）══════
+   思路：只在 html 上挂一个类 + 几个变量，图放在 body::before，
+   思源的四个栏 / 顶栏 / 状态栏 / 页签条一律透明 —— 不动它的 DOM，也不用 MutationObserver。 */
+html.sipage-wall body {
+  background: transparent !important;
+  background-image: none !important;
+}
+html.sipage-wall body::before {
+  content: "";
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  background-image: var(--sipage-wall-image, none);
+  background-color: var(--sipage-wall-color, transparent);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(var(--sipage-wall-blur, 0px));
+  pointer-events: none;
+}
+html.sipage-wall body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, var(--sipage-wall-mask, 0));
+}
+html.sipage-wall .layout,
+html.sipage-wall .layout__center,
+html.sipage-wall .layout__dockl,
+html.sipage-wall .layout__dockr,
+html.sipage-wall .layout__dockb,
+html.sipage-wall .layout-tab-bar,
+html.sipage-wall .toolbar,
+html.sipage-wall .status,
+html.sipage-wall .protyle-background,
+html.sipage-wall .dock {
+  background: transparent !important;
+}
+/* 页签条上那颗「当前页签」的底色也淡掉，否则像一块贴纸 */
+html.sipage-wall .layout-tab-bar .item--focus {
+  background: color-mix(in srgb, var(--b3-theme-background) 46%, transparent) !important;
+}

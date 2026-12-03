@@ -1,7 +1,7 @@
 import { reactive, ref, watch } from "vue"
 import { habits, hydrateHabits } from "@/core/habits"
 import { LunarDay } from "tyme4ts"
-import { listFavs, removeFav, saveFav } from "@/core/image"
+import { listFavs, removeFav, saveFav, wallpaperBg } from "@/core/image"
 import { t } from "@/core/i18n"
 import { MIGRATIONS, SCHEMA_VERSION } from "@/core/schema"
 import { pad } from "@/core/util"
@@ -114,9 +114,12 @@ interface WallpaperState {
   resolved?: string
   blur: number
   mask: number
+  /** tab = 只在思页标签页里铺；app = 连思源的四个栏、顶栏、状态栏一起覆盖 */
+  scope?: "tab" | "app"
 }
 
 const DEFAULT_WALLPAPER: WallpaperState = {
+  scope: "tab",
   type: "cover",
   value: "/appearance/covers/cover_001.webp",
   source: "cover",
@@ -207,6 +210,20 @@ export const DEFAULT_APPEARANCE: Appearance = {
 export const appearance: Appearance = (G.__sipageAppearance ||= reactive<Appearance>({ ...DEFAULT_APPEARANCE }))
 
 /** 设置是唯一来源；桌面、卡片、预览与 Teleport 弹层消费同一套 CSS 变量。 */
+/* 壁纸覆盖整个思源：只在 scope=app 时打开；图片放 body::before，四栏靠 CSS 透出去 */
+export function applyAppWallpaper() {
+  const root = document.documentElement
+  const on = wallpaper.scope === "app" && wallpaper.type !== "theme"
+  root.classList.toggle("sipage-wall", on)
+  if (!on) return
+  const bg = wallpaperBg(wallpaper)
+  const style = root.style
+  style.setProperty("--sipage-wall-image", bg.backgroundImage || "none")
+  style.setProperty("--sipage-wall-color", wallpaper.type === "solid" ? wallpaper.value : "transparent")
+  style.setProperty("--sipage-wall-blur", wallpaper.blur ? `${wallpaper.blur}px` : "0px")
+  style.setProperty("--sipage-wall-mask", String(wallpaper.mask ?? 0))
+}
+
 function applyAppearanceVars() {
   const style = document.documentElement.style
   const vars = {
@@ -225,6 +242,7 @@ function applyAppearanceVars() {
      控件据此决定用自己的 DOM 还是思源的 b3-* 组件（ui 不能依赖 core） */
   document.body.dataset.deskStyle = appearance.style
   ;(G as Record<string, unknown>).__sipageStyle = appearance.style
+  applyAppWallpaper()
 }
 
 export function resetAppearance() {
@@ -704,4 +722,4 @@ function persistAll() {
 }
 
 watch([wallpaper, appearance, desk, weather, countdown, habits, cardStates], persistAll, { deep: true })
-watch(appearance, applyAppearanceVars, { deep: true, immediate: true })
+watch([appearance, wallpaper], applyAppearanceVars, { deep: true, immediate: true })
