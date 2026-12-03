@@ -2582,63 +2582,37 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
 }
 
 
-/* ══ 壁纸覆盖整个思源（设置里把范围切到「整个应用」时才生效）══════
-   思路：只在 html 上挂一个类 + 几个变量，图放在 body::before，
-   思源的四个栏 / 顶栏 / 状态栏 / 页签条一律透明 —— 不动它的 DOM，也不用 MutationObserver。 */
+/* ══ 壁纸覆盖整个思源（设置 → 壁纸 → 范围：整个应用）══════
+   只有一件事：body 铺图，思源自己的各层全部透明。不加额外图层、不加遮罩。 */
 html.sipage-wall body {
-  background: transparent !important;
-  background-image: none !important;
+  /* 拆成四个长写，纯色壁纸（image = none）也合法 */
+  background-color: var(--sipage-wall-color, transparent) !important;
+  /* 第一层是「暗度」蒙版，跟壁纸面板的滑块联动；第二层才是图 */
+  background-image: linear-gradient(rgba(0, 0, 0, var(--sipage-wall-mask, 0)), rgba(0, 0, 0, var(--sipage-wall-mask, 0))),
+    var(--sipage-wall-image, none) !important;
+  background-position: center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
 }
-html.sipage-wall body::before {
-  content: "";
-  position: fixed;
-  inset: -40px;
-  z-index: -1;
-  background-image: var(--sipage-wall-image, none);
-  background-color: var(--sipage-wall-color, transparent);
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  filter: blur(var(--sipage-wall-blur, 0px));
-  pointer-events: none;
-}
-html.sipage-wall body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: rgba(0, 0, 0, var(--sipage-wall-mask, 0));
-}
+html.sipage-wall,
+html.sipage-wall #layouts,
 html.sipage-wall .layout,
 html.sipage-wall .layout__center,
-html.sipage-wall .protyle-background {
-  background: transparent !important;
-}
-
-/* 四周的栏留一层液态玻璃：壁纸再暗，图标也读得出来 */
-html.sipage-wall .toolbar,
-html.sipage-wall .status,
-html.sipage-wall .layout-tab-bar,
 html.sipage-wall .layout__dockl,
 html.sipage-wall .layout__dockr,
 html.sipage-wall .layout__dockb,
-html.sipage-wall .dock {
-  background: color-mix(in srgb, var(--b3-theme-background) calc(var(--sipage-wall-veil, 0.66) * 100%), transparent) !important;
-  backdrop-filter: blur(var(--c-surface-blur, 18px)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--c-surface-blur, 18px)) saturate(1.4);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--sipage-wall-gloss, 0.4) * 100%));
-}
-/* 栏里的每个按钮再单独给一层，悬停/选中时是「玻璃药丸」而不是一块色条 */
-html.sipage-wall .dock__item {
-  border-radius: 8px;
-  transition: background 0.14s ease;
-}
-html.sipage-wall .dock__item:hover {
-  background: color-mix(in srgb, var(--b3-theme-background) 62%, transparent);
-}
-html.sipage-wall .toolbar__item:hover {
-  background: color-mix(in srgb, var(--b3-theme-background) 58%, transparent);
+html.sipage-wall .layout-tab-container,
+html.sipage-wall .layout-tab-bar,
+html.sipage-wall .toolbar,
+html.sipage-wall .status,
+html.sipage-wall .dock,
+html.sipage-wall .protyle-background,
+html.sipage-wall .b3-tab-panel,
+html.sipage-wall .desk-tab-root,
+html.sipage-wall .desk-root {
+  background: transparent !important;
+  background-image: none !important;
 }
 /* 页签条上那颗「当前页签」的底色也淡掉，否则像一块贴纸 */
 html.sipage-wall .layout-tab-bar .item--focus {

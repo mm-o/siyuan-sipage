@@ -1,8 +1,8 @@
 <template>
   <div ref="rootRef" class="desk-root" :class="{ 'is-arrange': arranging, 'is-manipulating': !!drag, 'is-theme': isTheme }" @contextmenu.prevent="deskMenu">
     <!-- 壁纸（桌面窗口层，不随滚动条变化）：跟随思源时整层不画，直接透出思源背景 -->
-    <div v-if="!isTheme" class="desk-wallpaper" :style="wallpaperStyle" />
-    <div v-if="!isTheme" class="desk-wallpaper-mask" :style="maskStyle" />
+    <div v-if="!isTheme && !appWall" class="desk-wallpaper" :style="wallpaperStyle" />
+    <div v-if="!isTheme && !appWall" class="desk-wallpaper-mask" :style="maskStyle" />
     <div class="arrange-veil" aria-hidden="true" />
 
     <!-- 唯一画布：卡片 / 时钟 / 工具组同坐标系 -->
@@ -206,6 +206,8 @@ const wallpaperStyle = computed(() => ({
   transform: wallpaper.blur ? "scale(1.04)" : undefined,
 }))
 const maskStyle = computed(() => ({ background: `rgba(4, 8, 16, ${wallpaper.mask})` }))
+/** 壁纸范围选了「整个应用」：全窗口那层已经在画，页签这层让开，避免两张图错位留缝 */
+const appWall = computed(() => wallpaper.scope === "app" && wallpaper.type !== "theme")
 
 /* 网格 */
 const rootRef = ref<HTMLElement>()

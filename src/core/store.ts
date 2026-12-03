@@ -210,7 +210,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
 export const appearance: Appearance = (G.__sipageAppearance ||= reactive<Appearance>({ ...DEFAULT_APPEARANCE }))
 
 /** 设置是唯一来源；桌面、卡片、预览与 Teleport 弹层消费同一套 CSS 变量。 */
-/* 壁纸覆盖整个思源：只在 scope=app 时打开；图片放 body::before，四栏靠 CSS 透出去 */
+/* 壁纸覆盖整个思源：挂一个类 + 三个变量，图直接铺在 body 上（不加任何额外图层） */
 export function applyAppWallpaper() {
   const root = document.documentElement
   const on = wallpaper.scope === "app" && wallpaper.type !== "theme"
@@ -220,7 +220,6 @@ export function applyAppWallpaper() {
   const style = root.style
   style.setProperty("--sipage-wall-image", bg.backgroundImage || "none")
   style.setProperty("--sipage-wall-color", wallpaper.type === "solid" ? wallpaper.value : "transparent")
-  style.setProperty("--sipage-wall-blur", wallpaper.blur ? `${wallpaper.blur}px` : "0px")
   style.setProperty("--sipage-wall-mask", String(wallpaper.mask ?? 0))
 }
 
