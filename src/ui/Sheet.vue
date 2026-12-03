@@ -279,13 +279,24 @@ onBeforeUnmount(() => {
   max-height: min(86vh, 820px);
   padding: var(--desk-detail-inset);
   border-radius: var(--desk-r-sheet);
-  overflow: visible;
+  /* 弹窗只有一块玻璃：壳铺面，标题栏与内容栏都透明 */
+  background: linear-gradient(145deg, var(--c-panel-glow), transparent 35%), var(--c-panel-fill);
+  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
+  -webkit-backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
+  box-shadow: inset 0 1px 0 var(--c-panel-rim), var(--c-panel-shadow);
+  overflow: hidden;
   color: var(--desk-text);
   transform-origin: center center;
 }
 
 /* 顶部标题栏：自己一块 pane，和下面的内容栏分开 */
+/* 标题栏只是内容，不再是一块单独的玻璃：面由壳统一铺 */
 .desk-sheet-head {
+  background: none;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--desk-stroke) 60%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
