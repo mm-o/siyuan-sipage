@@ -12,7 +12,7 @@ import { card, type CardSize, type CardSpec } from "@/core/card"
 import BookShelfCard from "@/cards/bookshelf/BookShelfCard.vue"
 
 import { cardDesc, cardName } from "@/core/i18n"
-import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Quote, ScrollText, SquarePen, Timer, CheckCircle2, BookOpen } from "lucide-vue-next"
+import { BarChart3, Filter, Search, CalendarClock, CalendarDays, Clock, CloudSun, Boxes, FolderOpen, Grid3x3, History, Zap, Languages, ListTodo, NotebookPen, Layers, Quote, ScrollText, SquarePen, Timer, CheckCircle2, BookOpen } from "lucide-vue-next"
 import DailyCard from "@/cards/daily/DailyCard.vue"
 import DailyPanel from "@/cards/daily/DailyPanel.vue"
 import QuickNoteCard from "@/cards/quicknote/QuickNoteCard.vue"
@@ -40,6 +40,8 @@ import ConditionCard from "@/cards/condition/ConditionCard.vue"
 import ConditionPanel from "@/cards/condition/ConditionPanel.vue"
 import QuickSearchCard from "@/cards/quicksearch/QuickSearchCard.vue"
 import QuickSearchPanel from "@/cards/quicksearch/QuickSearchPanel.vue"
+import FlashcardCard from "@/cards/flashcard/FlashcardCard.vue"
+import FlashcardPanel from "@/cards/flashcard/FlashcardPanel.vue"
 import RecentDocsCard from "@/cards/recent/RecentCard.vue"
 import BlockCard from "@/cards/block/BlockCard.vue"
 import BlockPanel from "@/cards/block/BlockPanel.vue"
@@ -334,6 +336,19 @@ export const CARDS: CardSpec[] = [
     constrain: { step: 1, min: 2, max: 16 },
     detailSize: DETAIL_WIDE,
     states: ["empty"],
+  }),
+  card({
+    id: "flashcard",
+    category: "note",
+    kind: "list",
+    skeleton: "visual",
+    name: cardName("flashcard"),
+    desc: cardDesc("flashcard"),
+    component: FlashcardCard,
+    icon: Layers,
+    detail: FlashcardPanel,
+    detailSize: DETAIL_STD,
+    writable: true,
   }),
   card({
     /* 书架：数据来自思阅（sireader:request-books 事件桥），画法为等轴测 2.5D */

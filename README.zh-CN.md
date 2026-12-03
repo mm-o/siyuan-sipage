@@ -207,6 +207,12 @@ pnpm build            # 产出 dist/（plugin.json、index.js、index.css）
 
 ![习惯打卡](https://745201.xyz/siyuan-sipage/2.0/card-habit.webp)
 
+### 闪卡
+
+正面提问、反面作答，点一下（或空格）翻面；底部三档自评「忘记 / 模糊 / 认识」决定下次复习时间（10 分钟 → 1 天起翻倍，上限 60 天）。详情里改卡、加卡、删卡与重置进度。
+
+![闪卡](https://745201.xyz/siyuan-sipage/2.0/card-flashcard.webp)
+
 ### 书架
 
 思阅书架的三维呈现：书脊排成一排，每个书脊上有序号和竖排书名；点哪本，哪本就被"抽出"露出封面，再点封面直接在思阅里打开。数据来自思阅的只读事件桥（`sireader:request-books` / `sireader:books` / `sireader:open-book`），不复制书籍数据；思阅未安装时卡片显示提示。版式随卡片尺寸变化：一屏几本、字号、是否显示作者与翻页，全部由卡片像素换算。3×3 至 12×12。

@@ -1,6 +1,6 @@
 {
   "name": "siyuan-sipage",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "packageManager": "pnpm@10.33.4",
   "type": "module",
   "description": "思页（SiPage）——思源插件：把思源的一个页签变成一屏卡片桌面（壁纸 + 16 张活卡片，可拖拽、一键整理、可插进文档）",
@@ -28,7 +28,7 @@
     "check:bp": "node tools/verify/check-breakpoints.mjs",
     "check:i18n": "node tools/verify/check-i18n.mjs",
     "check": "pnpm check:types && pnpm check:arch && pnpm check:card && pnpm check:perf && pnpm check:bp && pnpm check:i18n && pnpm check:css && pnpm build && pnpm check:dist",
-    "check:browser": "pnpm dev:card && node tools/verify/shot-deskclock.mjs && node tools/verify/shot-arrange.mjs && node tools/verify/shot-ui.mjs && node tools/verify/shot-theme.mjs && node tools/verify/shot-glass.mjs && node tools/verify/shot-surfaces.mjs && node tools/verify/shot-agenda.mjs && node tools/verify/shot-daily.mjs && node tools/verify/shot-controls.mjs && node tools/verify/shot-shortcut.mjs && node tools/verify/shot-quicknote.mjs && node tools/verify/shot-settings-layout.mjs && node tools/verify/shot-migration.mjs && node tools/verify/shot-quicksearch.mjs && node tools/verify/shot-focus.mjs && node tools/verify/shot-card-inputs.mjs && node tools/verify/shot-condition.mjs && node tools/verify/shot-adopt.mjs && node tools/verify/shot-habit.mjs",
+    "check:browser": "pnpm dev:card && node tools/verify/shot-deskclock.mjs && node tools/verify/shot-arrange.mjs && node tools/verify/shot-ui.mjs && node tools/verify/shot-theme.mjs && node tools/verify/shot-glass.mjs && node tools/verify/shot-surfaces.mjs && node tools/verify/shot-agenda.mjs && node tools/verify/shot-daily.mjs && node tools/verify/shot-controls.mjs && node tools/verify/shot-shortcut.mjs && node tools/verify/shot-quicknote.mjs && node tools/verify/shot-settings-layout.mjs && node tools/verify/shot-migration.mjs && node tools/verify/shot-quicksearch.mjs && node tools/verify/shot-focus.mjs && node tools/verify/shot-card-inputs.mjs && node tools/verify/shot-condition.mjs && node tools/verify/shot-adopt.mjs && node tools/verify/shot-habit.mjs && node tools/verify/shot-flashcard.mjs",
     "check:css": "node tools/verify/check-css.mjs",
     "check:card": "node tools/verify/check-card.mjs",
     "check:perf": "node tools/verify/check-perf.mjs"

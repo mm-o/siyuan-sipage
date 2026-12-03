@@ -197,6 +197,12 @@ One habit per row; clicking the circle checks it for today. Goal types: check, c
 
 ![Habits](https://745201.xyz/siyuan-sipage/2.0/card-habit.webp)
 
+### Flashcards
+
+Question on the front, answer on the back; tap (or press Space) to flip, then grade yourself — Again / Hard / Easy sets the next review (from 10 minutes, doubling up to 60 days). Edit, add, remove cards and reset progress in details.
+
+![Flashcards](https://745201.xyz/siyuan-sipage/2.0/card-flashcard.webp)
+
 ### Bookshelf
 
 The SiReader shelf in isometric 3D: spines in a row, each with an index and a vertical title; clicking a book pulls it out to reveal its cover, and clicking the cover opens the book in SiReader. Data comes through SiReader's read-only event bridge (`sireader:request-books` / `sireader:books` / `sireader:open-book`) — no book data is copied. When SiReader is not installed the card says so. Layout adapts to the card size: books per row, type scale, author line and pager are all derived from the card's pixel size. 3×3 to 12×12.

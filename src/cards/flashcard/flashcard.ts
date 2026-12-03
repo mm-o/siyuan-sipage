@@ -1,0 +1,82 @@
+/**
+ * 闪卡数据：一张卡一面问、一面答，按「记忆强度」排下次复习。
+ * 状态挂在卡片实例上（stateOf），同一张卡放多份互不影响。
+ */
+import { computed } from "vue"
+import { stateOf } from "@/core/store"
+import { t } from "@/core/i18n"
+
+export interface FlashItem {
+  id: string
+  front: string
+  back: string
+  /** 下次该复习的时间戳；0 = 立刻 */
+  due: number
+  /** 当前间隔（天） */
+  ivl: number
+  /** 已复习次数 */
+  seen: number
+}
+
+interface FlashState {
+  items: FlashItem[]
+}
+
+const MIN = 60_000
+const DAY = 86_400_000
+/** 三个档位对应的间隔：忘记回到分钟级，模糊小步走，认识翻倍 */
+export const GRADES = ["again", "hard", "easy"] as const
+export type Grade = (typeof GRADES)[number]
+
+export function flashOf(uid: string): FlashState {
+  const state = stateOf<FlashState>(uid, { items: [] })
+  if (!state.items.length) state.items = seed()
+  return state
+}
+
+function seed(): FlashItem[] {
+  const now = Date.now()
+  return [
+    { front: "「心流」的三个前提是什么？", back: "目标清晰、即时反馈、难度与能力匹配", due: now, ivl: 0, seen: 0 },
+    { front: "abandon", back: "v. 放弃；抛弃；遗弃", due: now, ivl: 0, seen: 0 },
+    { front: "为什么间隔重复有效？", back: "在「快忘记」的临界点复习，记忆提取强度被拉高，遗忘曲线变缓", due: now, ivl: 0, seen: 0 },
+  ].map((c, i) => ({ ...c, id: `seed-${i}` }))
+}
+
+export const newItem = (front = "", back = ""): FlashItem => ({
+  id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+  front,
+  back,
+  due: Date.now(),
+  ivl: 0,
+  seen: 0,
+})
+
+/** 队列：到期的先来，没到期的按 due 排后面 */
+export function queueOf(state: FlashState) {
+  return computed(() => [...state.items].sort((a, b) => a.due - b.due || a.ivl - b.ivl).filter((c) => c.front || c.back))
+}
+
+/** 打分：更新间隔与下次到期时间 */
+export function grade(item: FlashItem, grade: Grade) {
+  const now = Date.now()
+  item.seen += 1
+  if (grade === "again") {
+    item.ivl = 0
+    item.due = now + 10 * MIN
+    return
+  }
+  const base = item.ivl > 0 ? item.ivl : 1
+  item.ivl = Math.min(60, grade === "easy" ? base * 2.5 : base * 1.2)
+  item.due = now + Math.max(1, item.ivl) * DAY
+}
+
+export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
+
+/** 到期时间的口语化显示 */
+export function dueLabel(item: FlashItem) {
+  const left = item.due - Date.now()
+  if (left <= 0) return t("card.flashcard.now")
+  if (left < DAY) return `${Math.round(left / MIN)} ${t("card.flashcard.minute")}`
+  return `${Math.round(left / DAY)} ${t("card.flashcard.day")}`
+}
