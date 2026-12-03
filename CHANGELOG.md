@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.1.2 — 浏览器回归修绿（CI）
+
+### 修复
+
+- **CI 浏览器回归一直红在"启动不了浏览器"**：直接依赖 `playwright-core@1.65.0`（要 chromium rev 1254），而 workflow 里 `pnpm exec playwright install` 用的是 `playwright@1.65.1`（装 rev 1255），版本错位 → `Executable doesn't exist`，13 个脚本的第一个就挂。两个包对齐到 `1.65.1`。
+- **回归脚本跟上第 21 张卡（书架）**：固定样本的 `known` 名单缺 `bookshelf`，`adoptNewCards` 会把它补到桌面，`6 张卡片` 断言必然失败；`shot-ui` 的卡片库断言 20 → 21，`recent` / `bookshelf` 改成玻璃外壳后 `is-solid` 期望值改 `false`。
+- **日卡断言与日期无关**：原来按序号点月历第 3 格当"别的日子"，今天正好落在第 3 格时就点了今天；改成点「第一个非今天、非越界」的格子。
+- **时区钉死**：CI 跑 UTC、本地 +08，`今天 / 23:59 / 周四` 这类断言跟着机器漂；Node 侧 `process.env.TZ`、浏览器侧 `timezoneId + locale` 统一成 `Asia/Shanghai`。
+
+### 说明
+
+- 插件运行时行为未变，本版只动回归脚本与依赖版本；`package.zip` 与 2.1.1 功能一致。
+
 ## v2.1.1 — 最近文档改 Bento · 卡片与弹窗统一液态玻璃
 
 ### 最近文档（Bento 便当格）
