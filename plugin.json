@@ -2,9 +2,9 @@
   "name": "siyuan-sipage",
   "author": "mm-o",
   "url": "https://github.com/mm-o/siyuan-sipage",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "minAppVersion": "2.10.14",
-  "disabledInPublish": true,
+  "disabledInPublish": false,
   "backends": [
     "all"
   ],

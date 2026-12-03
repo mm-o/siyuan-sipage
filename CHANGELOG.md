@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.1.7 — 恢复集市更新
+
+- 清单里 `disabledInPublish` 由 `true` 改为 `false`。这个字段会让集市跳过该包的发布与更新，
+  所以集市索引一直停在 v2.0.7（2026-12-01）；从这里开始，之后每发一个 Release 集市会自动跟上。
+- 无障碍：`prefers-reduced-transparency` / `prefers-contrast: more` 下弹窗的栏退回不透明并去掉模糊。
+- 样式表清理：合并相邻重复规则、删掉 8 个从未引用的令牌；新增弹窗结构审计 `check:detail-panes`。
+
 ## v2.1.6 — 整页壁纸 / 弹窗结构统一 / 闪卡接 3.9 新接口
 
 ### 壁纸
