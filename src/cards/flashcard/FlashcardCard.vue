@@ -1,31 +1,22 @@
 <template>
-  <!-- 点卡片只翻面/打分：冒泡停在这里，只有右上角小圆点能开详情 -->
   <div class="fc" tabindex="0" @click.stop @keydown="onKey">
-    <div v-if="!order.length" class="fc-empty" data-state="empty">
-      <span>{{ t("card.flashcard.empty") }}</span>
+    <div v-if="!loading && !cards.length" class="fc-empty" data-state="empty">
+      <span>{{ t(deckID ? "card.flashcard.emptyDeck" : "card.flashcard.empty") }}</span>
     </div>
 
-    <template v-else>
-      <div class="fc-stack">
-      <div
-        class="fc-deck"
-        @pointerdown="down"
-        @pointermove="move"
-        @pointerup="up"
-        @pointercancel="up"
-      >
+    <template v-else-if="cards.length">
+      <div class="fc-deck" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="up">
         <div
           v-for="(card, i) in visible"
-          :key="card.id"
+          :key="card.cardID"
           class="fc-slide"
           :class="{ 'is-top': i === 0 }"
-          :style="[slotStyle(i), { '--tone': toneOf(card.id) }]"
+          :style="[slotStyle(i), { '--tone': toneOf(card.blockID) }]"
         >
           <b class="fc-text">{{ i === 0 && revealed ? card.back : card.front }}</b>
         </div>
       </div>
 
-      <!-- 四档评分：一条贴着卡片的整条，点了牌就朝对应方向飞出去 -->
       <div class="fc-actions">
         <button
           v-for="g in GRADES"
@@ -39,7 +30,6 @@
           {{ t(`card.flashcard.grade.${g}`) }}
         </button>
       </div>
-      </div>
       <button v-if="mode !== 'detail'" class="fc-open" type="button" :aria-label="t('card.flashcard.open')" @click.stop="openDetail">
         <Maximize2 :size="11" :stroke-width="2.2" />
       </button>
@@ -49,60 +39,72 @@
 
 <script setup lang="ts">
 /**
- * 闪卡：照 Swiper effect-cards 的手感 —— 一叠牌正对堆着，抓住顶张左右推，
- * 松手越过阈值就飞出去，下一张顺势落位；轻点翻面。四档评分按钮与思源闪卡一致。
+ * 闪卡：卡面数据全部来自思源原生闪卡（riff），评分写回思源。
+ * 一叠牌正对堆着，抓住顶张左右推，松手越过阈值就飞出去；轻点翻面。
  */
-import { computed, onMounted, ref, watch, watchEffect } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import { Maximize2 } from "lucide-vue-next"
 import { requestDetail, setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
-import { dueCount, flashOf, queueOf, rate, type Grade } from "./flashcard"
+import { flashOf, loadDue, logReview, review, type Rating, type RiffCard } from "./flashcard"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string; mode?: string }>()
 const uid = props.uid || "flashcard"
 const state = flashOf(uid)
-const due = computed(() => dueCount(state))
 
-/** 与参考示例同一组配色（令牌在 styles/index.css），按顺序循环 */
 const TONES = Array.from({ length: 10 }, (_, i) => `var(--fc-tone-${i + 1})`)
-/** 同一张卡永远同一个颜色：按 id 取，不按位置取 */
-const toneOf = (id: string) => {
-  let h = 0
-  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % TONES.length
-  return TONES[h]
-}
-/** 重来 / 困难 / 良好 / 简单 —— 和思源闪卡的按钮一一对应 */
-const GRADES: Grade[] = ["again", "hard", "good", "easy"]
+const GRADES: Rating[] = ["again", "hard", "good", "easy"]
 
-/* 学习顺序只排一次（增删卡时重建），打分不改动顺序 —— 不会重洗、不会闪 */
-const order = ref(queueOf(state))
-const sync = () => {
-  order.value = queueOf(state)
-  index.value = 0
-}
-onMounted(sync)
-watch(() => state.items.length, sync)
-
+const deckID = computed(() => state.deckID || "")
+const cards = ref<RiffCard[]>([])
+const loading = ref(true)
 const index = ref(0)
 const revealed = ref(false)
 const dx = ref(0)
 const dragging = ref(false)
 const busy = ref(false)
 const THRESHOLD = 62
+let shownAt = Date.now()
 
-const current = computed(() => order.value[index.value % (order.value.length || 1)])
-/** 只渲染「接下来要看的 0/1/2 张」，同一张卡只出现一次 */
+const current = computed(() => cards.value[index.value % (cards.value.length || 1)])
 const visible = computed(() => {
-  const list = order.value
+  const list = cards.value
   if (!list.length) return []
   return Array.from({ length: Math.min(3, list.length) }, (_, d) => list[(index.value + d) % list.length])
 })
 
+/** 同一张卡永远同一个颜色：按 blockID 取 */
+const toneOf = (id: string) => {
+  let h = 0
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % TONES.length
+  return TONES[h]
+}
+
+async function reload() {
+  loading.value = true
+  try {
+    cards.value = await loadDue(deckID.value)
+    index.value = 0
+    revealed.value = false
+    shownAt = Date.now()
+    await setCaption(uid, t("card.flashcard.caption", { n: cards.value.length }))
+  } catch {
+    cards.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(reload)
+watch(deckID, reload)
+/* 详情改完卡包后回到桌面也能同步 */
+watch(() => props.uid, reload)
+
 watch(current, () => {
   revealed.value = false
+  shownAt = Date.now()
 })
 
-/* 顶张跟手旋转；后两张一层层缩小、下沉，露出边 */
 function slotStyle(i: number) {
   if (i === 0) {
     return {
@@ -151,28 +153,30 @@ function up(e: PointerEvent) {
     dx.value = 0
     return
   }
-  /* 左滑算「记错」，右滑算「记对」 */
   pick(dx.value > 0 ? "good" : "again")
 }
 
-/** 评分：牌朝对应方向飞出去，落定后换下一张 */
-function pick(g: Grade) {
-  if (busy.value || !current.value) return
+/** 评分：牌飞出去、写回思源、本地记一笔，然后下一张 */
+function pick(rating: Rating) {
+  const card = current.value
+  if (busy.value || !card) return
   busy.value = true
-  const right = g === "good" || g === "easy"
+  const right = rating === "good" || rating === "easy"
   dragging.value = false
   dx.value = (right ? 1 : -1) * 280
+  const cost = Date.now() - shownAt
   window.setTimeout(() => {
-    const item = current.value
-    if (item) rate(state, item, g)
-    index.value = order.value.length ? (index.value + 1) % order.value.length : 0
+    void review(card, rating, cost, cards.value).catch(() => {})
+    logReview(state, rating)
+    cards.value = cards.value.filter((c) => c.cardID !== card.cardID)
+    if (index.value >= cards.value.length) index.value = 0
     revealed.value = false
     dx.value = 0
     busy.value = false
+    shownAt = Date.now()
   }, 200)
 }
 
-/* 只有这个小圆点能开详情：卡片本身点了只翻面 */
 function openDetail() {
   requestDetail("flashcard")
 }
@@ -183,39 +187,32 @@ function onKey(e: KeyboardEvent) {
     revealed.value = !revealed.value
     return
   }
-  const hit = { Digit1: "again", Digit2: "hard", Digit3: "good", Digit4: "easy" }[e.code] as Grade | undefined
+  const hit = { Digit1: "again", Digit2: "hard", Digit3: "good", Digit4: "easy" }[e.code] as Rating | undefined
   if (hit) pick(hit)
 }
-
-watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value })))
 </script>
 
 <style scoped>
 .fc {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
   min-height: 0;
-  /* 底部这条留白就是按钮的位置：卡片永远是干净的 3:4 */
   padding: 8px 8px 68px;
   outline: none;
 }
-/* 牌堆与按钮同宽：按钮就是卡片的「底栏」，不再各飘各的 */
 /* 卡片固定 3:4；按钮条挂在它下面，宽度完全跟着卡片走 */
-.fc-stack {
-  position: relative;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 3 / 4;
-  min-height: 0;
-}
-/* 和示例同比例 3:4；卡片多大就多大，不套外框 */
+/* 3:4 的牌堆：宽高任一方向超出都会按比例收缩，不会盖到下面的按钮 */
 .fc-deck {
   position: relative;
-  width: 100%;
+  /* 高度优先：卡片永远比可用高度矮，不会盖住底部的评分条 */
   height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
   cursor: grab;
   touch-action: pan-y;
 }
@@ -239,27 +236,23 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   will-change: transform;
 }
 .fc-text {
-  font-size: clamp(12px, 4.6cqw, 22px);
-  line-height: 1.35;
+  font-size: 13px;
+  line-height: 1.4;
   font-weight: 700;
   text-align: center;
   word-break: break-word;
   max-height: 100%;
   overflow: hidden;
 }
-.fc:global([data-mode="detail"]) .fc-text,
-.is-detail .fc-text {
-  font-size: 22px;
-}
 
-/* 四档评分 */
 .fc-actions {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 28px);
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
+  width: min(100%, 240px);
   height: 32px;
   border-radius: 999px;
   overflow: hidden;
@@ -277,11 +270,11 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: clip;
   cursor: pointer;
-  transition:
-    background 0.16s ease,
-    color 0.16s ease;
+  transition: background 0.16s ease;
+}
+.fc-btn + .fc-btn {
+  border-left: 1px solid color-mix(in srgb, var(--c-border) 55%, transparent);
 }
 .fc-btn[data-g="again"] {
   color: var(--fc-again);
@@ -294,12 +287,6 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 }
 .fc-btn[data-g="easy"] {
   color: var(--fc-easy);
-}
-.fc-btn + .fc-btn {
-  border-left: 1px solid color-mix(in srgb, var(--c-border) 55%, transparent);
-}
-.fc-btn:hover {
-  background: color-mix(in srgb, var(--c-text) 10%, transparent);
 }
 .fc-btn[data-g="again"]:hover {
   background: color-mix(in srgb, var(--fc-again) 16%, transparent);
@@ -318,8 +305,7 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   cursor: default;
 }
 
-/* 明细入口：一个小圆点，平时很淡，悬停才亮 */
-/* 明细入口：右下角一颗 22px 的圆钮，好点也不挡牌 */
+/* 明细入口：右下角一颗 22px 的圆钮 */
 .fc-open {
   position: absolute;
   right: 6px;
@@ -352,5 +338,6 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   padding: 12px;
   color: var(--c-text-3);
   font-size: 11px;
+  text-align: center;
 }
 </style>

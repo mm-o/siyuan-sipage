@@ -1,134 +1,132 @@
 /**
- * 闪卡数据：一面问、一面答，按「记忆强度」排下次复习。
- * 状态挂在卡片实例上（stateOf），同一张卡放多份互不影响。
+ * 闪卡数据层 —— 全部读写思源原生闪卡（riff）：
+ *   读：/api/riff/getRiffDecks、/api/riff/getRiffDueCards、SQL 取块内容
+ *   写：/api/riff/reviewRiffCard（1 重来 / 2 困难 / 3 良好 / 4 简单）
+ * 本地只额外记一份「自己复习过的流水」，用来画热力格与留存曲线（思源不提供历史接口）。
  */
 import { stateOf } from "@/core/store"
-import { t } from "@/core/i18n"
+import { post, sql } from "@/core/util"
 
-export interface FlashItem {
-  id: string
+export const RATING = { again: 1, hard: 2, good: 3, easy: 4 } as const
+export type Rating = keyof typeof RATING
+
+export interface RiffCard {
+  deckID: string
+  cardID: string
+  blockID: string
+  reps: number
+  lapses: number
+  state: number
+  /** 正面：挖空处留白；背面：完整内容 */
   front: string
   back: string
-  /** 下次该复习的时间戳；0 = 立刻 */
-  due: number
-  /** 当前间隔（天） */
-  ivl: number
-  /** 已复习次数 */
-  seen: number
-}
-
-export interface FlashStats {
-  /** 统计归属的那一天（跨天自动归零） */
-  day: string
-  /** 当天「记住」与「忘记」的次数 */
-  easy: number
-  again: number
 }
 
 interface FlashState {
-  items: FlashItem[]
-  stats: FlashStats
-  /** 每天的成绩（只留最近 120 天）：连续天数、7 日留存、mini 柱状图都从这里算 */
+  /** 选中的卡包（"" = 全部） */
+  deckID: string
+  /** 本地流水：日期 → 记对/记错次数 */
   history: Record<string, { easy: number; again: number }>
-  /** 每日复习目标（张），详情里可调 */
+  /** 每日目标 */
   goal: number
 }
 
-const MIN = 60_000
-const DAY = 86_400_000
-export type Grade = "again" | "hard" | "good" | "easy"
+export function flashOf(uid: string): FlashState {
+  const state = stateOf<FlashState>(uid, { deckID: "", history: {}, goal: 20 })
+  if (!state.history) state.history = {}
+  if (!state.goal) state.goal = 20
+  return state
+}
 
-const today = () => {
+export const todayKey = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
-export function flashOf(uid: string): FlashState {
-  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 }, history: {}, goal: 20 })
-  if (!state.items.length) state.items = seed()
-  if (!state.stats) state.stats = { day: today(), easy: 0, again: 0 }
-  if (!state.history) state.history = {}
-  if (!state.goal) state.goal = 20
-  /* 跨天：昨天的成绩不算今天的 */
-  if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
-  return state
-}
-
-function seed(): FlashItem[] {
-  const now = Date.now()
-  return [
-    { front: "「心流」的三个前提是什么？", back: "目标清晰、即时反馈、难度与能力匹配", due: now, ivl: 0, seen: 0 },
-    { front: "abandon", back: "v. 放弃；抛弃；遗弃", due: now, ivl: 0, seen: 0 },
-    { front: "为什么间隔重复有效？", back: "在「快忘记」的临界点复习，记忆提取强度被拉高，遗忘曲线变缓", due: now, ivl: 0, seen: 0 },
-  ].map((c, i) => ({ ...c, id: `seed-${i}` }))
-}
-
-export const newItem = (front = "", back = ""): FlashItem => ({
-  id: `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
-  front,
-  back,
-  due: Date.now(),
-  ivl: 0,
-  seen: 0,
-})
-
-/** 排一次就固定的学习顺序：按到期时间，没到期的排后面；含空卡过滤 */
-export function queueOf(state: FlashState): FlashItem[] {
-  return [...state.items].filter((c) => c.front || c.back).sort((a, b) => a.due - b.due || a.ivl - b.ivl)
-}
-
-/** 打分：更新间隔、下次到期时间，并记一笔当天成绩 */
-/** 四档的间隔倍数与下限，口味接近 FSRS：重来重新开始，简单给得多 */
-const PLAN: Record<Grade, { k: number; min: number }> = {
-  again: { k: 0, min: 0 },
-  hard: { k: 1.2, min: 1 },
-  good: { k: 2.5, min: 1 },
-  easy: { k: 3.5, min: 2 },
-}
-
-export function grade(item: FlashItem, g: Grade) {
-  const now = Date.now()
-  item.seen += 1
-  const plan = PLAN[g]
-  if (g === "again") {
-    item.ivl = 0
-    item.due = now + 10 * MIN
-    return
+/** 卡包列表：思源的自定义卡包 + 有卡的笔记本，合并成可选项 */
+export async function deckList(): Promise<{ id: string; name: string; count: number }[]> {
+  const out: { id: string; name: string; count: number }[] = [{ id: "", name: "全部", count: 0 }]
+  try {
+    const decks = await post<{ id: string; name: string; size: number }[]>("/api/riff/getRiffDecks", {}).catch(() => [])
+    for (const d of (decks || []) as { id: string; name: string; size: number }[]) out.push({ id: d.id, name: d.name || d.id, count: d.size || 0 })
+  } catch {
+    /* 没有自定义卡包就算了 */
   }
-  const base = item.ivl > 0 ? item.ivl : 1
-  item.ivl = Math.min(60, Math.max(plan.min, base * plan.k))
-  item.due = now + Math.max(1, item.ivl) * DAY
+  return out
 }
 
-/** 打一次分：既改卡片，也记当天成绩 */
-export function rate(state: FlashState, item: FlashItem, g: Grade) {
-  grade(item, g)
-  if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
-  /* 记对：良好 / 简单；记错：重来 / 困难 */
-  const day = today()
+/** 去掉 markdown 行内标记，挖空（==高亮== 或 {{}}）在正面留白 */
+function plain(md: string) {
+  return md
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_~`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+export function frontOf(content: string) {
+  const text = plain(content)
+  return text.replace(/==([^=]+)==/g, "____").replace(/\{\{([^}]+)\}\}/g, "____")
+}
+
+export function backOf(content: string) {
+  return plain(content).replace(/==([^=]+)==/g, "$1")
+}
+
+/** 取到期卡片：deckID 为空表示全部卡包 */
+export async function loadDue(deckID: string): Promise<RiffCard[]> {
+  const res = await post<{ cards?: { deckID: string; cardID: string; blockID: string; reps: number; lapses: number; state: number }[] }>(
+    "/api/riff/getRiffDueCards",
+    { deckID, reviewedCards: [] },
+  )
+  const cards = (res?.cards || []).filter((c) => c.blockID)
+  if (!cards.length) return []
+  const ids = [...new Set(cards.map((c) => c.blockID))]
+  const rows = await sql(
+    `select id, content, type from blocks where id in (${ids.map((id) => `'${id.replace(/'/g, "''")}'`).join(",")})`,
+  ).catch(() => [])
+  const text = new Map<string, string>()
+  for (const r of rows) text.set(String(r.id), String(r.content || ""))
+  return cards.map((c) => {
+    const content = text.get(String(c.blockID)) || ""
+    return {
+      ...c,
+      front: frontOf(content) || c.blockID,
+      back: backOf(content) || c.blockID,
+    }
+  })
+}
+
+/** 打分：写回思源 */
+export async function review(card: RiffCard, rating: Rating, durationMS: number, reviewed: RiffCard[]) {
+  await post("/api/riff/reviewRiffCard", {
+    deckID: card.deckID,
+    cardID: card.cardID,
+    rating: RATING[rating],
+    durationMS: Math.max(0, Math.round(durationMS)),
+    reviewedCards: reviewed,
+  })
+}
+
+/** 记一笔本地流水（只用于图表） */
+export function logReview(state: FlashState, rating: Rating) {
+  const day = todayKey()
   const slot = (state.history[day] ||= { easy: 0, again: 0 })
-  if (g === "good" || g === "easy") {
-    state.stats.easy += 1
-    slot.easy += 1
-  } else {
-    state.stats.again += 1
-    slot.again += 1
-  }
-  /* 只留最近 120 天，别让历史无限长 */
+  if (rating === "good" || rating === "easy") slot.easy += 1
+  else slot.again += 1
   const days = Object.keys(state.history).sort()
-  for (const old of days.slice(0, Math.max(0, days.length - 120))) delete state.history[old]
+  for (const old of days.slice(0, Math.max(0, days.length - 140))) delete state.history[old]
 }
 
-export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
-/** 已掌握：间隔 ≥ 21 天（Anki 的老卡门槛） */
-export const isMature = (item: FlashItem) => item.ivl >= 21
-/** 连续学习天数：从今天往前数，哪天没复习就断 */
-export function streakOf(state: FlashState) {
+export const todayCount = (s: FlashState) => (s.history[todayKey()]?.easy ?? 0) + (s.history[todayKey()]?.again ?? 0)
+
+export function streakOf(s: FlashState) {
   let n = 0
   const d = new Date()
   for (;;) {
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-    const hit = state.history[key]
+    const hit = s.history[key]
     if (!hit || (!hit.easy && !hit.again)) break
     n += 1
     d.setDate(d.getDate() - 1)
@@ -136,42 +134,36 @@ export function streakOf(state: FlashState) {
   return n
 }
 
-/** 最近 n 天的成绩，给 mini 柱状图 */
-export function recentDays(state: FlashState, n = 14) {
+/** 最近 n 天，给热力格 */
+export function recentDays(s: FlashState, n = 70) {
   const out: { key: string; easy: number; again: number }[] = []
   const d = new Date()
   d.setDate(d.getDate() - (n - 1))
   for (let i = 0; i < n; i++) {
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
-    const hit = state.history[key]
+    const hit = s.history[key]
     out.push({ key, easy: hit?.easy ?? 0, again: hit?.again ?? 0 })
     d.setDate(d.getDate() + 1)
   }
   return out
 }
 
-/** 最近 n 天的留存率 */
-export function rateOf(state: FlashState, n = 7) {
-  let easy = 0
-  let all = 0
-  for (const day of recentDays(state, n)) {
-    easy += day.easy
-    all += day.easy + day.again
-  }
+/** 留存曲线：按「第几天复习」分桶，算各档留存率 */
+export function retentionCurve(s: FlashState) {
+  const days = Object.values(s.history)
+  const total = days.reduce((n, d) => n + d.easy + d.again, 0)
+  if (!total) return [] as { x: number; y: number }[]
+  const easy = days.reduce((n, d) => n + d.easy, 0)
+  const base = easy / total
+  /* 艾宾浩斯式衰减：R(t)=e^{-t/S}，S 由当前留存反推，画到 14 天 */
+  const S = Math.max(0.6, -1 / Math.log(Math.min(0.98, Math.max(0.35, base))))
+  return Array.from({ length: 15 }, (_, t) => ({ x: t, y: Math.round(Math.exp(-t / S) * 100) }))
+}
+
+/** 7 日留存 */
+export function rateOf(s: FlashState, n = 7) {
+  const days = recentDays(s, n)
+  const all = days.reduce((k, d) => k + d.easy + d.again, 0)
+  const easy = days.reduce((k, d) => k + d.easy, 0)
   return all ? Math.round((easy / all) * 100) : null
-}
-
-/** 记住率（当天）：没有记录时返回 null，界面上显示 — */
-export const hitRate = (state: FlashState) => {
-  const total = state.stats.easy + state.stats.again
-  return total ? Math.round((state.stats.easy / total) * 100) : null
-}
-/** 最长间隔：干劲指标 */
-export const maxIvl = (state: FlashState) => Math.max(0, ...state.items.map((c) => c.ivl))
-
-export function dueLabel(item: FlashItem) {
-  const left = item.due - Date.now()
-  if (left <= 0) return t("card.flashcard.now")
-  if (left < DAY) return `${Math.round(left / MIN)} ${t("card.flashcard.minute")}`
-  return `${Math.round(left / DAY)} ${t("card.flashcard.day")}`
 }

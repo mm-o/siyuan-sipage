@@ -694,7 +694,7 @@
     "common.rename":  "重命名",
     "card.flashcard.name":  "闪卡",
     "card.flashcard.desc":  "一叠牌，四档评分（重来/困难/良好/简单），点按钮或左右滑都能评",
-    "card.flashcard.empty":  "还没有卡片，去详情里加几张",
+    "card.flashcard.empty":  "没有到期卡片，去思源里给块标记闪卡",
     "card.flashcard.front":  "正面（问题）",
     "card.flashcard.back":  "背面（答案）",
     "card.flashcard.tapToFlip":  "点一下翻面",
@@ -704,7 +704,7 @@
     "card.flashcard.minute":  "分钟",
     "card.flashcard.day":  "天",
     "card.flashcard.panelTitle":  "全部卡片",
-    "card.flashcard.panelStat":  "待学 {due} · 共 {total}",
+    "card.flashcard.panelStat":  "到期 {n} 张",
     "card.flashcard.reset":  "重置进度",
     "card.flashcard.add":  "添加",
     "card.flashcard.grade.again":  "重来",
@@ -720,5 +720,11 @@
     "card.flashcard.goal":  "今日目标 {n} 张",
     "card.flashcard.filter.all":  "全部",
     "card.flashcard.filter.due":  "待学",
-    "card.flashcard.filter.mature":  "已掌握"
+    "card.flashcard.filter.mature":  "已掌握",
+    "card.flashcard.emptyDeck":  "这个卡包没有到期卡片",
+    "card.flashcard.curve":  "留存曲线（本地记录）",
+    "card.flashcard.curveTip":  "第 1 天 {d1}% · 第 7 天 {d7}%",
+    "card.flashcard.curveEmpty":  "复习几次后这里会出现曲线",
+    "card.flashcard.heat":  "复习日历 · 最近 10 周",
+    "card.flashcard.openInSiYuan":  "在思源里打开"
 }

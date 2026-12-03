@@ -1,49 +1,61 @@
 ﻿import path from 'node:path'
 import { openBrowser, panels, out } from './browser.mjs'
 
-const now = Date.now()
-const items = [
-  ['「心流」的三个前提？', '目标清晰、即时反馈、难度与能力匹配'],
-  ['abandon', 'v. 放弃；抛弃；遗弃'],
-  ['为什么间隔重复有效？', '在「快忘记」的临界点复习，遗忘曲线会变缓'],
-  ['沉没成本谬误', '已经付出且收不回的成本，不该影响当下的决策'],
-  ['费曼技巧的核心', '把知识讲给外行听懂，讲不通的地方就是没懂的地方'],
-  ['OKR 与 KPI 的区别', 'OKR 定方向与野心，KPI 保底线与稳定'],
-].map(([front, back], i) => ({ id: `s${i}`, front, back, due: now, ivl: i % 3, seen: i }))
+/* 模拟思源的原生闪卡接口：卡包、到期卡、评分 */
+const cards = [
+  { deckID: 'deck-a', cardID: 'c1', blockID: 'b1' },
+  { deckID: 'deck-a', cardID: 'c2', blockID: 'b2' },
+  { deckID: 'deck-a', cardID: 'c3', blockID: 'b3' },
+  { deckID: 'deck-a', cardID: 'c4', blockID: 'b4' },
+].map((c) => ({ ...c, reps: 2, lapses: 0, state: 1, lastReview: 0, nextDues: {} }))
+const content = {
+  b1: '「心流」的三个前提是什么？==目标清晰、即时反馈、难度与能力匹配==',
+  b2: 'abandon ==v. 放弃；抛弃；遗弃==',
+  b3: '为什么间隔重复有效？==在临界点复习，遗忘曲线会变缓==',
+  b4: '沉没成本谬误 ==已付出的成本不该影响当下决策==',
+}
 
-/* 造两周历史，让统计有意义 */
 const hist = {}
 const d = new Date()
-d.setDate(d.getDate() - 13)
-for (let i = 0; i < 14; i++) {
+d.setDate(d.getDate() - 69)
+for (let i = 0; i < 70; i++) {
   const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  const n = [0, 3, 6, 2, 8, 5, 0, 4, 9, 7, 3, 6, 5, 4][i]
+  const n = [0, 2, 5, 0, 7, 3, 0, 6, 9, 4][i % 10]
   if (n) hist[key] = { easy: Math.round(n * 0.7), again: n - Math.round(n * 0.7) }
   d.setDate(d.getDate() + 1)
 }
-const todayKey = Object.keys(hist).pop()
 
 const harness = await openBrowser({
   storage: {
     'siyuan-sipage-petal:desk': { cards: [...panels, { uid: 'fc', cardId: 'flashcard', w: 9, h: 9, x: 2, y: 9 }] },
-    'siyuan-sipage-petal:cardState': { data: { fc: { items, history: hist, stats: { day: todayKey, easy: 5, again: 2 } } } },
+    'siyuan-sipage-petal:cardState': { data: { fc: { deckID: '', history: hist, goal: 20 } } },
+  },
+  api: (request) => {
+    const p = new URL(request.url()).pathname
+    if (p === '/api/riff/getRiffDecks') return { code: 0, data: [{ id: 'deck-a', name: '工作笔记', size: 4 }, { id: 'deck-b', name: '英语', size: 12 }] }
+    if (p === '/api/riff/getRiffDueCards') return { code: 0, data: { cards, unreviewedCount: cards.length, unreviewedNewCardCount: 0, unreviewedOldCardCount: cards.length } }
+    if (p === '/api/query/sql') {
+      const stmt = String(request.postDataJSON()?.stmt || '')
+      if (stmt.includes("from blocks where id in")) {
+        return { code: 0, data: Object.entries(content).map(([id, c]) => ({ id, content: c, type: 'p' })) }
+      }
+    }
+    if (p === '/api/riff/reviewRiffCard') return { code: 0, data: null }
+    return undefined
   },
 })
 const { page, errors } = harness
+page.on('console', (m) => { if (m.type() === 'error') console.log('PAGE-ERR', m.text().slice(0, 160)) })
 await harness.goto()
 const frame = page.locator('.frame[data-card="flashcard"]')
 await frame.waitFor()
-await page.waitForTimeout(700)
+await page.waitForTimeout(800)
 await frame.screenshot({ path: path.join(out, 'flashcard-deck.png') })
-
-/* 点卡片只翻面，不应打开详情 */
-await frame.locator('.fc-deck').click({ position: { x: 40, y: 40 }, force: true })
+await frame.locator('.fc-btn[data-g="good"]').click()
 await page.waitForTimeout(400)
-const sheetAfterCardClick = await page.locator('.desk-sheet').count()
-/* 小圆点才开详情 */
 await frame.locator('.fc-open').click({ force: true })
 await page.waitForSelector('.desk-sheet', { timeout: 8000 })
 await page.waitForTimeout(900)
 await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel.png') })
-console.log(JSON.stringify({ errors, sheetAfterCardClick }))
+console.log(JSON.stringify({ errors, left: await frame.locator('.fc-slide').count() }))
 await harness.close()

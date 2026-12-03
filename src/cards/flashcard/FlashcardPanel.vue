@@ -1,154 +1,129 @@
 <template>
   <div class="fcp desk-pane">
-    <!-- 左：大牌堆（和桌面同一套交互） -->
     <div class="fcp-stage">
       <FlashcardCard :uid="uid" mode="detail" />
     </div>
 
-    <!-- 右：今日进度、连续性、留存、最近两周、设置 -->
     <aside class="fcp-side">
       <header class="fcp-head">
         <b>{{ t("card.flashcard.panelTitle") }}</b>
-        <span>{{ t("card.flashcard.panelStat", { due, total: state.items.length }) }}</span>
+        <span>{{ t("card.flashcard.panelStat", { n: cards.length }) }}</span>
       </header>
 
+      <!-- 卡包切换：思源的卡包 + 全部 -->
+      <section class="fcp-decks">
+        <button
+          v-for="d in decks"
+          :key="d.id"
+          type="button"
+          :class="{ 'is-on': state.deckID === d.id }"
+          @click="pickDeck(d.id)"
+        >
+          <span>{{ d.name }}</span>
+          <i v-if="d.count">{{ d.count }}</i>
+        </button>
+      </section>
+
+      <!-- 三个数：今日复习 / 连续天数 / 7 日留存 -->
       <section class="fcp-kpi">
         <div>
-          <b>{{ state.stats.easy + state.stats.again }}</b>
+          <b>{{ todayCount(state) }}<i>/{{ state.goal }}</i></b>
           <span>{{ t("card.flashcard.kpiToday") }}</span>
         </div>
         <div>
-          <b>{{ streak }}</b>
+          <b>{{ streakOf(state) }}</b>
           <span>{{ t("card.flashcard.kpiStreak") }}</span>
         </div>
         <div>
-          <b>{{ weekRate === null ? "—" : `${weekRate}%` }}</b>
+          <b>{{ week === null ? "—" : `${week}%` }}</b>
           <span>{{ t("card.flashcard.kpiWeek") }}</span>
         </div>
       </section>
 
-      <!-- 今日目标：复习数 / 目标，可调 -->
-      <section class="fcp-goal">
-        <div class="fcp-goal-head">
-          <span>{{ t("card.flashcard.goal", { n: state.goal }) }}</span>
-          <b>{{ todayCount }}<i>/{{ state.goal }}</i></b>
-        </div>
-        <span class="fcp-track"><i :style="{ width: `${Math.min(100, (todayCount / state.goal) * 100)}%` }" /></span>
-        <div class="fcp-step">
-          <button type="button" @click="state.goal = Math.max(5, state.goal - 5)">−5</button>
-          <button type="button" @click="state.goal = Math.min(200, state.goal + 5)">+5</button>
-        </div>
+      <span class="fcp-track"><i :style="{ width: `${Math.min(100, (todayCount(state) / state.goal) * 100)}%` }" /></span>
+
+      <!-- 留存曲线：按本地记录反推衰减 -->
+      <section class="fcp-block">
+        <p class="fcp-cap">{{ t("card.flashcard.curve") }}</p>
+        <svg class="fcp-curve" viewBox="0 0 140 46" preserveAspectRatio="none" aria-hidden="true">
+          <path :d="curvePath" fill="none" stroke="var(--fc-easy)" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <p class="fcp-note">{{ curveNote }}</p>
       </section>
 
-      <!-- 最近 14 天：绿色记对、浅色记错，高度是当天复习量 -->
-      <p class="fcp-cap">{{ t("card.flashcard.chart") }}</p>
-      <section class="fcp-chart" :aria-label="t('card.flashcard.chart')">
-        <i
-          v-for="day in days"
-          :key="day.key"
-          :class="{ 'is-idle': !day.easy && !day.again }"
-          :style="{ height: `${bar(day.easy + day.again)}px` }"
-          :title="`${day.key} · ${day.easy + day.again}`"
-        >
-          <b :style="{ height: `${bar(day.easy)}px` }" />
-        </i>
+      <!-- 复习日历：最近 10 周热力格 -->
+      <section class="fcp-block">
+        <p class="fcp-cap">{{ t("card.flashcard.heat") }}</p>
+        <div class="fcp-heat">
+          <i v-for="d in heat" :key="d.key" :data-lv="d.lv" :title="`${d.key} · ${d.n}`" />
+        </div>
       </section>
 
       <section class="fcp-tools">
-        <GlassButton :icon="RotateCcw" :label="t('card.flashcard.reset')" @click="reset" />
-        <GlassButton :icon="Pencil" :label="t('card.flashcard.edit')" :active="editing" @click="editing = !editing" />
+        <GlassButton :icon="RotateCcw" :label="t('common.refresh')" @click="reload" />
+        <GlassButton :icon="ExternalLink" :label="t('card.flashcard.openInSiYuan')" @click="openSiYuan" />
       </section>
-
-      <div v-if="editing" class="fcp-editor">
-        <div class="fcp-filter">
-          <button
-            v-for="f in FILTERS"
-            :key="f"
-            type="button"
-            :class="{ 'is-on': filter === f }"
-            @click="filter = f"
-          >{{ t(`card.flashcard.filter.${f}`) }}</button>
-        </div>
-        <form class="fcp-add" @submit.prevent="add">
-          <input v-model="draft.front" class="fcp-in" :placeholder="t('card.flashcard.front')" />
-          <input v-model="draft.back" class="fcp-in is-answer" :placeholder="t('card.flashcard.back')" />
-          <GlassButton :icon="Plus" :label="t('card.flashcard.add')" :disabled="!canAdd" @click="add" />
-        </form>
-        <ul class="fcp-list">
-          <li v-for="item in shown" :key="item.id" class="fcp-item">
-            <div class="fcp-fields">
-              <input v-model="item.front" class="fcp-in" :placeholder="t('card.flashcard.front')" />
-              <input v-model="item.back" class="fcp-in is-answer" :placeholder="t('card.flashcard.back')" />
-            </div>
-            <span class="fcp-due">{{ dueLabel(item) }}<i v-if="isMature(item)" class="fcp-mature" /></span>
-            <GlassButton :icon="Trash2" :label="t('common.remove')" variant="danger" @click="remove(item.id)" />
-          </li>
-        </ul>
-      </div>
     </aside>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * 闪卡详情：左牌堆右面板，同一块玻璃里 —— 今日进度、连续天数、7 日留存、
- * 最近 14 天柱状图，加上重置与改卡。数据全部来自卡片自身的复习记录。
+ * 闪卡详情：卡包切换、今日进度、留存曲线、复习热力格。
+ * 卡与评分都走思源原生 riff 接口，本地只记流水用来画图。
  */
-import { computed, reactive, ref } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { GlassButton } from "@/ui/controls"
-import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-vue-next"
+import { ExternalLink, RotateCcw } from "lucide-vue-next"
 import { t } from "@/core/i18n"
-import { dueCount, dueLabel, flashOf, isMature, newItem, rateOf, recentDays, streakOf } from "./flashcard"
+import { openDoc } from "@/core/quickdocs"
+import { deckList, flashOf, loadDue, rateOf, recentDays, retentionCurve, streakOf, todayCount, type RiffCard } from "./flashcard"
 import FlashcardCard from "./FlashcardCard.vue"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
 const uid = props.uid || "flashcard"
 const state = flashOf(uid)
 
-const due = computed(() => dueCount(state))
-const streak = computed(() => streakOf(state))
-const weekRate = computed(() => rateOf(state, 7))
-const days = computed(() => recentDays(state, 14))
-/** 柱高：当天最大值映射到 40px，最少 3px */
-const bar = (n: number) => {
-  const max = Math.max(1, ...days.value.map((d) => d.easy + d.again))
-  return n ? Math.max(3, Math.round((n / max) * 40)) : 2
+const decks = ref<{ id: string; name: string; count: number }[]>([])
+const cards = ref<RiffCard[]>([])
+
+async function reload() {
+  decks.value = await deckList().catch(() => [])
+  cards.value = await loadDue(state.deckID || "").catch(() => [])
 }
 
-const todayCount = computed(() => state.stats.easy + state.stats.again)
+function pickDeck(id: string) {
+  state.deckID = id
+  void reload()
+}
 
-/* 列表筛选：全部 / 待学 / 已掌握 */
-const FILTERS = ["all", "due", "mature"] as const
-const filter = ref<(typeof FILTERS)[number]>("all")
-const shown = computed(() => {
-  if (filter.value === "due") return state.items.filter((c) => c.due <= Date.now())
-  if (filter.value === "mature") return state.items.filter((c) => isMature(c))
-  return state.items
+function openSiYuan() {
+  const first = cards.value[0]
+  if (first) void openDoc(first.blockID)
+}
+
+onMounted(reload)
+
+const week = computed(() => rateOf(state, 7))
+const heat = computed(() => {
+  const days = recentDays(state, 70)
+  const max = Math.max(1, ...days.map((d) => d.easy + d.again))
+  return days.map((d) => {
+    const n = d.easy + d.again
+    return { key: d.key, n, lv: n === 0 ? 0 : Math.min(4, Math.ceil((n / max) * 4)) }
+  })
 })
 
-const editing = ref(false)
-const draft = reactive({ front: "", back: "" })
-const canAdd = computed(() => !!(draft.front.trim() || draft.back.trim()))
-
-function add() {
-  if (!canAdd.value) return
-  state.items.push(newItem(draft.front.trim(), draft.back.trim()))
-  draft.front = ""
-  draft.back = ""
-}
-
-function remove(id: string) {
-  state.items = state.items.filter((c) => c.id !== id)
-}
-
-function reset() {
-  for (const item of state.items) {
-    item.due = Date.now()
-    item.ivl = 0
-    item.seen = 0
-  }
-  state.stats = { day: state.stats.day, easy: 0, again: 0 }
-}
+/** 留存曲线：14 天，横向 0–140，纵向 46 高（0% 在底） */
+const curvePath = computed(() => {
+  const pts = retentionCurve(state)
+  if (!pts.length) return ""
+  return pts.map((p, i) => `${i === 0 ? "M" : "L"}${(p.x / 14) * 140},${46 - (p.y / 100) * 42}`).join(" ")
+})
+const curveNote = computed(() => {
+  const pts = retentionCurve(state)
+  return pts.length ? t("card.flashcard.curveTip", { d1: pts[1]?.y ?? 0, d7: pts[7]?.y ?? 0 }) : t("card.flashcard.curveEmpty")
+})
 </script>
 
 <style scoped>
@@ -166,12 +141,11 @@ function reset() {
   min-height: 0;
   position: relative;
 }
-
 .fcp-side {
   flex: 0 0 300px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   min-height: 0;
   padding-left: 20px;
   border-left: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
@@ -190,7 +164,35 @@ function reset() {
   color: var(--c-text-3);
 }
 
-/* 三个关键数字：大、少、贴在一起 */
+/* 卡包切换 */
+.fcp-decks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fcp-decks button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  color: var(--c-text-3);
+  font-size: 10px;
+  cursor: pointer;
+}
+.fcp-decks button.is-on {
+  background: color-mix(in srgb, var(--c-primary) 20%, transparent);
+  color: var(--c-text);
+}
+.fcp-decks i {
+  font-style: normal;
+  font-size: 9px;
+  opacity: 0.7;
+}
+
 .fcp-kpi {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -202,68 +204,17 @@ function reset() {
   gap: 2px;
 }
 .fcp-kpi b {
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-.fcp-kpi span {
-  font-size: 10px;
-  color: var(--c-text-3);
-}
-
-/* 最近 14 天：一根根柱子，同一天里上面是记对 */
-.fcp-cap {
-  margin: -8px 0 -10px;
-  font-size: 9.5px;
-  color: var(--c-text-3);
-}
-.fcp-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 56px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 45%, transparent);
-}
-.fcp-chart i {
-  flex: 1 1 0;
-  position: relative;
-  display: block;
-  border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--fc-again) 32%, transparent);
-}
-.fcp-chart i b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 3px 3px 0 0;
-  background: var(--fc-easy);
-}
-.fcp-chart i.is-idle {
-  background: color-mix(in srgb, var(--c-text) 8%, transparent);
-}
-
-.fcp-goal {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.fcp-goal-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--c-text-3);
-}
-.fcp-goal-head b {
-  font-size: 13px;
-  color: var(--c-text);
-  font-variant-numeric: tabular-nums;
-}
-.fcp-goal-head b i {
+.fcp-kpi b i {
   font-style: normal;
-  font-weight: 400;
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+.fcp-kpi span {
+  font-size: 9.5px;
   color: var(--c-text-3);
 }
 .fcp-track {
@@ -280,107 +231,55 @@ function reset() {
   background: var(--fc-easy);
   transition: width 0.25s ease;
 }
-.fcp-step {
+
+.fcp-block {
   display: flex;
-  gap: 6px;
+  flex-direction: column;
+  gap: 5px;
 }
-.fcp-step button {
-  flex: 1 1 0;
-  height: 20px;
-  border: 0;
-  border-radius: 6px;
+.fcp-cap {
+  font-size: 9.5px;
+  color: var(--c-text-3);
+}
+.fcp-curve {
+  width: 100%;
+  height: 46px;
+}
+.fcp-note {
+  font-size: 9px;
+  color: var(--c-text-3);
+}
+
+/* 热力格：10 周 × 7 天 */
+/* 10 列 × 7 行：一列一周，格子里是当天的复习量 */
+.fcp-heat {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+}
+.fcp-heat i {
+  aspect-ratio: 1;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--c-text) 7%, transparent);
-  color: var(--c-text-3);
-  font-size: 9.5px;
-  cursor: pointer;
 }
-.fcp-step button:hover {
-  color: var(--c-text);
-  background: color-mix(in srgb, var(--c-text) 14%, transparent);
+.fcp-heat i[data-lv="1"] {
+  background: color-mix(in srgb, var(--fc-easy) 30%, transparent);
 }
-.fcp-filter {
-  display: flex;
-  gap: 4px;
+.fcp-heat i[data-lv="2"] {
+  background: color-mix(in srgb, var(--fc-easy) 52%, transparent);
 }
-.fcp-filter button {
-  flex: 1 1 0;
-  height: 22px;
-  border: 0;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--c-text) 6%, transparent);
-  color: var(--c-text-3);
-  font-size: 9.5px;
-  cursor: pointer;
+.fcp-heat i[data-lv="3"] {
+  background: color-mix(in srgb, var(--fc-easy) 74%, transparent);
 }
-.fcp-filter button.is-on {
-  background: color-mix(in srgb, var(--c-primary) 20%, transparent);
-  color: var(--c-text);
-}
-.fcp-mature {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-left: 4px;
-  border-radius: 50%;
+.fcp-heat i[data-lv="4"] {
   background: var(--fc-easy);
-  vertical-align: middle;
 }
+
 .fcp-tools {
   display: flex;
   gap: 8px;
   margin-top: auto;
-}
-.fcp-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-.fcp-add {
-  display: grid;
-  gap: 5px;
-}
-.fcp-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 0;
-  overflow: auto;
-}
-.fcp-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--c-text) 5%, transparent);
-}
-.fcp-fields {
-  flex: 1 1 auto;
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-.fcp-in {
-  min-width: 0;
-  height: 26px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--c-surface-solid) 70%, transparent);
-  color: var(--c-text);
-  font: inherit;
-  font-size: 11px;
-  outline: none;
-}
-.fcp-in.is-answer {
-  background: color-mix(in srgb, var(--c-primary) 12%, var(--c-surface-solid));
-}
-.fcp-due {
-  flex: none;
-  width: 40px;
-  text-align: right;
-  font-size: 9px;
-  color: var(--c-text-3);
 }
 </style>

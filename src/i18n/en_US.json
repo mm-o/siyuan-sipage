@@ -694,7 +694,7 @@
     "common.rename":  "Rename",
     "card.flashcard.name":  "Flashcards",
     "card.flashcard.desc":  "A stack of cards with four grades (Again / Hard / Good / Easy); tap a button or swipe",
-    "card.flashcard.empty":  "No cards yet — add a few in details",
+    "card.flashcard.empty":  "No due cards — mark blocks as flashcards in SiYuan",
     "card.flashcard.front":  "Front (question)",
     "card.flashcard.back":  "Back (answer)",
     "card.flashcard.tapToFlip":  "Tap to flip",
@@ -704,7 +704,7 @@
     "card.flashcard.minute":  "min",
     "card.flashcard.day":  "d",
     "card.flashcard.panelTitle":  "All cards",
-    "card.flashcard.panelStat":  "{due} due · {total} total",
+    "card.flashcard.panelStat":  "{n} due",
     "card.flashcard.reset":  "Reset progress",
     "card.flashcard.add":  "Add",
     "card.flashcard.grade.again":  "Again",
@@ -720,5 +720,11 @@
     "card.flashcard.goal":  "Goal {n} cards today",
     "card.flashcard.filter.all":  "All",
     "card.flashcard.filter.due":  "Due",
-    "card.flashcard.filter.mature":  "Mature"
+    "card.flashcard.filter.mature":  "Mature",
+    "card.flashcard.emptyDeck":  "No due cards in this deck",
+    "card.flashcard.curve":  "Retention curve (local log)",
+    "card.flashcard.curveTip":  "Day 1 {d1}% · Day 7 {d7}%",
+    "card.flashcard.curveEmpty":  "Review a few cards to see the curve",
+    "card.flashcard.heat":  "Review calendar · last 10 weeks",
+    "card.flashcard.openInSiYuan":  "Open in SiYuan"
 }
