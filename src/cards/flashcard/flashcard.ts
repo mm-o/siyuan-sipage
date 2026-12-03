@@ -1,5 +1,5 @@
 /**
- * 闪卡数据：一张卡一面问、一面答，按「记忆强度」排下次复习。
+ * 闪卡数据：一面问、一面答，按「记忆强度」排下次复习。
  * 状态挂在卡片实例上（stateOf），同一张卡放多份互不影响。
  */
 import { computed } from "vue"
@@ -18,19 +18,34 @@ export interface FlashItem {
   seen: number
 }
 
+export interface FlashStats {
+  /** 统计归属的那一天（跨天自动归零） */
+  day: string
+  /** 当天「记住」与「忘记」的次数 */
+  easy: number
+  again: number
+}
+
 interface FlashState {
   items: FlashItem[]
+  stats: FlashStats
 }
 
 const MIN = 60_000
 const DAY = 86_400_000
-/** 三个档位对应的间隔：忘记回到分钟级，模糊小步走，认识翻倍 */
-export const GRADES = ["again", "easy"] as const
-export type Grade = (typeof GRADES)[number]
+export type Grade = "again" | "easy"
+
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
 
 export function flashOf(uid: string): FlashState {
-  const state = stateOf<FlashState>(uid, { items: [] })
+  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 } })
   if (!state.items.length) state.items = seed()
+  if (!state.stats) state.stats = { day: today(), easy: 0, again: 0 }
+  /* 跨天：昨天的成绩不算今天的 */
+  if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
   return state
 }
 
@@ -52,16 +67,16 @@ export const newItem = (front = "", back = ""): FlashItem => ({
   seen: 0,
 })
 
-/** 队列：到期的先来，没到期的按 due 排后面 */
+/** 队列：按到期时间排，没到期的排后面 */
 export function queueOf(state: FlashState) {
   return computed(() => [...state.items].sort((a, b) => a.due - b.due || a.ivl - b.ivl).filter((c) => c.front || c.back))
 }
 
-/** 打分：更新间隔与下次到期时间 */
-export function grade(item: FlashItem, grade: Grade) {
+/** 打分：更新间隔、下次到期时间，并记一笔当天成绩 */
+export function grade(item: FlashItem, g: Grade) {
   const now = Date.now()
   item.seen += 1
-  if (grade === "again") {
+  if (g === "again") {
     item.ivl = 0
     item.due = now + 10 * MIN
     return
@@ -72,9 +87,23 @@ export function grade(item: FlashItem, grade: Grade) {
   item.due = now + Math.max(1, item.ivl) * DAY
 }
 
-export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
+/** 打一次分：既改卡片，也记当天成绩 */
+export function rate(state: FlashState, item: FlashItem, g: Grade) {
+  grade(item, g)
+  if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
+  if (g === "easy") state.stats.easy += 1
+  else state.stats.again += 1
+}
 
-/** 到期时间的口语化显示 */
+export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
+/** 记住率（当天）：没有记录时返回 null，界面上显示 — */
+export const hitRate = (state: FlashState) => {
+  const total = state.stats.easy + state.stats.again
+  return total ? Math.round((state.stats.easy / total) * 100) : null
+}
+/** 最长间隔：干劲指标 */
+export const maxIvl = (state: FlashState) => Math.max(0, ...state.items.map((c) => c.ivl))
+
 export function dueLabel(item: FlashItem) {
   const left = item.due - Date.now()
   if (left <= 0) return t("card.flashcard.now")

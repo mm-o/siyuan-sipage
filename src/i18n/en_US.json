@@ -708,5 +708,11 @@
     "card.flashcard.reset":  "Reset progress",
     "card.flashcard.add":  "Add",
     "card.flashcard.grade.again":  "Forget",
-    "card.flashcard.grade.easy":  "Remember"
+    "card.flashcard.grade.easy":  "Remember",
+    "card.flashcard.edit":  "Edit cards",
+    "card.flashcard.statDue":  "Due",
+    "card.flashcard.statToday":  "Reviewed",
+    "card.flashcard.statHit":  "Hit rate",
+    "card.flashcard.statTotal":  "Cards",
+    "card.flashcard.statIvl":  "Max interval"
 }

@@ -14,7 +14,7 @@ const items = [
 const harness = await openBrowser({
   storage: {
     'siyuan-sipage-petal:desk': { cards: [...panels, { uid: 'fc', cardId: 'flashcard', w: 9, h: 8, x: 2, y: 9 }] },
-    'siyuan-sipage-petal:cardState': { data: { fc: { items } } },
+    'siyuan-sipage-petal:cardState': { data: { fc: { items, stats: { day: '2026-12-03', easy: 5, again: 2 } } } },
   },
 })
 const { page, errors } = harness
@@ -24,23 +24,24 @@ await frame.waitFor()
 await page.waitForTimeout(700)
 await frame.screenshot({ path: path.join(out, 'flashcard-deck.png') })
 
-/* 拖到一半：右边绿、左边红的分色与判定章 */
 const deck = frame.locator('.fc-deck')
 const box = await deck.boundingBox()
 await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
 await page.mouse.down()
-await page.mouse.move(box.x + box.width / 2 + 45, box.y + box.height / 2 - 6, { steps: 6 })
+await page.mouse.move(box.x + box.width / 2 + 50, box.y + box.height / 2, { steps: 6 })
 await page.waitForTimeout(200)
-await frame.screenshot({ path: path.join(out, 'flashcard-swipe-right.png') })
-await page.mouse.move(box.x + box.width / 2 - 45, box.y + box.height / 2 - 6, { steps: 8 })
-await page.waitForTimeout(200)
-await frame.screenshot({ path: path.join(out, 'flashcard-swipe-left.png') })
+await frame.screenshot({ path: path.join(out, 'flashcard-swipe.png') })
 await page.mouse.up()
 await page.waitForTimeout(500)
 
-/* 翻面 */
-await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
-await page.waitForTimeout(400)
-await frame.screenshot({ path: path.join(out, 'flashcard-back.png') })
+/* 打开详情 */
+await page.evaluate(() => document.querySelector('.frame[data-card="flashcard"]').dispatchEvent(new MouseEvent('click', { bubbles: true })))
+await page.waitForSelector('.desk-sheet', { timeout: 8000 })
+await page.waitForTimeout(900)
+await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel.png') })
+/* 编辑区 */
+await page.locator('.desk-sheet').getByRole('button', { name: '改卡' }).click()
+await page.waitForTimeout(500)
+await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel-edit.png') })
 console.log(JSON.stringify({ errors, slides: await frame.locator('.fc-slide').count() }))
 await harness.close()

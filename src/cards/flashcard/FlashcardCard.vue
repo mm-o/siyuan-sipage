@@ -1,5 +1,5 @@
 <template>
-  <div class="fc" tabindex="0" @keydown="onKey">
+  <div class="fc" :class="{ 'is-detail': mode === 'detail' }" tabindex="0" @keydown="onKey">
     <div v-if="!queue.length" class="fc-empty" data-state="empty">
       <span>{{ t("card.flashcard.empty") }}</span>
     </div>
@@ -33,9 +33,9 @@
 import { computed, ref, watch, watchEffect } from "vue"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
-import { dueCount, flashOf, grade, queueOf } from "./flashcard"
+import { dueCount, flashOf, queueOf, rate } from "./flashcard"
 
-const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
+const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string; mode?: string }>()
 const uid = props.uid || "flashcard"
 const state = flashOf(uid)
 const queue = queueOf(state)
@@ -114,16 +114,16 @@ function up(e: PointerEvent) {
   flying.value = true
   dx.value = dir * 280
   window.setTimeout(() => {
-    rate(dir > 0 ? "easy" : "again")
+    advance(dir > 0 ? "easy" : "again")
     flying.value = false
     dx.value = 0
   }, 190)
 }
 
-function rate(g: "again" | "easy") {
+function advance(g: "again" | "easy") {
   const item = current.value
   if (!item) return
-  grade(item, g)
+  rate(state, item, g)
   index.value = index.value + 1 >= queue.value.length ? 0 : index.value + 1
   revealed.value = false
 }
@@ -132,8 +132,8 @@ function onKey(e: KeyboardEvent) {
   if (e.code === "Space") {
     e.preventDefault()
     revealed.value = !revealed.value
-  } else if (e.code === "ArrowLeft") rate("again")
-  else if (e.code === "ArrowRight") rate("easy")
+  } else if (e.code === "ArrowLeft") advance("again")
+  else if (e.code === "ArrowRight") advance("easy")
 }
 
 watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value })))
@@ -151,8 +151,8 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 /* 和示例同比例：240×320 的 3:4，卡片多大就缩放到多大，不加额外外框 */
 .fc-deck {
   position: relative;
-  width: min(88%, calc(100cqh * 0.62));
-  height: min(88%, calc(100cqw / 0.62));
+  height: 92%;
+  max-width: 92%;
   aspect-ratio: 3 / 4;
   cursor: grab;
   touch-action: pan-y;

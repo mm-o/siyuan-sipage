@@ -708,5 +708,11 @@
     "card.flashcard.reset":  "重置进度",
     "card.flashcard.add":  "添加",
     "card.flashcard.grade.again":  "忘记",
-    "card.flashcard.grade.easy":  "记住"
+    "card.flashcard.grade.easy":  "记住",
+    "card.flashcard.edit":  "改卡",
+    "card.flashcard.statDue":  "待学",
+    "card.flashcard.statToday":  "今日复习",
+    "card.flashcard.statHit":  "记住率",
+    "card.flashcard.statTotal":  "总卡数",
+    "card.flashcard.statIvl":  "最长间隔"
 }

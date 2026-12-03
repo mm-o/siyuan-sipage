@@ -347,7 +347,7 @@ export const CARDS: CardSpec[] = [
     component: FlashcardCard,
     icon: Layers,
     detail: FlashcardPanel,
-    detailSize: DETAIL_STD,
+    detailSize: DETAIL_WIDE,
     writable: true,
     bare: true,
   }),
