@@ -2610,11 +2610,8 @@ html.sipage-wall .dock,
 html.sipage-wall .protyle-background,
 html.sipage-wall .b3-tab-panel,
 html.sipage-wall .desk-tab-root,
-html.sipage-wall .desk-root {
+html.sipage-wall .desk-root,
+html.sipage-wall .layout-tab-bar .item--focus {
   background: transparent !important;
   background-image: none !important;
-}
-/* 页签条上那颗「当前页签」的底色也淡掉，否则像一块贴纸 */
-html.sipage-wall .layout-tab-bar .item--focus {
-  background: color-mix(in srgb, var(--b3-theme-background) 46%, transparent) !important;
 }
