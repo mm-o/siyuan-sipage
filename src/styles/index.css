@@ -2560,3 +2560,18 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
 
 
 
+
+
+/* 闪卡配色：照 Swiper effect-cards 示例的那组颜色，按顺序循环 */
+:root {
+  --fc-tone-1: rgb(206, 17, 17);
+  --fc-tone-2: rgb(0, 140, 255);
+  --fc-tone-3: rgb(10, 184, 111);
+  --fc-tone-4: rgb(211, 122, 7);
+  --fc-tone-5: rgb(118, 163, 12);
+  --fc-tone-6: rgb(180, 10, 47);
+  --fc-tone-7: rgb(35, 99, 19);
+  --fc-tone-8: rgb(0, 68, 255);
+  --fc-tone-9: rgb(218, 12, 218);
+  --fc-tone-10: rgb(54, 94, 77);
+}

@@ -16,7 +16,7 @@ const count = (page) => page.locator('.desk-root .item:not(.is-panel)').count()
 
 /* 1) 老桌面：只有一张卡、没有 known → 其余卡自动补上 */
 {
-  const h = await openBrowser({ storage: desk([{ uid: 'clock-1', cardId: 'clock', w: 6, h: 6, x: 0, y: 0 }]) })
+  const h = await openBrowser({ storage: desk([{ uid: 'clock-1', cardId: 'clock', w: 6, h: 6, x: 0, y: 0 }]), seedKnown: false })
   try {
     await h.goto()
     await h.page.waitForSelector('.desk-root')
@@ -42,7 +42,7 @@ const count = (page) => page.locator('.desk-root .item:not(.is-panel)').count()
 /* 3) 用户删掉的卡（known 里有、桌面没有）不会被加回来 */
 {
   const known = ['clock', ...ids]
-  const h = await openBrowser({ storage: desk([{ uid: 'clock-1', cardId: 'clock', w: 6, h: 6, x: 0, y: 0 }], known) })
+  const h = await openBrowser({ storage: desk([{ uid: 'clock-1', cardId: 'clock', w: 6, h: 6, x: 0, y: 0 }], known), seedKnown: false })
   try {
     await h.goto()
     await h.page.waitForSelector('.desk-root')

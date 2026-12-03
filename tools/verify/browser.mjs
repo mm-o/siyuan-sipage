@@ -7,6 +7,11 @@ import path from 'node:path'
 import { chromium } from 'playwright-core'
 
 export const root = path.resolve(import.meta.dirname, '../..')
+/** 注册表里的全部卡片 id：样本桌面一律以它作为 known，加新卡不会污染固定样本 */
+export const ALL_CARDS = [...fs
+  .readFileSync(path.join(root, 'src/core/registry.ts'), 'utf8')
+  .matchAll(/id:\s*"([a-z][a-z0-9-]*)"/g)]
+  .map((m) => m[1])
 export const out = path.join(root, 'docs/screens')
 const dist = path.join(root, 'dev-dist')
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' }
@@ -88,7 +93,7 @@ function apiData(request) {
   return { code: 0, data: [] }
 }
 
-export async function openBrowser({ viewport = { width: 1440, height: 960 }, storage = {}, clock, api } = {}) {
+export async function openBrowser({ viewport = { width: 1440, height: 960 }, storage = {}, clock, api, seedKnown = true } = {}) {
   if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Run pnpm dev:card before browser verification')
   fs.mkdirSync(out, { recursive: true })
   const server = http.createServer((req, res) => {
@@ -145,9 +150,15 @@ export async function openBrowser({ viewport = { width: 1440, height: 960 }, sto
       }
       return route.fulfill({ json: { code: 0, data: [] } })
     })
+    /* 样本桌面：known 补成全部卡片，`adoptNewCards` 就不会往固定样本里塞新卡 */
+    const seedAll = { 'siyuan-sipage-petal:appearance': { cell: 27, motion: false }, ...storage }
+    for (const [key, value] of Object.entries(seedAll)) {
+      /* 样本桌面一律用完整 known：加新卡不会把固定样本的卡片数顶掉 */
+      if (seedKnown && value && typeof value === 'object' && 'cards' in value) value.known = ALL_CARDS
+    }
     await page.addInitScript(seed => {
       for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value))
-    }, { 'siyuan-sipage-petal:appearance': { cell: 27, motion: false }, ...storage })
+    }, seedAll)
     return {
       page, errors, url,
       async goto(query = '') {

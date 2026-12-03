@@ -1,59 +1,39 @@
 <template>
-  <div class="fc-card" tabindex="0" @keydown="onKey">
-    <div v-if="!queue.length" class="fc-empty desk-empty is-tight" data-state="empty">
-      <EmptyArt />
+  <div class="fc" tabindex="0" @keydown="onKey">
+    <div v-if="!queue.length" class="fc-empty" data-state="empty">
       <span>{{ t("card.flashcard.empty") }}</span>
     </div>
 
-    <template v-else>
-      <div class="fc-head">
-        <span class="fc-step">{{ Math.min(index + 1, queue.length) }}<i>/{{ queue.length }}</i></span>
-        <span class="fc-due">{{ t("card.flashcard.due", { n: due }) }}</span>
-      </div>
-
-      <button
-        class="fc-stage"
-        :class="{ 'is-back': revealed }"
-        type="button"
-        :aria-label="revealed ? t('card.flashcard.back') : t('card.flashcard.front')"
-        @click.stop="revealed = !revealed"
+    <div
+      v-else
+      class="fc-deck"
+      @pointerdown="down"
+      @pointermove="move"
+      @pointerup="up"
+      @pointercancel="up"
+    >
+      <div
+        v-for="(card, i) in visible"
+        :key="card.id"
+        class="fc-slide"
+        :class="{ 'is-top': i === 0 }"
+        :style="[slotStyle(i), { '--tone': TONES[(index + i) % TONES.length] }]"
       >
-        <span class="fc-face fc-front">
-          <b class="fc-text">{{ current?.front }}</b>
-          <em class="fc-hint">{{ t("card.flashcard.tapToFlip") }}</em>
-        </span>
-        <span class="fc-face fc-back">
-          <b class="fc-text is-answer">{{ current?.back }}</b>
-        </span>
-      </button>
-
-      <div class="fc-grades" :class="{ 'is-on': revealed }">
-        <button
-          v-for="g in GRADES"
-          :key="g"
-          class="fc-grade"
-          :data-g="g"
-          type="button"
-          :tabindex="revealed ? 0 : -1"
-          @click.stop="rate(g)"
-        >
-          {{ t(`card.flashcard.grade.${g}`) }}
-        </button>
+        <b class="fc-text">{{ i === 0 && revealed ? card.back : card.front }}</b>
       </div>
-    </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * 闪卡卡：正面问、反面答，点一下（或空格）翻面，三档自评决定下次复习时间。
- * 卡片只管「学」，增删卡与重置在详情里。
+ * 闪卡：照 Swiper effect-cards 的手感 —— 一叠牌正对堆着，抓住顶张往左右推，
+ * 松手越过阈值就飞出去（向左忘记、向右记住），下一张顺势落位；轻点翻面看答案。
  */
 import { computed, ref, watch, watchEffect } from "vue"
-import { EmptyArt } from "@/ui/controls"
 import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
-import { GRADES, dueCount, flashOf, grade, queueOf, type Grade } from "./flashcard"
+import { dueCount, flashOf, grade, queueOf } from "./flashcard"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; uid?: string }>()
 const uid = props.uid || "flashcard"
@@ -61,154 +41,156 @@ const state = flashOf(uid)
 const queue = queueOf(state)
 const due = computed(() => dueCount(state))
 
+/** 与参考示例同一组配色（令牌在 styles/index.css），按顺序循环 */
+const TONES = Array.from({ length: 10 }, (_, i) => `var(--fc-tone-${i + 1})`)
+
 const index = ref(0)
 const revealed = ref(false)
-const current = computed(() => queue.value[Math.min(index.value, queue.value.length - 1)])
+const dx = ref(0)
+const dragging = ref(false)
+const flying = ref(false)
+const THRESHOLD = 62
 
-/* 换卡就收起答案 */
+const current = computed(() => queue.value[Math.min(index.value, queue.value.length - 1)])
+const visible = computed(() => {
+  const list = queue.value
+  return [0, 1, 2].map((k) => list[(index.value + k) % list.length]).filter(Boolean)
+})
+
 watch(current, () => {
   revealed.value = false
 })
 
-function rate(g: Grade) {
+/* 顶张跟手旋转；后两张按 effect-cards 那样正对缩小、略微下沉 */
+function slotStyle(i: number) {
+  if (i === 0) {
+    return {
+      transform: `translate3d(${dx.value}px, 0, 0) rotate(${dx.value / 18}deg)`,
+      transition: dragging.value ? "none" : "transform .34s cubic-bezier(.2,.8,.2,1), opacity .2s ease",
+      zIndex: 10,
+    }
+  }
+  return {
+    transform: `translate3d(${i * 7}px, ${i * 6}px, 0) scale(${1 - i * 0.05}) rotate(${i * 1.6}deg)`,
+    zIndex: 10 - i,
+  }
+}
+
+let startX = 0
+let moved = 0
+let active = false
+
+function down(e: PointerEvent) {
+  active = true
+  startX = e.clientX
+  moved = 0
+  dragging.value = true
+  ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
+}
+
+function move(e: PointerEvent) {
+  if (!active) return
+  dx.value = e.clientX - startX
+  moved = Math.max(moved, Math.abs(dx.value))
+}
+
+function up(e: PointerEvent) {
+  if (!active) return
+  active = false
+  dragging.value = false
+  const el = e.currentTarget as Element | null
+  if (el?.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId)
+
+  if (moved < 6) {
+    dx.value = 0
+    revealed.value = !revealed.value
+    return
+  }
+  const dir = Math.sign(dx.value)
+  if (Math.abs(dx.value) < THRESHOLD) {
+    dx.value = 0
+    return
+  }
+  flying.value = true
+  dx.value = dir * 280
+  window.setTimeout(() => {
+    rate(dir > 0 ? "easy" : "again")
+    flying.value = false
+    dx.value = 0
+  }, 190)
+}
+
+function rate(g: "again" | "easy") {
   const item = current.value
   if (!item) return
   grade(item, g)
-  /* 忘了的卡回到队尾，本轮内还会再见一次 */
   index.value = index.value + 1 >= queue.value.length ? 0 : index.value + 1
   revealed.value = false
 }
 
-/* 底部那行字：待学多少 */
-watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value })))
-
-/* 空格翻面、1/2/3 打分：只在这张卡上生效 */
 function onKey(e: KeyboardEvent) {
   if (e.code === "Space") {
     e.preventDefault()
     revealed.value = !revealed.value
-  } else if (revealed.value && (e.key === "1" || e.key === "2" || e.key === "3")) {
-    rate(GRADES[Number(e.key) - 1])
-  }
+  } else if (e.code === "ArrowLeft") rate("again")
+  else if (e.code === "ArrowRight") rate("easy")
 }
+
+watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value })))
 </script>
 
 <style scoped>
-.fc-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.fc {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 8px;
+  outline: none;
 }
-.fc-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 9px;
-  color: var(--c-text-3);
-  font-variant-numeric: tabular-nums;
+/* 和示例同比例：240×320 的 3:4，卡片多大就缩放到多大，不加额外外框 */
+.fc-deck {
+  position: relative;
+  width: min(88%, calc(100cqh * 0.62));
+  height: min(88%, calc(100cqw / 0.62));
+  aspect-ratio: 3 / 4;
+  cursor: grab;
+  touch-action: pan-y;
 }
-.fc-step b,
-.fc-step {
-  font-weight: 700;
-}
-.fc-step i {
-  font-style: normal;
-  opacity: 0.55;
+.fc-deck:active {
+  cursor: grabbing;
 }
 
-/* 翻面：两层背靠背，靠 rotateY 换面 */
-.fc-stage {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  perspective: 620px;
-  cursor: pointer;
-  transform-style: preserve-3d;
-  transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.fc-stage.is-back {
-  transform: rotateY(180deg);
-}
-.fc-face {
+.fc-slide {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 12px;
-  backface-visibility: hidden;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 70%, transparent);
-}
-.fc-front {
-  background: color-mix(in srgb, var(--c-surface-solid) 78%, transparent);
-  color: var(--c-text);
-}
-.fc-back {
-  transform: rotateY(180deg);
-  background: color-mix(in srgb, var(--c-primary) 16%, var(--c-surface-solid));
-  color: var(--c-text);
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--tone);
+  color: #fff; /* css-literal-ok */
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
 }
 .fc-text {
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: clamp(12px, 5.2cqw, 22px);
+  line-height: 1.35;
   font-weight: 700;
   text-align: center;
-  overflow: hidden;
   word-break: break-word;
   max-height: 100%;
-}
-.fc-text.is-answer {
-  font-weight: 600;
-  font-size: 11px;
-}
-.fc-hint {
-  font-style: normal;
-  font-size: 8px;
-  color: var(--c-text-3);
-}
-
-.fc-grades {
-  display: flex;
-  gap: 4px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.18s ease;
-}
-.fc-grades.is-on {
-  opacity: 1;
-  pointer-events: auto;
-}
-.fc-grade {
-  flex: 1 1 0;
-  height: 22px;
-  border: 0;
-  border-radius: 7px;
-  background: color-mix(in srgb, var(--c-text) 8%, transparent);
-  color: var(--c-text);
-  font-size: 9px;
-  cursor: pointer;
-}
-.fc-grade:hover {
-  background: color-mix(in srgb, var(--c-text) 14%, transparent);
-}
-.fc-grade[data-g="again"]:hover {
-  background: color-mix(in srgb, oklch(0.62 0.19 25) 26%, transparent); /* css-literal-ok */
-}
-.fc-grade[data-g="easy"]:hover {
-  background: color-mix(in srgb, var(--c-primary) 26%, transparent);
+  overflow: hidden;
 }
 
 .fc-empty {
-  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: var(--c-text-3);
+  font-size: 11px;
 }
 </style>

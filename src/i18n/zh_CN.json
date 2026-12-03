@@ -693,11 +693,11 @@
     "card.bookshelf.statusFinished":  "读完",
     "common.rename":  "重命名",
     "card.flashcard.name":  "闪卡",
-    "card.flashcard.desc":  "正面问、反面答，点一下翻面；三档自评决定下次什么时候再见到它",
+    "card.flashcard.desc":  "扇形一叠牌，向左忘记、向右记住；点一下翻面看答案",
     "card.flashcard.empty":  "还没有卡片，去详情里加几张",
     "card.flashcard.front":  "正面（问题）",
     "card.flashcard.back":  "背面（答案）",
-    "card.flashcard.tapToFlip":  "点一下看答案",
+    "card.flashcard.tapToFlip":  "点一下翻面",
     "card.flashcard.caption":  "闪卡 · 待学 {n}",
     "card.flashcard.due":  "待学 {n}",
     "card.flashcard.now":  "现在",
@@ -708,6 +708,5 @@
     "card.flashcard.reset":  "重置进度",
     "card.flashcard.add":  "添加",
     "card.flashcard.grade.again":  "忘记",
-    "card.flashcard.grade.hard":  "模糊",
-    "card.flashcard.grade.easy":  "认识"
+    "card.flashcard.grade.easy":  "记住"
 }

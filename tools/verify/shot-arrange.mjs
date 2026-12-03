@@ -105,7 +105,11 @@ try {
   results.push('keyboard move/resize; boundary handle can shrink')
   await toolbar.getByRole('button', { name: '一键整理' }).click()
   await page.waitForTimeout(300)
-  assert.match(await toolbar.textContent(), /6 张卡片/)
+  /* 卡片数不写死：和桌面上实际的卡片（不含时钟/工具组）对齐，加新卡不用改断言 */
+  const cardCount = await page.evaluate(
+    () => (globalThis.__sipageDesk?.cards || []).filter((c) => !c.cardId.startsWith('@')).length,
+  )
+  assert.match(await toolbar.textContent(), new RegExp(`${cardCount} 张卡片`))
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   assert.equal(await toolbar.count(), 0)

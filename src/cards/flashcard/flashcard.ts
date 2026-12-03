@@ -25,7 +25,7 @@ interface FlashState {
 const MIN = 60_000
 const DAY = 86_400_000
 /** 三个档位对应的间隔：忘记回到分钟级，模糊小步走，认识翻倍 */
-export const GRADES = ["again", "hard", "easy"] as const
+export const GRADES = ["again", "easy"] as const
 export type Grade = (typeof GRADES)[number]
 
 export function flashOf(uid: string): FlashState {
@@ -66,8 +66,9 @@ export function grade(item: FlashItem, grade: Grade) {
     item.due = now + 10 * MIN
     return
   }
+  /* 记住：间隔翻倍往上走；第一次给 1 天 */
   const base = item.ivl > 0 ? item.ivl : 1
-  item.ivl = Math.min(60, grade === "easy" ? base * 2.5 : base * 1.2)
+  item.ivl = Math.min(60, base * 2.5)
   item.due = now + Math.max(1, item.ivl) * DAY
 }
 
