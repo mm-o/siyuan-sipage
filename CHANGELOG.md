@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.1.8 — 无障碍回归修绿
+
+- 弹窗栏材质带 `!important` 后，`prefers-reduced-transparency: reduce` / `prefers-contrast: more`
+  的规则被压住（`shot-surfaces` 断言失败）。补一段同等优先级、排在文件末尾的 `@media` 覆盖：
+  减少透明 / 高对比时栏退回不透明并去掉模糊。
+
 ## v2.1.7 — 恢复集市更新
 
 - 清单里 `disabledInPublish` 由 `true` 改为 `false`。这个字段会让集市跳过该包的发布与更新，

@@ -2608,3 +2608,13 @@ html .desk-sheet .desk-pane.is-right {
 html .desk-sheet .desk-panel-row {
   gap: var(--desk-detail-gap) !important;
 }
+
+/* 无障碍：栏材质带 !important，减少透明 / 高对比时必须用同等优先级覆盖回来 */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html .desk-sheet .desk-pane {
+    background-image: none !important;
+    background-color: var(--c-panel-tint) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
