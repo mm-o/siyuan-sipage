@@ -277,15 +277,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   /* 壳只是布局容器：面在每一栏上（同底色、同不透明度），块与块之间留缝 */
   max-height: min(86vh, 820px);
-  padding: 0;
+  padding: var(--desk-detail-inset);
   border-radius: var(--desk-r-sheet);
-  /* 一整块玻璃：壳铺面，标题栏与各栏都是它的内部区域 */
-  background-color: var(--c-panel-fill);
-  background-image: linear-gradient(145deg, var(--c-panel-glow), transparent 35%);
-  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
-  -webkit-backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35);
-  box-shadow: inset 0 1px 0 var(--c-panel-rim), var(--c-panel-shadow);
-  overflow: hidden;
+  /* 壳是容器，不是面：每一栏自己是一块玻璃，栏与栏之间留缝 */
+  overflow: visible;
   color: var(--desk-text);
   transform-origin: center center;
 }

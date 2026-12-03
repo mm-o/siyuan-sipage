@@ -81,7 +81,6 @@
   --desk-fs-body: 13px;
   --desk-fs-lg: 14px;
   --desk-fs-title: 15px;
-  --desk-fs-headline: 17px;
   --desk-fs-large: 22px;
   --desk-fw-medium: 500;
   --desk-fw-semibold: 600;
@@ -101,11 +100,6 @@
 
   --desk-r-sheet: 18px;
   --desk-r-pill: 999px;
-
-  /* 间距（4pt 栅格） */
-  --desk-aside-w: 240px;
-  /* 详情第三栏（分类 / 编辑 / 日程）：与左栏同源，窄窗收起 */
-  --desk-detail-w: 300px;
 
   /*
    * 容器断点刻度（@container 不能用 var，这里只作唯一说明源；新代码请只用这五个值）
@@ -130,7 +124,6 @@
 
   /* 卡片内排版：随容器缩放，**上限只在这里给** —— 全屏时文字才会跟着变大 */
   --desk-fs-card-title: clamp(11px, 7.4cqh, 56px);
-  --desk-fs-card-title-wide: clamp(15px, 8cqh, 56px);
   --desk-fs-card-text: clamp(11px, 8cqh, 64px);
   --desk-fs-card-text-wide: clamp(16px, 9cqh, 64px);
   --desk-fs-card-meta: clamp(9px, 4.6cqh, 28px);
@@ -194,7 +187,6 @@
    * 材质（液态/原生/MD3）只覆盖 --c-*，卡片永远不写字面量。
    * 迁移进度与基线见 tools/verify/style-baseline.json。 */
   --c-surface: var(--c-panel-fill);
-  --c-surface-2: color-mix(in srgb, var(--c-surface) 93%, var(--desk-text) 7%);
   --c-border: var(--desk-stroke);
   --c-radius: var(--desk-r-card);
   --c-radius-sm: var(--desk-r-sm);
@@ -864,11 +856,6 @@ html.dark,
    块与块之间靠缝分开；只有落在弹窗外缘的角是大弧度。 */
 /* 内部角小、外部角大：四角顺序 左上 / 右上 / 右下 / 左下。
    顶栏在上面 → 内容栏的上边两角是内部；最左栏左下、最右栏右下才落在弹窗外。 */
-
-
-
-
-
 
 /* 动作组：详情的「上一条 / 下一条 · 喜欢 / 复制 / 换背景」都装在这个 flex 行里
    （`SeriesNav` 的 ‹ › 也用它）。少了这条，组内按钮会跟着行高各自落位 → 看起来不在一条线上。 */
@@ -2539,11 +2526,6 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
   color: var(--b3-theme-on-background, var(--desk-text));
 }
 
-
-
-
-
-
 /* 闪卡配色：照 Swiper effect-cards 示例的那组颜色，按顺序循环 */
 :root {
   --fc-tone-1: rgb(206, 17, 17);
@@ -2562,7 +2544,6 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
   --fc-good: var(--c-primary);
   --fc-easy: oklch(0.62 0.16 152);
 }
-
 
 /* ══ 壁纸覆盖整个思源（设置 → 壁纸 → 范围：整个应用）══════
    只有一件事：body 铺图，思源自己的各层全部透明。不加额外图层、不加遮罩。 */
@@ -2598,27 +2579,32 @@ html.sipage-wall .layout-tab-bar .item--focus {
   background-image: none !important;
 }
 
-/* ══ 弹窗的唯一结构规则 ══════════════════════════════════════
-   一块玻璃（.desk-sheet）+ 内部发丝线；栏本身不画底、不画角、不画影。
-   只有两个令牌管这里：--desk-r-sheet（外圆角）、--desk-hairline（分隔线）。 */
+/* ══ 弹窗结构（唯一定义）══════════════════════════════════════
+   栏是分开的：每栏自己一块液态玻璃，缝由 --desk-detail-inset / --desk-detail-gap 决定；
+   圆角只有「靠外壳 18px / 栏与栏之间 6px」两种。 */
 html .desk-sheet .desk-pane {
-  background: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  background-color: var(--c-panel-fill) !important;
+  background-image: linear-gradient(145deg, var(--c-panel-glow), transparent 35%) !important;
+  box-shadow: inset 0 1px 0 var(--c-panel-rim), var(--c-panel-shadow) !important;
+  backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(var(--c-panel-blur)) saturate(1.35) !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: var(--desk-r-pane-in) !important;
 }
-/* 上下栏之间 */
 html .desk-sheet .desk-pane.is-top {
-  box-shadow: inset 0 -1px 0 var(--desk-hairline) !important;
+  border-radius: var(--desk-r-pane) var(--desk-r-pane) var(--desk-r-pane-in) var(--desk-r-pane-in) !important;
 }
-/* 左右栏之间 */
-html .desk-sheet .desk-pane.is-left,
-html .desk-sheet .desk-pane.is-mid {
-  box-shadow: inset -1px 0 0 var(--desk-hairline) !important;
+html .desk-sheet .desk-pane.is-solo,
+html .desk-sheet .desk-pane.is-bottom {
+  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane) !important;
 }
-/* 栏与栏之间不再留缝：缝隙由发丝线代替 */
+/* 左右两栏的上沿紧贴上栏，属于内部：只有最下面那对角是 18 */
+html .desk-sheet .desk-pane.is-left {
+  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) !important;
+}
+html .desk-sheet .desk-pane.is-right {
+  border-radius: var(--desk-r-pane-in) var(--desk-r-pane-in) var(--desk-r-pane) var(--desk-r-pane-in) !important;
+}
 html .desk-sheet .desk-panel-row {
-  gap: 0 !important;
+  gap: var(--desk-detail-gap) !important;
 }

@@ -1,5 +1,6 @@
 ﻿import { chromium } from 'playwright-core'
-const PANE_RADIUS = '0px'
+/* 浏览器会把相等的角值合并，所以既接受 4 值也接受归一化后的 3 值 */
+const ALLOWED = new Set(['18px 18px 6px 6px', '6px 6px 18px 18px', '6px 6px 6px 18px', '6px 6px 18px', '6px'])
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', headless: true })
 const page = await browser.newPage({ viewport: { width: 1440, height: 950 } })
 await page.goto('http://127.0.0.1:6806/', { waitUntil: 'domcontentloaded' })
@@ -30,16 +31,15 @@ for (const card of cards) {
     }
   })
   if (rows.length === 0) continue
-  if (rows.shell.alpha === 'rgba(0, 0, 0, 0)') bad.push(`${card} :: 壳没有铺面`)
-  if (!rows.shell.blur.includes('blur')) bad.push(`${card} :: 壳没有背景模糊`)
+  if (rows.shell.alpha !== 'rgba(0, 0, 0, 0)') bad.push(`${card} :: 壳自己还铺着面`)
   for (const row of rows.panes) {
     const problems = []
-    if (row.r !== PANE_RADIUS) problems.push(`栏圆角 ${row.r}`)
-    if (row.bg !== 'rgba(0, 0, 0, 0)') problems.push(`栏自带底色 ${row.bg}`)
-    if (row.blur !== 'none') problems.push('栏又叠了一层模糊')
+    if (!ALLOWED.has(row.r)) problems.push(`栏圆角 ${row.r}`)
+    if (row.bg === 'rgba(0, 0, 0, 0)') problems.push('栏没有面')
+    if (!row.blur.includes('blur')) problems.push('栏没有背景模糊')
     if (problems.length) bad.push(`${card} :: ${row.cls} → ${problems.join(' / ')}`)
   }
   await page.keyboard.press('Escape'); await page.waitForTimeout(400)
 }
-console.log(bad.length ? bad.join('\n') : '全部合规：壳一块玻璃，栏无底无角无模糊')
+console.log(bad.length ? bad.join('\n') : '全部合规：栏各自一块玻璃，圆角只有内外两种')
 await browser.close()
