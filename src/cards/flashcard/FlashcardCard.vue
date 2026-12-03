@@ -188,7 +188,7 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   height: 100%;
   min-height: 0;
   /* 底部这条留白就是按钮的位置：卡片永远是干净的 3:4 */
-  padding: 8px 8px 46px;
+  padding: 8px 8px 68px;
   outline: none;
 }
 /* 牌堆与按钮同宽：按钮就是卡片的「底栏」，不再各飘各的 */
@@ -246,24 +246,43 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(100% + 6px);
+  top: calc(100% + 28px);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  height: 30px;
-  border-radius: 12px;
+  height: 32px;
+  border-radius: 999px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--c-surface-solid) 88%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 80%, transparent);
+  background: color-mix(in srgb, var(--c-surface-solid) 92%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c-border) 70%, transparent),
+    var(--c-shadow);
 }
 .fc-btn {
   height: 100%;
   border: 0;
   background: transparent;
   color: var(--c-text);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
   cursor: pointer;
-  transition: background 0.16s ease;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+.fc-btn[data-g="again"] {
+  color: var(--fc-again);
+}
+.fc-btn[data-g="hard"] {
+  color: var(--fc-hard);
+}
+.fc-btn[data-g="good"] {
+  color: var(--fc-good);
+}
+.fc-btn[data-g="easy"] {
+  color: var(--fc-easy);
 }
 .fc-btn + .fc-btn {
   border-left: 1px solid color-mix(in srgb, var(--c-border) 55%, transparent);
@@ -272,16 +291,16 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
   background: color-mix(in srgb, var(--c-text) 10%, transparent);
 }
 .fc-btn[data-g="again"]:hover {
-  background: color-mix(in srgb, var(--fc-again) 22%, transparent);
+  background: color-mix(in srgb, var(--fc-again) 16%, transparent);
 }
 .fc-btn[data-g="hard"]:hover {
-  background: color-mix(in srgb, var(--fc-hard) 22%, transparent);
+  background: color-mix(in srgb, var(--fc-hard) 16%, transparent);
 }
 .fc-btn[data-g="good"]:hover {
-  background: color-mix(in srgb, var(--fc-good) 22%, transparent);
+  background: color-mix(in srgb, var(--fc-good) 16%, transparent);
 }
 .fc-btn[data-g="easy"]:hover {
-  background: color-mix(in srgb, var(--fc-easy) 22%, transparent);
+  background: color-mix(in srgb, var(--fc-easy) 16%, transparent);
 }
 .fc-btn:disabled {
   opacity: 0.45;
