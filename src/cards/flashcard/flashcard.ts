@@ -28,6 +28,8 @@ export interface FlashStats {
 interface FlashState {
   items: FlashItem[]
   stats: FlashStats
+  /** 每天的成绩（只留最近 120 天）：连续天数、7 日留存、mini 柱状图都从这里算 */
+  history: Record<string, { easy: number; again: number }>
 }
 
 const MIN = 60_000
@@ -40,9 +42,10 @@ const today = () => {
 }
 
 export function flashOf(uid: string): FlashState {
-  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 } })
+  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 }, history: {} })
   if (!state.items.length) state.items = seed()
   if (!state.stats) state.stats = { day: today(), easy: 0, again: 0 }
+  if (!state.history) state.history = {}
   /* 跨天：昨天的成绩不算今天的 */
   if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
   return state
@@ -99,11 +102,60 @@ export function rate(state: FlashState, item: FlashItem, g: Grade) {
   grade(item, g)
   if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
   /* 记对：良好 / 简单；记错：重来 / 困难 */
-  if (g === "good" || g === "easy") state.stats.easy += 1
-  else state.stats.again += 1
+  const day = today()
+  const slot = (state.history[day] ||= { easy: 0, again: 0 })
+  if (g === "good" || g === "easy") {
+    state.stats.easy += 1
+    slot.easy += 1
+  } else {
+    state.stats.again += 1
+    slot.again += 1
+  }
+  /* 只留最近 120 天，别让历史无限长 */
+  const days = Object.keys(state.history).sort()
+  for (const old of days.slice(0, Math.max(0, days.length - 120))) delete state.history[old]
 }
 
 export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
+/** 连续学习天数：从今天往前数，哪天没复习就断 */
+export function streakOf(state: FlashState) {
+  let n = 0
+  const d = new Date()
+  for (;;) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    const hit = state.history[key]
+    if (!hit || (!hit.easy && !hit.again)) break
+    n += 1
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+/** 最近 n 天的成绩，给 mini 柱状图 */
+export function recentDays(state: FlashState, n = 14) {
+  const out: { key: string; easy: number; again: number }[] = []
+  const d = new Date()
+  d.setDate(d.getDate() - (n - 1))
+  for (let i = 0; i < n; i++) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    const hit = state.history[key]
+    out.push({ key, easy: hit?.easy ?? 0, again: hit?.again ?? 0 })
+    d.setDate(d.getDate() + 1)
+  }
+  return out
+}
+
+/** 最近 n 天的留存率 */
+export function rateOf(state: FlashState, n = 7) {
+  let easy = 0
+  let all = 0
+  for (const day of recentDays(state, n)) {
+    easy += day.easy
+    all += day.easy + day.again
+  }
+  return all ? Math.round((easy / all) * 100) : null
+}
+
 /** 记住率（当天）：没有记录时返回 null，界面上显示 — */
 export const hitRate = (state: FlashState) => {
   const total = state.stats.easy + state.stats.again

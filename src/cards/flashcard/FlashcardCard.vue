@@ -1,5 +1,6 @@
 <template>
-  <div class="fc" tabindex="0" @keydown="onKey">
+  <!-- 点卡片只翻面/打分：冒泡停在这里，只有右上角小圆点能开详情 -->
+  <div class="fc" tabindex="0" @click.stop @keydown="onKey">
     <div v-if="!order.length" class="fc-empty" data-state="empty">
       <span>{{ t("card.flashcard.empty") }}</span>
     </div>
@@ -39,6 +40,7 @@
         </button>
       </div>
       </div>
+      <button v-if="mode !== 'detail'" class="fc-open" type="button" :aria-label="t('card.flashcard.open')" @click.stop="openDetail" />
     </template>
   </div>
 </template>
@@ -49,7 +51,7 @@
  * 松手越过阈值就飞出去，下一张顺势落位；轻点翻面。四档评分按钮与思源闪卡一致。
  */
 import { computed, onMounted, ref, watch, watchEffect } from "vue"
-import { setCaption } from "@/core/store"
+import { requestDetail, setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { dueCount, flashOf, queueOf, rate, type Grade } from "./flashcard"
 
@@ -167,6 +169,11 @@ function pick(g: Grade) {
   }, 200)
 }
 
+/* 只有这个小圆点能开详情：卡片本身点了只翻面 */
+function openDetail() {
+  requestDetail("flashcard")
+}
+
 function onKey(e: KeyboardEvent) {
   if (e.code === "Space") {
     e.preventDefault()
@@ -182,6 +189,7 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 
 <style scoped>
 .fc {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
@@ -305,6 +313,28 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 .fc-btn:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* 明细入口：一个小圆点，平时很淡，悬停才亮 */
+.fc-open {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-text) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface-solid) 60%, transparent);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease;
+}
+.fc-open:hover {
+  background: var(--c-text);
+  transform: scale(1.25);
 }
 
 .fc-empty {

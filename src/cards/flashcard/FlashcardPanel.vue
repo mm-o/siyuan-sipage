@@ -1,23 +1,50 @@
 <template>
-  <div class="fcp">
-    <!-- 左：大牌堆，和桌面上一样能左右滑动 -->
+  <div class="fcp desk-pane">
+    <!-- 左：大牌堆（和桌面同一套交互） -->
     <div class="fcp-stage">
       <FlashcardCard :uid="uid" mode="detail" />
     </div>
 
-    <!-- 右：统计 / 设置 / 卡片管理 -->
-    <aside class="fcp-side desk-pane">
-      <section class="fcp-stats">
-        <div v-for="s in stats" :key="s.label" class="fcp-stat">
-          <b>{{ s.value }}</b>
-          <span>{{ s.label }}</span>
+    <!-- 右：今日进度、连续性、留存、最近两周、设置 -->
+    <aside class="fcp-side">
+      <header class="fcp-head">
+        <b>{{ t("card.flashcard.panelTitle") }}</b>
+        <span>{{ t("card.flashcard.panelStat", { due, total: state.items.length }) }}</span>
+      </header>
+
+      <section class="fcp-kpi">
+        <div>
+          <b>{{ state.stats.easy + state.stats.again }}</b>
+          <span>{{ t("card.flashcard.kpiToday") }}</span>
+        </div>
+        <div>
+          <b>{{ streak }}</b>
+          <span>{{ t("card.flashcard.kpiStreak") }}</span>
+        </div>
+        <div>
+          <b>{{ weekRate === null ? "—" : `${weekRate}%` }}</b>
+          <span>{{ t("card.flashcard.kpiWeek") }}</span>
         </div>
       </section>
 
-      <div class="fcp-row">
+      <!-- 最近 14 天：绿色记对、浅色记错，高度是当天复习量 -->
+      <p class="fcp-cap">{{ t("card.flashcard.chart") }}</p>
+      <section class="fcp-chart" :aria-label="t('card.flashcard.chart')">
+        <i
+          v-for="day in days"
+          :key="day.key"
+          :class="{ 'is-idle': !day.easy && !day.again }"
+          :style="{ height: `${bar(day.easy + day.again)}px` }"
+          :title="`${day.key} · ${day.easy + day.again}`"
+        >
+          <b :style="{ height: `${bar(day.easy)}px` }" />
+        </i>
+      </section>
+
+      <section class="fcp-tools">
         <GlassButton :icon="RotateCcw" :label="t('card.flashcard.reset')" @click="reset" />
         <GlassButton :icon="Pencil" :label="t('card.flashcard.edit')" :active="editing" @click="editing = !editing" />
-      </div>
+      </section>
 
       <div v-if="editing" class="fcp-editor">
         <form class="fcp-add" @submit.prevent="add">
@@ -25,7 +52,6 @@
           <input v-model="draft.back" class="fcp-in is-answer" :placeholder="t('card.flashcard.back')" />
           <GlassButton :icon="Plus" :label="t('card.flashcard.add')" :disabled="!canAdd" @click="add" />
         </form>
-
         <ul class="fcp-list">
           <li v-for="item in state.items" :key="item.id" class="fcp-item">
             <div class="fcp-fields">
@@ -43,26 +69,29 @@
 
 <script setup lang="ts">
 /**
- * 闪卡详情：左边和大卡片同一套牌堆（可左右滑），右边是统计、重置、改卡。
+ * 闪卡详情：左牌堆右面板，同一块玻璃里 —— 今日进度、连续天数、7 日留存、
+ * 最近 14 天柱状图，加上重置与改卡。数据全部来自卡片自身的复习记录。
  */
 import { computed, reactive, ref } from "vue"
 import { GlassButton } from "@/ui/controls"
 import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-vue-next"
 import { t } from "@/core/i18n"
-import { dueCount, dueLabel, flashOf, hitRate, maxIvl, newItem } from "./flashcard"
+import { dueCount, dueLabel, flashOf, newItem, rateOf, recentDays, streakOf } from "./flashcard"
 import FlashcardCard from "./FlashcardCard.vue"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
 const uid = props.uid || "flashcard"
 const state = flashOf(uid)
 
-const stats = computed(() => [
-  { label: t("card.flashcard.statDue"), value: String(dueCount(state)) },
-  { label: t("card.flashcard.statToday"), value: `${state.stats.easy + state.stats.again}` },
-  { label: t("card.flashcard.statHit"), value: hitRate(state) === null ? "—" : `${hitRate(state)}%` },
-  { label: t("card.flashcard.statTotal"), value: String(state.items.length) },
-  { label: t("card.flashcard.statIvl"), value: `${maxIvl(state)} ${t("card.flashcard.day")}` },
-])
+const due = computed(() => dueCount(state))
+const streak = computed(() => streakOf(state))
+const weekRate = computed(() => rateOf(state, 7))
+const days = computed(() => recentDays(state, 14))
+/** 柱高：当天最大值映射到 40px，最少 3px */
+const bar = (n: number) => {
+  const max = Math.max(1, ...days.value.map((d) => d.easy + d.again))
+  return n ? Math.max(3, Math.round((n / max) * 40)) : 2
+}
 
 const editing = ref(false)
 const draft = reactive({ front: "", back: "" })
@@ -92,10 +121,11 @@ function reset() {
 <style scoped>
 .fcp {
   display: flex;
-  gap: var(--desk-detail-gap, 10px);
   width: 100%;
   height: 100%;
   min-height: 0;
+  padding: var(--desk-detail-pad, 20px);
+  gap: 18px;
 }
 .fcp-stage {
   flex: 1 1 auto;
@@ -104,40 +134,87 @@ function reset() {
   position: relative;
 }
 
-/* 右栏：统计 + 操作 + 编辑 */
 .fcp-side {
-  flex: 0 0 288px;
+  flex: 0 0 300px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 18px;
   min-height: 0;
+  padding-left: 20px;
+  border-left: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
   overflow: auto;
 }
-.fcp-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.fcp-stat {
+.fcp-head {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--c-text) 6%, transparent);
 }
-.fcp-stat b {
-  font-size: 17px;
+.fcp-head b {
+  font-size: 13px;
+}
+.fcp-head span {
+  font-size: 10.5px;
+  color: var(--c-text-3);
+}
+
+/* 三个关键数字：大、少、贴在一起 */
+.fcp-kpi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fcp-kpi div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fcp-kpi b {
+  font-size: 24px;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
-.fcp-stat span {
+.fcp-kpi span {
   font-size: 10px;
   color: var(--c-text-3);
 }
-.fcp-row {
+
+/* 最近 14 天：一根根柱子，同一天里上面是记对 */
+.fcp-cap {
+  margin: -8px 0 -10px;
+  font-size: 9.5px;
+  color: var(--c-text-3);
+}
+.fcp-chart {
   display: flex;
-  gap: 6px;
+  align-items: flex-end;
+  gap: 3px;
+  height: 56px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 45%, transparent);
+}
+.fcp-chart i {
+  flex: 1 1 0;
+  position: relative;
+  display: block;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in srgb, var(--fc-again) 32%, transparent);
+}
+.fcp-chart i b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: var(--fc-easy);
+}
+.fcp-chart i.is-idle {
+  background: color-mix(in srgb, var(--c-text) 8%, transparent);
+}
+
+.fcp-tools {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
 }
 .fcp-editor {
   display: flex;
@@ -147,10 +224,7 @@ function reset() {
 }
 .fcp-add {
   display: grid;
-  grid-template-columns: 1fr;
   gap: 5px;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
 }
 .fcp-list {
   display: flex;

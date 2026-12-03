@@ -710,11 +710,11 @@
     "card.flashcard.grade.again":  "Again",
     "card.flashcard.grade.easy":  "Easy",
     "card.flashcard.edit":  "Edit cards",
-    "card.flashcard.statDue":  "Due",
-    "card.flashcard.statToday":  "Reviewed",
-    "card.flashcard.statHit":  "Hit rate",
-    "card.flashcard.statTotal":  "Cards",
-    "card.flashcard.statIvl":  "Max interval",
     "card.flashcard.grade.hard":  "Hard",
-    "card.flashcard.grade.good":  "Good"
+    "card.flashcard.grade.good":  "Good",
+    "card.flashcard.open":  "Open flashcards details",
+    "card.flashcard.kpiToday":  "Reviewed today",
+    "card.flashcard.kpiStreak":  "Streak",
+    "card.flashcard.kpiWeek":  "7-day retention",
+    "card.flashcard.chart":  "Reviews in the last 14 days"
 }

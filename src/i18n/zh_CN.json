@@ -710,11 +710,11 @@
     "card.flashcard.grade.again":  "重来",
     "card.flashcard.grade.easy":  "简单",
     "card.flashcard.edit":  "改卡",
-    "card.flashcard.statDue":  "待学",
-    "card.flashcard.statToday":  "今日复习",
-    "card.flashcard.statHit":  "记住率",
-    "card.flashcard.statTotal":  "总卡数",
-    "card.flashcard.statIvl":  "最长间隔",
     "card.flashcard.grade.hard":  "困难",
-    "card.flashcard.grade.good":  "良好"
+    "card.flashcard.grade.good":  "良好",
+    "card.flashcard.open":  "打开闪卡详情",
+    "card.flashcard.kpiToday":  "今日复习",
+    "card.flashcard.kpiStreak":  "连续天数",
+    "card.flashcard.kpiWeek":  "7 日留存",
+    "card.flashcard.chart":  "最近 14 天复习量"
 }
