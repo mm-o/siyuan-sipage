@@ -5,6 +5,7 @@
     </div>
 
     <template v-else>
+      <div class="fc-stack">
       <div
         class="fc-deck"
         @pointerdown="down"
@@ -23,7 +24,7 @@
         </div>
       </div>
 
-      <!-- 四档评分，和思源闪卡同名；点了牌就朝对应方向飞出去 -->
+      <!-- 四档评分：一条贴着卡片的整条，点了牌就朝对应方向飞出去 -->
       <div class="fc-actions">
         <button
           v-for="g in GRADES"
@@ -36,6 +37,7 @@
         >
           {{ t(`card.flashcard.grade.${g}`) }}
         </button>
+      </div>
       </div>
     </template>
   </div>
@@ -164,22 +166,29 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 
 <style scoped>
 .fc {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: 8px 8px 14px;
+  /* 底部这条留白就是按钮的位置：卡片永远是干净的 3:4 */
+  padding: 8px 8px 46px;
   outline: none;
+}
+/* 牌堆与按钮同宽：按钮就是卡片的「底栏」，不再各飘各的 */
+/* 卡片固定 3:4；按钮条挂在它下面，宽度完全跟着卡片走 */
+.fc-stack {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 3 / 4;
+  min-height: 0;
 }
 /* 和示例同比例 3:4；卡片多大就多大，不套外框 */
 .fc-deck {
   position: relative;
-  flex: 1 1 auto;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   cursor: grab;
   touch-action: pan-y;
 }
@@ -189,12 +198,7 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 
 .fc-slide {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: auto;
-  height: 100%;
-  aspect-ratio: 3 / 4;
-  translate: -50% -50%;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,39 +227,45 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 
 /* 四档评分 */
 .fc-actions {
-  flex: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  width: 100%;
-  max-width: 320px;
-  margin-bottom: 2px;
+  height: 30px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-surface-solid) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 80%, transparent);
 }
 .fc-btn {
-  height: 26px;
+  height: 100%;
   border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tone, var(--c-text)) 8%, transparent);
+  background: transparent;
   color: var(--c-text);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 700;
   cursor: pointer;
   transition: background 0.16s ease;
 }
+.fc-btn + .fc-btn {
+  border-left: 1px solid color-mix(in srgb, var(--c-border) 55%, transparent);
+}
 .fc-btn:hover {
-  background: color-mix(in srgb, var(--c-text) 14%, transparent);
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
 }
 .fc-btn[data-g="again"]:hover {
-  background: color-mix(in srgb, var(--fc-again) 26%, transparent);
+  background: color-mix(in srgb, var(--fc-again) 22%, transparent);
 }
 .fc-btn[data-g="hard"]:hover {
-  background: color-mix(in srgb, var(--fc-hard) 26%, transparent);
+  background: color-mix(in srgb, var(--fc-hard) 22%, transparent);
 }
 .fc-btn[data-g="good"]:hover {
-  background: color-mix(in srgb, var(--fc-good) 26%, transparent);
+  background: color-mix(in srgb, var(--fc-good) 22%, transparent);
 }
 .fc-btn[data-g="easy"]:hover {
-  background: color-mix(in srgb, var(--fc-easy) 26%, transparent);
+  background: color-mix(in srgb, var(--fc-easy) 22%, transparent);
 }
 .fc-btn:disabled {
   opacity: 0.45;
