@@ -2,7 +2,8 @@
   <div
     ref="root"
     class="bs-card"
-        :data-state="state"
+    :class="{ 'desk-pane is-solo': detail }"
+    :data-state="state"
     :data-mode="detail ? 'detail' : 'card'"
     @pointerdown="onDown"
     @pointermove="onMove"

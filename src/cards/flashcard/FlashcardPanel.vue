@@ -1,5 +1,5 @@
 <template>
-  <div class="fcp">
+  <div class="fcp desk-pane is-solo">
     <div class="fcp-stage">
       <FlashcardCard :uid="uid" mode="detail" />
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="rc" :data-mode="detail ? 'detail' : 'card'">
+  <div class="rc" :class="{ 'desk-pane is-solo': detail }" :data-mode="detail ? 'detail' : 'card'">
     <button
       v-for="(d, i) in cells"
       :key="i"
