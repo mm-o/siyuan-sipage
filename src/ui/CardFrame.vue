@@ -2,7 +2,7 @@
   <article
     ref="frameRef"
     class="frame desk-surface"
-    :class="[`is-${tier}`, { 'is-big': big, 'is-solid': solid }]"
+    :class="[`is-${tier}`, { 'is-big': big, 'is-solid': solid, 'is-bare': !!def?.bare }]"
     :data-skeleton="def?.skeleton"
     :data-scope="shell.scope"
     :data-surface="shell.frame"
@@ -160,6 +160,14 @@ function anchorOf(target: EventTarget | null) {
 
 /* 信息卡使用同一材质的高可读变体。 */
 .frame.is-solid { --c-surface: var(--c-surface-solid); }
+
+/* 裸卡：外壳只保留圆角裁切，底色 / 描边 / 阴影 / 模糊全交回内容自己 */
+.frame.is-bare {
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 
 /* 框架约定：卡槽里的卡片必须铺满（第三方/搬来的卡片常忘记写 100%） */
 .body > * {

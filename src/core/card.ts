@@ -73,6 +73,8 @@ export interface CardSpec {
   readonly constrain?: CardConstrain
   /** 卡片的线性图标（对话框标题栏与卡片库共用） */
   readonly icon?: Component
+  /** 裸卡：内容自己就是卡面（如闪卡），外壳不再画底色 / 描边 / 阴影 */
+  readonly bare?: boolean
   /** 能在卡片里直接动数据（追加 / 勾选 / 执行动作） */
   readonly writable?: boolean
   /** @deprecated 过渡期：卡片库分组仍按 category；阶段 2 改为按 skeleton 分组后删除 */

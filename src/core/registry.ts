@@ -349,6 +349,7 @@ export const CARDS: CardSpec[] = [
     detail: FlashcardPanel,
     detailSize: DETAIL_STD,
     writable: true,
+    bare: true,
   }),
   card({
     /* 书架：数据来自思阅（sireader:request-books 事件桥），画法为等轴测 2.5D */
