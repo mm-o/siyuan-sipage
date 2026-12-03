@@ -33,7 +33,7 @@ interface FlashState {
 
 const MIN = 60_000
 const DAY = 86_400_000
-export type Grade = "again" | "easy"
+export type Grade = "again" | "hard" | "good" | "easy"
 
 const today = () => {
   const d = new Date()
@@ -73,17 +73,25 @@ export function queueOf(state: FlashState) {
 }
 
 /** 打分：更新间隔、下次到期时间，并记一笔当天成绩 */
+/** 四档的间隔倍数与下限，口味接近 FSRS：重来重新开始，简单给得多 */
+const PLAN: Record<Grade, { k: number; min: number }> = {
+  again: { k: 0, min: 0 },
+  hard: { k: 1.2, min: 1 },
+  good: { k: 2.5, min: 1 },
+  easy: { k: 3.5, min: 2 },
+}
+
 export function grade(item: FlashItem, g: Grade) {
   const now = Date.now()
   item.seen += 1
+  const plan = PLAN[g]
   if (g === "again") {
     item.ivl = 0
     item.due = now + 10 * MIN
     return
   }
-  /* 记住：间隔翻倍往上走；第一次给 1 天 */
   const base = item.ivl > 0 ? item.ivl : 1
-  item.ivl = Math.min(60, base * 2.5)
+  item.ivl = Math.min(60, Math.max(plan.min, base * plan.k))
   item.due = now + Math.max(1, item.ivl) * DAY
 }
 
@@ -91,7 +99,8 @@ export function grade(item: FlashItem, g: Grade) {
 export function rate(state: FlashState, item: FlashItem, g: Grade) {
   grade(item, g)
   if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
-  if (g === "easy") state.stats.easy += 1
+  /* 记对：良好 / 简单；记错：重来 / 困难 */
+  if (g === "good" || g === "easy") state.stats.easy += 1
   else state.stats.again += 1
 }
 

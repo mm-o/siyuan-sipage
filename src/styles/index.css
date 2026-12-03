@@ -2574,4 +2574,9 @@ body:is([data-desk-style="native"], [data-desk-style="md3"]) .desk-set .desk-set
   --fc-tone-8: rgb(0, 68, 255);
   --fc-tone-9: rgb(218, 12, 218);
   --fc-tone-10: rgb(54, 94, 77);
+  /* 四档评分（和思源闪卡同名：重来 / 困难 / 良好 / 简单） */
+  --fc-again: oklch(0.58 0.2 25);
+  --fc-hard: oklch(0.68 0.16 70);
+  --fc-good: var(--c-primary);
+  --fc-easy: oklch(0.62 0.16 152);
 }

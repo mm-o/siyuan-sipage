@@ -693,7 +693,7 @@
     "card.bookshelf.statusFinished":  "Finished",
     "common.rename":  "Rename",
     "card.flashcard.name":  "Flashcards",
-    "card.flashcard.desc":  "A fanned deck: swipe left to forget, right to remember; tap to flip",
+    "card.flashcard.desc":  "A stack of cards with four grades (Again / Hard / Good / Easy); tap a button or swipe",
     "card.flashcard.empty":  "No cards yet — add a few in details",
     "card.flashcard.front":  "Front (question)",
     "card.flashcard.back":  "Back (answer)",
@@ -707,12 +707,14 @@
     "card.flashcard.panelStat":  "{due} due · {total} total",
     "card.flashcard.reset":  "Reset progress",
     "card.flashcard.add":  "Add",
-    "card.flashcard.grade.again":  "Forget",
-    "card.flashcard.grade.easy":  "Remember",
+    "card.flashcard.grade.again":  "Again",
+    "card.flashcard.grade.easy":  "Easy",
     "card.flashcard.edit":  "Edit cards",
     "card.flashcard.statDue":  "Due",
     "card.flashcard.statToday":  "Reviewed",
     "card.flashcard.statHit":  "Hit rate",
     "card.flashcard.statTotal":  "Cards",
-    "card.flashcard.statIvl":  "Max interval"
+    "card.flashcard.statIvl":  "Max interval",
+    "card.flashcard.grade.hard":  "Hard",
+    "card.flashcard.grade.good":  "Good"
 }

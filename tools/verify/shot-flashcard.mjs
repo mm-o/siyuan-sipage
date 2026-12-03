@@ -13,7 +13,7 @@ const items = [
 
 const harness = await openBrowser({
   storage: {
-    'siyuan-sipage-petal:desk': { cards: [...panels, { uid: 'fc', cardId: 'flashcard', w: 9, h: 8, x: 2, y: 9 }] },
+    'siyuan-sipage-petal:desk': { cards: [...panels, { uid: 'fc', cardId: 'flashcard', w: 9, h: 9, x: 2, y: 9 }] },
     'siyuan-sipage-petal:cardState': { data: { fc: { items, stats: { day: '2026-12-03', easy: 5, again: 2 } } } },
   },
 })
@@ -24,14 +24,10 @@ await frame.waitFor()
 await page.waitForTimeout(700)
 await frame.screenshot({ path: path.join(out, 'flashcard-deck.png') })
 
-const deck = frame.locator('.fc-deck')
-const box = await deck.boundingBox()
-await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-await page.mouse.down()
-await page.mouse.move(box.x + box.width / 2 + 50, box.y + box.height / 2, { steps: 6 })
-await page.waitForTimeout(200)
-await frame.screenshot({ path: path.join(out, 'flashcard-swipe.png') })
-await page.mouse.up()
+/* 点「良好」，牌要往右飞 */
+await frame.locator('.fc-btn[data-g="good"]').click()
+await page.waitForTimeout(90)
+await frame.screenshot({ path: path.join(out, 'flashcard-fly.png') })
 await page.waitForTimeout(500)
 
 /* 打开详情 */
@@ -39,9 +35,5 @@ await page.evaluate(() => document.querySelector('.frame[data-card="flashcard"]'
 await page.waitForSelector('.desk-sheet', { timeout: 8000 })
 await page.waitForTimeout(900)
 await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel.png') })
-/* 编辑区 */
-await page.locator('.desk-sheet').getByRole('button', { name: '改卡' }).click()
-await page.waitForTimeout(500)
-await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel-edit.png') })
 console.log(JSON.stringify({ errors, slides: await frame.locator('.fc-slide').count() }))
 await harness.close()
