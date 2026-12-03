@@ -2612,15 +2612,33 @@ html.sipage-wall body::after {
 }
 html.sipage-wall .layout,
 html.sipage-wall .layout__center,
+html.sipage-wall .protyle-background {
+  background: transparent !important;
+}
+
+/* 四周的栏留一层液态玻璃：壁纸再暗，图标也读得出来 */
+html.sipage-wall .toolbar,
+html.sipage-wall .status,
+html.sipage-wall .layout-tab-bar,
 html.sipage-wall .layout__dockl,
 html.sipage-wall .layout__dockr,
 html.sipage-wall .layout__dockb,
-html.sipage-wall .layout-tab-bar,
-html.sipage-wall .toolbar,
-html.sipage-wall .status,
-html.sipage-wall .protyle-background,
 html.sipage-wall .dock {
-  background: transparent !important;
+  background: color-mix(in srgb, var(--b3-theme-background) calc(var(--sipage-wall-veil, 0.66) * 100%), transparent) !important;
+  backdrop-filter: blur(var(--c-surface-blur, 18px)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--c-surface-blur, 18px)) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / calc(var(--sipage-wall-gloss, 0.4) * 100%));
+}
+/* 栏里的每个按钮再单独给一层，悬停/选中时是「玻璃药丸」而不是一块色条 */
+html.sipage-wall .dock__item {
+  border-radius: 8px;
+  transition: background 0.14s ease;
+}
+html.sipage-wall .dock__item:hover {
+  background: color-mix(in srgb, var(--b3-theme-background) 62%, transparent);
+}
+html.sipage-wall .toolbar__item:hover {
+  background: color-mix(in srgb, var(--b3-theme-background) 58%, transparent);
 }
 /* 页签条上那颗「当前页签」的底色也淡掉，否则像一块贴纸 */
 html.sipage-wall .layout-tab-bar .item--focus {
