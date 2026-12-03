@@ -716,5 +716,9 @@
     "card.flashcard.kpiToday":  "Reviewed today",
     "card.flashcard.kpiStreak":  "Streak",
     "card.flashcard.kpiWeek":  "7-day retention",
-    "card.flashcard.chart":  "Reviews in the last 14 days"
+    "card.flashcard.chart":  "Reviews in the last 14 days",
+    "card.flashcard.goal":  "Goal {n} cards today",
+    "card.flashcard.filter.all":  "All",
+    "card.flashcard.filter.due":  "Due",
+    "card.flashcard.filter.mature":  "Mature"
 }

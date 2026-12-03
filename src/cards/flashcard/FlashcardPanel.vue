@@ -27,6 +27,19 @@
         </div>
       </section>
 
+      <!-- 今日目标：复习数 / 目标，可调 -->
+      <section class="fcp-goal">
+        <div class="fcp-goal-head">
+          <span>{{ t("card.flashcard.goal", { n: state.goal }) }}</span>
+          <b>{{ todayCount }}<i>/{{ state.goal }}</i></b>
+        </div>
+        <span class="fcp-track"><i :style="{ width: `${Math.min(100, (todayCount / state.goal) * 100)}%` }" /></span>
+        <div class="fcp-step">
+          <button type="button" @click="state.goal = Math.max(5, state.goal - 5)">−5</button>
+          <button type="button" @click="state.goal = Math.min(200, state.goal + 5)">+5</button>
+        </div>
+      </section>
+
       <!-- 最近 14 天：绿色记对、浅色记错，高度是当天复习量 -->
       <p class="fcp-cap">{{ t("card.flashcard.chart") }}</p>
       <section class="fcp-chart" :aria-label="t('card.flashcard.chart')">
@@ -47,18 +60,27 @@
       </section>
 
       <div v-if="editing" class="fcp-editor">
+        <div class="fcp-filter">
+          <button
+            v-for="f in FILTERS"
+            :key="f"
+            type="button"
+            :class="{ 'is-on': filter === f }"
+            @click="filter = f"
+          >{{ t(`card.flashcard.filter.${f}`) }}</button>
+        </div>
         <form class="fcp-add" @submit.prevent="add">
           <input v-model="draft.front" class="fcp-in" :placeholder="t('card.flashcard.front')" />
           <input v-model="draft.back" class="fcp-in is-answer" :placeholder="t('card.flashcard.back')" />
           <GlassButton :icon="Plus" :label="t('card.flashcard.add')" :disabled="!canAdd" @click="add" />
         </form>
         <ul class="fcp-list">
-          <li v-for="item in state.items" :key="item.id" class="fcp-item">
+          <li v-for="item in shown" :key="item.id" class="fcp-item">
             <div class="fcp-fields">
               <input v-model="item.front" class="fcp-in" :placeholder="t('card.flashcard.front')" />
               <input v-model="item.back" class="fcp-in is-answer" :placeholder="t('card.flashcard.back')" />
             </div>
-            <span class="fcp-due">{{ dueLabel(item) }}</span>
+            <span class="fcp-due">{{ dueLabel(item) }}<i v-if="isMature(item)" class="fcp-mature" /></span>
             <GlassButton :icon="Trash2" :label="t('common.remove')" variant="danger" @click="remove(item.id)" />
           </li>
         </ul>
@@ -76,7 +98,7 @@ import { computed, reactive, ref } from "vue"
 import { GlassButton } from "@/ui/controls"
 import { Pencil, Plus, RotateCcw, Trash2 } from "lucide-vue-next"
 import { t } from "@/core/i18n"
-import { dueCount, dueLabel, flashOf, newItem, rateOf, recentDays, streakOf } from "./flashcard"
+import { dueCount, dueLabel, flashOf, isMature, newItem, rateOf, recentDays, streakOf } from "./flashcard"
 import FlashcardCard from "./FlashcardCard.vue"
 
 const props = defineProps<{ mode?: string; uid?: string }>()
@@ -92,6 +114,17 @@ const bar = (n: number) => {
   const max = Math.max(1, ...days.value.map((d) => d.easy + d.again))
   return n ? Math.max(3, Math.round((n / max) * 40)) : 2
 }
+
+const todayCount = computed(() => state.stats.easy + state.stats.again)
+
+/* 列表筛选：全部 / 待学 / 已掌握 */
+const FILTERS = ["all", "due", "mature"] as const
+const filter = ref<(typeof FILTERS)[number]>("all")
+const shown = computed(() => {
+  if (filter.value === "due") return state.items.filter((c) => c.due <= Date.now())
+  if (filter.value === "mature") return state.items.filter((c) => isMature(c))
+  return state.items
+})
 
 const editing = ref(false)
 const draft = reactive({ front: "", back: "" })
@@ -211,6 +244,87 @@ function reset() {
   background: color-mix(in srgb, var(--c-text) 8%, transparent);
 }
 
+.fcp-goal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fcp-goal-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--c-text-3);
+}
+.fcp-goal-head b {
+  font-size: 13px;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+.fcp-goal-head b i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--c-text-3);
+}
+.fcp-track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c-text) 10%, transparent);
+  overflow: hidden;
+}
+.fcp-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fc-easy);
+  transition: width 0.25s ease;
+}
+.fcp-step {
+  display: flex;
+  gap: 6px;
+}
+.fcp-step button {
+  flex: 1 1 0;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text-3);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+.fcp-step button:hover {
+  color: var(--c-text);
+  background: color-mix(in srgb, var(--c-text) 14%, transparent);
+}
+.fcp-filter {
+  display: flex;
+  gap: 4px;
+}
+.fcp-filter button {
+  flex: 1 1 0;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
+  color: var(--c-text-3);
+  font-size: 9.5px;
+  cursor: pointer;
+}
+.fcp-filter button.is-on {
+  background: color-mix(in srgb, var(--c-primary) 20%, transparent);
+  color: var(--c-text);
+}
+.fcp-mature {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--fc-easy);
+  vertical-align: middle;
+}
 .fcp-tools {
   display: flex;
   gap: 8px;

@@ -40,7 +40,9 @@
         </button>
       </div>
       </div>
-      <button v-if="mode !== 'detail'" class="fc-open" type="button" :aria-label="t('card.flashcard.open')" @click.stop="openDetail" />
+      <button v-if="mode !== 'detail'" class="fc-open" type="button" :aria-label="t('card.flashcard.open')" @click.stop="openDetail">
+        <Maximize2 :size="11" :stroke-width="2.2" />
+      </button>
     </template>
   </div>
 </template>
@@ -51,6 +53,7 @@
  * 松手越过阈值就飞出去，下一张顺势落位；轻点翻面。四档评分按钮与思源闪卡一致。
  */
 import { computed, onMounted, ref, watch, watchEffect } from "vue"
+import { Maximize2 } from "lucide-vue-next"
 import { requestDetail, setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 import { dueCount, flashOf, queueOf, rate, type Grade } from "./flashcard"
@@ -316,25 +319,31 @@ watchEffect(() => setCaption(uid, t("card.flashcard.caption", { n: due.value }))
 }
 
 /* 明细入口：一个小圆点，平时很淡，悬停才亮 */
+/* 明细入口：右下角一颗 22px 的圆钮，好点也不挡牌 */
 .fc-open {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 14px;
-  height: 14px;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c-text) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-surface-solid) 60%, transparent);
+  background: color-mix(in srgb, var(--c-surface-solid) 90%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--c-border) 70%, transparent),
+    var(--c-shadow);
+  color: var(--c-text-3);
   cursor: pointer;
   transition:
-    background 0.16s ease,
+    color 0.16s ease,
     transform 0.16s ease;
 }
 .fc-open:hover {
-  background: var(--c-text);
-  transform: scale(1.25);
+  color: var(--c-text);
+  transform: scale(1.08);
 }
 
 .fc-empty {

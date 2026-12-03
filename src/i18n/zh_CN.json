@@ -716,5 +716,9 @@
     "card.flashcard.kpiToday":  "今日复习",
     "card.flashcard.kpiStreak":  "连续天数",
     "card.flashcard.kpiWeek":  "7 日留存",
-    "card.flashcard.chart":  "最近 14 天复习量"
+    "card.flashcard.chart":  "最近 14 天复习量",
+    "card.flashcard.goal":  "今日目标 {n} 张",
+    "card.flashcard.filter.all":  "全部",
+    "card.flashcard.filter.due":  "待学",
+    "card.flashcard.filter.mature":  "已掌握"
 }

@@ -30,6 +30,8 @@ interface FlashState {
   stats: FlashStats
   /** 每天的成绩（只留最近 120 天）：连续天数、7 日留存、mini 柱状图都从这里算 */
   history: Record<string, { easy: number; again: number }>
+  /** 每日复习目标（张），详情里可调 */
+  goal: number
 }
 
 const MIN = 60_000
@@ -42,10 +44,11 @@ const today = () => {
 }
 
 export function flashOf(uid: string): FlashState {
-  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 }, history: {} })
+  const state = stateOf<FlashState>(uid, { items: [], stats: { day: today(), easy: 0, again: 0 }, history: {}, goal: 20 })
   if (!state.items.length) state.items = seed()
   if (!state.stats) state.stats = { day: today(), easy: 0, again: 0 }
   if (!state.history) state.history = {}
+  if (!state.goal) state.goal = 20
   /* 跨天：昨天的成绩不算今天的 */
   if (state.stats.day !== today()) state.stats = { day: today(), easy: 0, again: 0 }
   return state
@@ -117,6 +120,8 @@ export function rate(state: FlashState, item: FlashItem, g: Grade) {
 }
 
 export const dueCount = (state: FlashState) => state.items.filter((c) => c.due <= Date.now()).length
+/** 已掌握：间隔 ≥ 21 天（Anki 的老卡门槛） */
+export const isMature = (item: FlashItem) => item.ivl >= 21
 /** 连续学习天数：从今天往前数，哪天没复习就断 */
 export function streakOf(state: FlashState) {
   let n = 0
