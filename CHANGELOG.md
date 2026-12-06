@@ -1,5 +1,22 @@
 # Changelog
 
+## v2.1.10 — 回归体系分层，CI 由红转绿
+
+### 回归
+
+- **闪卡回归跟上 3.9 接口**：`shot-flashcard` 还在 mock 旧的 `riff` 接口（`getRiffDecks` / `getRiffDueCards` / `==高亮==`），
+  而卡片从 2.1.6 起走 `queryCards → getRenderModel → getBlockDOM`，喂不到数据 → 评按钮永不出现 → 每次 30 s 超时。
+  现已换成新接口样本，断言「牌与四档都渲染 → 打分后牌飞走 → 详情里也有牌」。
+- **每次 push 只跑冒烟**：新增 `pnpm check:smoke`（桌面挂载 + 22 张卡渲染出非空内容 + 零运行时报错，约 20 秒），
+  CI 的 browser job 改跑它；20 条像素级深度回归保留为 `pnpm check:browser`，发版前手动跑。
+- **真机审计从 CI 链里摘出**：`check-detail-panes` 要连本机思源（`127.0.0.1:6806`）与 Edge，在 runner 上永远跑不通，
+  现独立为 `pnpm check:panes`。
+- **截图不再堆积**：CI 失败截图只留 2 天（原 90 天），历史 artifact 已清空；本地 `docs/screens/` 删掉 14 张早期卡片截图。
+
+### 文档
+
+- README / ROADMAP / ARCHITECTURE / DESIGN 对齐当前回归分工与实际卡片数（22 张）。
+
 ## v2.1.9 — 修掉「点不动」与 dock 报错
 
 ### 修复

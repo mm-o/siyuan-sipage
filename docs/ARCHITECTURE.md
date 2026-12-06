@@ -132,8 +132,10 @@ src/styles/index.css     设计令牌、共享控件、设置骨架、整理模�
 ## 构建与验证
 
 ```bash
-pnpm check          # 类型/未用符号、分层、断点、i18n 键、构建、产物完整性
-pnpm check:browser  # 独立验证页与 6 组浏览器回归
+pnpm check         # 类型/未用符号、分层、断点、i18n 键、构建、产物完整性
+pnpm check:smoke   # CI 冒烟：桌面挂载 + 22 张卡渲染出内容、零运行时报错（约 20 秒）
+pnpm check:browser # 20 条深度回归（像素级断言与截图），发版前手动跑
+pnpm check:panes   # 真机详情审计：本机开思源（127.0.0.1:6806）+ Edge 才能跑
 ```
 
 `pnpm dev` 监听输出到 `.env` 指定工作空间的插件目录；未配置时输出 `dev-dist-plugin/`，避免覆盖验证页源码。`pnpm build` 固定输出 `dist/` 和 `package.zip`；验证页输出 `dev-dist/`，不会混入插件。

@@ -73,7 +73,7 @@ Click **＋** in the top-right tool group (or right-click the desk → Add card)
 
 ![Arrange mode](https://745201.xyz/siyuan-sipage/2.0/03-arrange.webp)
 
-## The 20 cards
+## The 22 cards
 
 In each figure below, the top row shows the same card at small / medium / large sizes, and the lower part is the detail sheet.
 
@@ -283,10 +283,12 @@ pnpm build           # dist/ and package.zip
 pnpm dev             # watch build into the plugin directory from .env
 pnpm dev:reload      # build, copy and ask SiYuan to reload the UI
 pnpm check           # types / unused symbols / layering / breakpoints / i18n / artifacts
-pnpm check:browser   # build the isolated verification page and run browser regressions
+pnpm check:smoke     # what CI runs on every push: desk mounts, all 22 cards render, zero runtime errors
+pnpm check:browser   # 20 deep pixel-level regressions, run before a release
+pnpm check:panes     # real-SiYuan detail audit, needs SiYuan on 127.0.0.1:6806 and Edge
 ```
 
-Layout: `src/core` (state, images, registry, agenda and diary models), `src/cards` (the 20 cards), `src/ui` (desk shell, settings, controls), `src/embed` (document embedding), `src/styles` (single global stylesheet).
+Layout: `src/core` (state, images, registry, agenda and diary models), `src/cards` (the 22 cards), `src/ui` (desk shell, settings, controls), `src/embed` (document embedding), `src/styles` (single global stylesheet).
 
 ## Releasing and the bazaar
 

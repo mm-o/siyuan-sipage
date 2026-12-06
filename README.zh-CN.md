@@ -83,7 +83,7 @@ pnpm build            # 产出 dist/（plugin.json、index.js、index.css）
 
 ![整理模式](https://745201.xyz/siyuan-sipage/2.0/03-arrange.webp)
 
-## 20 种卡片
+## 22 种卡片
 
 下列图示中，上半部分为同一张卡片在小、中、大三档尺寸下的显示效果，下半部分为点击卡片后的详情弹窗。
 
@@ -305,10 +305,12 @@ pnpm build           # 产出 dist/ 与 package.zip
 pnpm dev             # 监听构建到 .env 中配置的思源插件目录
 pnpm dev:reload      # 构建、复制并请求思源重载 UI
 pnpm check           # 类型 / 未用符号 / 分层 / 断点 / 中英词条 / 产物检查
-pnpm check:browser   # 构建独立验证页并跑浏览器回归
+pnpm check:smoke     # CI 每次 push 跑的那条：桌面挂载、22 张卡渲染出内容、零运行时报错
+pnpm check:browser   # 20 条像素级深度回归，发版前手动跑
+pnpm check:panes     # 真机详情审计，需本机开思源（127.0.0.1:6806）与 Edge
 ```
 
-目录结构：`src/core`（状态、取图、注册表、日程与日记模型）、`src/cards`（20 张卡）、`src/ui`（桌面壳、设置、控件）、`src/embed`（文档内嵌）、`src/styles`（唯一全局样式）。
+目录结构：`src/core`（状态、取图、注册表、日程与日记模型）、`src/cards`（22 张卡）、`src/ui`（桌面壳、设置、控件）、`src/embed`（文档内嵌）、`src/styles`（唯一全局样式）。
 
 ## 发版与提交集市
 

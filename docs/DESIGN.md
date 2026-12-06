@@ -140,10 +140,11 @@ FLIP 开启 280ms、关闭 220ms，减少动效时直接切换。钉住去掉背
 
 ```bash
 pnpm check
-pnpm check:browser
+pnpm check:smoke   # 每次 push 在 CI 跑的那条冒烟
+pnpm check:browser # 20 条深度回归，发版前手动跑
 ```
 
-浏览器脚本以实际断言检查当前 UI、16 张卡片、整理交互和时钟生命周期。截图和报告放在 `docs/screens/`，使用固定示例数据，不修改真实思源桌面。真实宿主验证项目见 `tools/verify/README.md`。
+浏览器脚本以实际断言检查当前 UI：22 张卡片、拖拽整理、材质/无障碍、各卡详情与时钟生命周期。截图和报告放在 `docs/screens/`（不入库），使用固定示例数据，不修改真实思源桌面。真实宿主验证项目见 `tools/verify/README.md`。
 
 ## 层级
 

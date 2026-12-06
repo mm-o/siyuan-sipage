@@ -18,7 +18,7 @@
 | 单文件入口 | 662.4 KB（gzip 217.1 KB） | 无分包 |
 | 词条 | 679 条 × 2 语言 | `common.*` / `card.*` / `ui.*` / `core.*` / `embed.*` |
 | 工程护栏 | 类型 / 分层 / 断点 / 词条 / **全局样式命名** / 产物 / 集市规范 | `pnpm check` 一条命令全跑 |
-| 浏览器回归 | 19 个 `tools/verify/shot-*.mjs` | 含 `shot-quicknote.mjs`、`shot-quicksearch.mjs`、`shot-migration.mjs`、`shot-settings-layout.mjs`，`pnpm check:browser` 串跑 |
+| 浏览器回归 | 20 个 mock 脚本 + 1 条真机审计 | 每次 push 只跑 `pnpm check:smoke`（桌面挂载 + 22 张卡非空渲染）；`pnpm check:browser` 串跑 20 条像素级深度回归（发版前手动），`pnpm check:panes` 需开思源跑真机详情审计 |
 
 现有 19 张卡（含快速搜索 / 条件文档）：`clock` 时钟、`calendar` 日历、`weather` 天气、`daily` 日记、`quicknote` 快速记录、
 `memo` 日程备忘、`countdown` 倒数日、`heatmap` 写作热力图、`pomodoro` 番茄钟、`docstats` 文档统计、
@@ -214,7 +214,7 @@
 - [x] 习惯打卡卡（1.4.0 落地，1.5.0 对齐 iTab：概览 + 颜色进度条 + 计数型 + 换色 / 目标类型编辑）—— **已完成**
 - [ ] 子文档卡、便签卡（按 A 档清单，逐张独立发布）
 - [ ] ~~收藏文档卡~~ —— 与「快捷打开」重复，不单独做
-- [x] 截图回归纳入护栏：CI 里装 Chromium 并跑 `pnpm check:browser`（18 个脚本，含中英 × 亮暗）—— **已完成**
+- [x] 截图回归纳入护栏：CI 里装 Chromium，每次 push 跑 `pnpm check:smoke`（桌面挂载 + 22 张卡渲染出内容 + 零运行时报错，约 20 秒）；20 条像素级深度回归改为发版前 `pnpm check:browser` 手动跑，真机详情审计走 `pnpm check:panes` —— **已完成**
 - [x] 新卡 checklist 写进 `docs/ARCHITECTURE.md`，与分层守卫一起生效 —— **已完成**
 
 验收：截图基线可复现；新加一张卡只需按 checklist 走一遍，不再需要临时决策。工作量：M。
