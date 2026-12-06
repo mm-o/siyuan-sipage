@@ -1,5 +1,28 @@
 # Changelog
 
+## v2.1.9 — 修掉「点不动」与 dock 报错
+
+### 修复
+
+- **3.9 上插件自我重启，导致点击全部失效**：思源 3.9 把「插件的 petal 数据变了」默认当成
+  「重载这个插件」——销毁实例再 new 一个。本插件每次交互都会写盘，于是约十秒一圈地自我重启，
+  页签里的 Vue 与点击回调全握在已销毁的实例上，再点就是 `code 410 Plugin lifecycle has ended`，
+  设置面板同样点不动（刷新窗口又能改，因为那一刻正好落在新实例的存活窗口里）。
+  覆写 `onDataChanged` 接管该钩子：写盘只写盘，实例不再被换掉。
+- **写盘收窄为「谁变写谁」**：原来任意一处状态变化都会重写 wallpaper / desk / appearance /
+  weather / countdown / habits / cardState 七份文件（也是启动后一轮补写的来源），
+  现在只写变化的那一个 key，顺带少了六份无谓的数据变更广播。
+
+### 移除
+
+- **侧栏 dock 入口**：`addDock` 的参数形状不对（3.9 要 `{ config: { icon, title, hotkey, index, size, position } }`），
+  一直抛 `Cannot read properties of undefined (reading 'index')` 并被 try/catch 吞成一条 warn，
+  dock 按钮从未真正生成过。桌面入口统一为页签：顶栏按钮 / 命令面板 / 已打开的页签。
+
+### 杂项
+
+- `.gitignore` 忽略本地临时件 `.tmp-rel`（安装副本备份、思源状态快照）。
+
 ## v2.1.8 — 无障碍回归修绿
 
 - 弹窗栏材质带 `!important` 后，`prefers-reduced-transparency: reduce` / `prefers-contrast: more`

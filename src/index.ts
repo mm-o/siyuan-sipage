@@ -21,11 +21,10 @@ export default class SiPagePlugin extends Plugin {
       save: (key, value) => this.saveData(key, value),
     })
 
-    /* 先把"类型"同步注册好：页签、侧栏、顶栏、命令。
+    /* 先把"类型"同步注册好：页签、顶栏、命令。
        思源恢复页签发生在启动早期，晚注册会被标成「此页签的插件暂不可用」。 */
     this.addIcons(SIPAGE_ICON)
     this.registerTab()
-    this.registerDock()
     this.addTopBar({
       icon: "iconSiPage",
       title: t("ui.app.title"),
@@ -48,7 +47,6 @@ export default class SiPagePlugin extends Plugin {
     startCardObserver()
   }
 
-
   /** 页签类型：同步注册（思源恢复页签要用） */
   private registerTab() {
     this.addTab({
@@ -70,35 +68,6 @@ export default class SiPagePlugin extends Plugin {
     })
   }
 
-  /** 侧栏 dock：思源原生支持固定 / 取消固定 */
-  private registerDock() {
-    try {
-      ;(this as any).addDock?.({
-        type: TAB_TYPE,
-        icon: "iconSiPage",
-        title: t("ui.app.title"),
-        hotkeys: [],
-        index: 0,
-        init(this: any) {
-          const el: HTMLElement = this.element
-          if (!el) return
-          el.classList.add("desk-tab-root")
-          const app: App = createApp(DeskShell)
-          app.mount(el)
-          this.__sipageDockApp = app
-        },
-        destroy(this: any) {
-          try {
-            this.__sipageDockApp?.unmount()
-          } catch {}
-          this.__sipageDockApp = undefined
-        },
-      })
-    } catch (error) {
-      console.warn("[siyuan-sipage] dock 注册失败（不影响页签）", error) // i18n-keep
-    }
-  }
-
   /** 固定到页签栏：思源 Tab 自带 pin()，固定状态会随布局保存 */
   private pinDeskTab() {
     this.openDeskTab()
@@ -114,6 +83,12 @@ export default class SiPagePlugin extends Plugin {
   onunload() {
     stopCardObserver()
   }
+
+  /* 状态一变我们就会写 petal，思源随即广播「本插件数据变了」；
+     没覆写 onDataChanged 时它会当成「该重载插件」——销毁这个实例、再 new 一个，
+     于是页签里的 Vue、点击回调全成了已销毁实例，下一步就是 code 410「Plugin lifecycle has ended」。
+     数据本来就在内存里，重载毫无收益：接管这个钩子，写盘只写盘。 */
+  onDataChanged() {}
 
   /** 打开页签；已开着就聚焦 */
   private openDeskTab() {

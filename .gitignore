@@ -9,6 +9,8 @@ dev-dist-plugin
 package.zip
 .env
 tmp
+# 本地临时件：安装副本备份、思源状态快照
+.tmp-rel
 
 # 验证脚本（Playwright）输出
 docs/screens

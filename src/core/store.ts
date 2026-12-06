@@ -706,19 +706,26 @@ export async function bootStore(cardIds: readonly string[] = []) {
   ready = true
 }
 
-/* ── 保存：状态一变就防抖写盘 ──
+/* ── 保存：哪块状态变了就只写它自己那一个文件 ──
+ * 一次改动只落一个 petal 文件，别把七份状态整盘重写一遍。
  * wallpaper 只写 value（地址），resolved 是运行时下载的 data URL，几百 KB，
  * 写进存储既慢又会撑爆配额，所以永远不落盘，重启后按 value 重新取。 */
-function persistAll() {
-  const { type, value, source, blur, mask } = wallpaper
-  save(LS.wallpaper, { type, value, source, blur, mask })
-  save(LS.desk, desk)
-  save(LS.appearance, appearance)
-  save(LS.weather, weather)
-  save(LS.countdown, countdown)
-  save(LS.habits, habits)
-  save(LS.cardState, cardStates)
-}
+const PERSISTED: [object, string, () => unknown][] = [
+  [
+    wallpaper,
+    LS.wallpaper,
+    () => {
+      const { type, value, source, blur, mask } = wallpaper
+      return { type, value, source, blur, mask }
+    },
+  ],
+  [desk, LS.desk, () => desk],
+  [appearance, LS.appearance, () => appearance],
+  [weather, LS.weather, () => weather],
+  [countdown, LS.countdown, () => countdown],
+  [habits, LS.habits, () => habits],
+  [cardStates, LS.cardState, () => cardStates],
+]
 
-watch([wallpaper, appearance, desk, weather, countdown, habits, cardStates], persistAll, { deep: true })
+for (const [source, key, snapshot] of PERSISTED) watch(source, () => save(key, snapshot()), { deep: true })
 watch([appearance, wallpaper], applyAppearanceVars, { deep: true, immediate: true })
