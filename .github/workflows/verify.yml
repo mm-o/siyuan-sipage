@@ -24,7 +24,7 @@ jobs:
       - run: pnpm check
 
   browser:
-    name: 浏览器回归（12+1 个脚本）
+    name: 浏览器冒烟（桌面挂载 + 22 张卡）
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,11 +36,13 @@ jobs:
       - run: pnpm install --frozen-lockfile --config.confirmModulesPurge=false
       # CI 没有系统 Edge：装 Playwright 自带 Chromium（与 playwright-core 同版本），browser.mjs 会自动回退到它
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check:browser
+      # 每次 push 只跑冒烟；21 条像素级深度回归按需手动：pnpm check:browser
+      - run: pnpm check:smoke
       - name: 失败时留存截图
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: screens
           path: docs/screens
+          retention-days: 2
           if-no-files-found: ignore
