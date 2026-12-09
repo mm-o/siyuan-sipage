@@ -6,9 +6,7 @@
   min-height: 0;
 }
 
-:is([data-card="condition"][data-view="detail"]) .cd-col.is-left {
-  flex: 0 0 210px;
-}
+:is([data-card="condition"][data-view="detail"]) .cd-col.is-left { flex: 0 0 210px; }
 
 :is([data-card="condition"][data-view="detail"]) .cd-sub {
   margin: 0;

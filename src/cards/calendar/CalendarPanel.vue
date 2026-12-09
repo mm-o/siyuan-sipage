@@ -38,23 +38,24 @@
           class="cal-grid-wrap"
           :month="monthKey"
           :selected="selectedKey"
+          :week-begin="weekBegin"
           @update:month="onMonth"
           @pick="onPick"
         >
           <template #default="{ cell }">
             <span class="cal-cell-day">{{ cell.day }}</span>
-            <span class="cal-cell-lunar">{{ lunarOf[cell.key] || "" }}</span>
-            <i v-if="dotsOf[cell.key]?.length" class="cal-dots" aria-hidden="true">
-              <b v-for="(dot, i) in dotsOf[cell.key]" :key="i" class="cal-dot" :class="`is-${dot}`" />
+            <span class="cal-cell-lunar" :class="{ 'is-fest': cellMeta(cell.key).isFestival }">{{ cellMeta(cell.key).lunar }}</span>
+            <i v-if="dayDots(cell.key).length" class="cal-dots" aria-hidden="true">
+              <b v-for="(dot, i) in dayDots(cell.key)" :key="i" class="cal-dot" :class="`is-${dot}`" />
             </i>
           </template>
         </CalendarGrid>
       </section>
 
-      <!-- 右：这一天的日程 + 日记（日程与备忘卡同一份数据，日记与日记卡同一份取数） -->
+      <!-- 右：这一天的日程 + 日记 + 习惯（统一三段微容器） -->
       <aside class="cal-agenda desk-pane is-right">
-        <section class="desk-block">
-          <header class="desk-block-head">
+        <section class="desk-block cal-sec cal-sec-agenda">
+          <header class="desk-block-head cal-sec-head">
             <b>{{ t("card.calendar.agenda") }}</b>
             <span class="desk-badge" :class="{ 'is-on': openOnDay > 0 }">{{ openOnDay }}/{{ dayItems.length }}</span>
             <span class="desk-block-grow" />
@@ -73,7 +74,7 @@
               <span v-if="item.time" class="mm-time">{{ item.time }}</span>
               <span class="mm-text">{{ item.text }}</span>
             </li>
-            <li v-if="!dayItems.length" class="desk-empty is-tight"><EmptyArt /><span>{{ t("card.calendar.dayEmpty") }}</span></li>
+            <li v-if="!dayItems.length" class="cal-empty-line">{{ t("card.calendar.dayEmpty") }}</li>
           </ul>
 
           <form class="desk-form-row" @submit.prevent="addToDay">
@@ -82,23 +83,23 @@
           </form>
         </section>
 
-        <section class="desk-block cal-day-diary">
-          <header class="desk-block-head">
+        <section class="desk-block cal-sec cal-day-diary">
+          <header class="desk-block-head cal-sec-head">
             <b>{{ t("card.calendar.diary") }}</b>
-            <span v-if="diary">· {{ t("common.words", { n: diary.words }) }}</span>
+            <span v-if="diary" class="desk-badge">{{ t("common.words", { n: diary.words }) }}</span>
             <span class="desk-block-grow" />
-            <GlassButton text :icon="NotebookPen" :label="diary ? t('common.open') : t('common.writeDay')" @click="diary ? openDiary() : createDiary()" />
+            <GlassButton v-if="diary" :icon="NotebookPen" :label="t('common.open')" @click="openDiary" />
           </header>
           <div v-if="diary" class="cal-diary-body">
             <ProtyleView :id="diary.id" />
           </div>
-          <div v-else class="desk-empty is-tight">
-            <EmptyArt />
-            <span>{{ onToday ? t("card.calendar.todayNotWritten") : t("common.dayNoDiary") }}</span>
+          <div v-else class="cal-diary-empty">
+            <span class="cal-empty-line">{{ onToday ? t("card.calendar.todayNotWritten") : t("common.dayNoDiary") }}</span>
             <GlassButton text :icon="NotebookPen" :label="t('common.writeDay')" @click="createDiary" />
           </div>
         </section>
-        <HabitToday />
+
+        <HabitToday class="cal-sec cal-sec-habit" />
       </aside>
     </div>
   </div>
@@ -112,14 +113,14 @@
  * 日程与备忘是同一份数据（`core/agenda`），右栏勾选、新增立刻反映到桌面卡片和备忘详情；
  * 写日记只是可选出口（默认关、只对今天），失败只提示，不动本地条目。
  */
-import { EmptyArt, GlassButton, GlassField, GlassSelect, Segmented, toast } from "@/ui/controls"
+import { GlassButton, GlassField, GlassSelect, Segmented, toast } from "@/ui/controls"
 import ProtyleView from "@/ui/ProtyleView.vue"
 import HabitToday from "@/ui/HabitToday.vue"
 import { computed, ref, watch } from "vue"
 import CalendarGrid from "@/ui/CalendarGrid.vue"
 import { ChevronLeft, ChevronRight, NotebookPen, Plus } from "lucide-vue-next"
-import { EarthBranch, SolarDay, SolarMonth, SolarYear, Zodiac } from "tyme4ts"
-import { keyDate, addItem, dateKey, dayDots, itemsOf, todayKey, toggleItem  } from "@/core/agenda"
+import { EarthBranch, SolarDay, SolarYear, Zodiac } from "tyme4ts"
+import { keyDate, addItem, dateKey, dayDots, itemsOf, todayKey, toggleItem } from "@/core/agenda"
 import { ensureDaily, loadDaily, previewOf, type DailyPreview } from "@/core/dailyNote"
 import { openDoc } from "@/core/quickdocs"
 import { focus as focusDate, setFocusDate } from "@/core/store"
@@ -127,24 +128,21 @@ import { t, weekdayFull, weekdayShort } from "@/core/i18n"
 import { calendarOf } from "./calendar"
 import "./CalendarPanel.css"
 
-/* 月格：交给共享 CalendarGrid；这里只把"这一格显示什么"算出来 */
+/* 月格：唯一真源交给共享 CalendarGrid，这里只按 cell.key 提供农历副标题（带缓存，跨年跨月零遗漏） */
 const monthKey = computed(() => `${viewYear.value}-${String(viewMonth.value + 1).padStart(2, "0")}-01`)
-const lunarOf = computed<Record<string, string>>(() => {
-  const out: Record<string, string> = {}
-  for (const cell of cells.value) out[dateKey(cell.date)] = cell.lunar
-  return out
-})
+const cellMetaCache = new Map<string, { lunar: string; isFestival: boolean }>()
 
-const dotsOf = computed<Record<string, string[]>>(() => {
-  const out: Record<string, string[]> = {}
-  for (const cell of cells.value) if (cell.dots.length) out[dateKey(cell.date)] = cell.dots
-  return out
-})
+function cellMeta(key: string): { lunar: string; isFestival: boolean } {
+  const hit = cellMetaCache.get(key)
+  if (hit) return hit
+  const info = lunarLabel(keyDate(key))
+  const res = { lunar: info.text, isFestival: info.isFestival }
+  cellMetaCache.set(key, res)
+  return res
+}
 
 function onMonth(key: string) {
-  const d = keyDate(key)
-  viewYear.value = d.getFullYear()
-  viewMonth.value = d.getMonth()
+  picked(keyDate(key))
 }
 
 function onPick(key: string) {
@@ -236,11 +234,16 @@ const festivalChoices = computed(() => [
 ])
 const festivalIndex = computed(() => new Map(festivals.value.map((item) => [item.key, item.name])))
 
+/** 切年/切月时钳制日号到目标月最大天数，避免 1/31 → 2 月或 2/29 → 平年溢出跳月 */
+function clampDate(year: number, month: number, day: number): Date {
+  const maxDay = new Date(year, month + 1, 0).getDate()
+  return new Date(year, month, Math.min(day, maxDay))
+}
+
 const viewYear = computed({
   get: () => currentYear.value,
   set: (year: number) => {
-    const next = new Date(selected.value)
-    next.setFullYear(year)
+    const next = clampDate(year, selected.value.getMonth(), selected.value.getDate())
     if (!Number.isNaN(next.getTime())) picked(next)
   },
 })
@@ -248,10 +251,7 @@ const viewYear = computed({
 const viewMonth = computed({
   get: () => currentMonth.value,
   set: (month: number) => {
-    const next = new Date(selected.value)
-    next.setDate(1)
-    next.setMonth(month)
-    picked(next)
+    picked(clampDate(selected.value.getFullYear(), month, selected.value.getDate()))
   },
 })
 
@@ -263,7 +263,7 @@ const viewFestival = computed({
     const year = Math.floor(item.key / 10000)
     const month = Math.floor(item.key / 100) % 100
     const day = item.key % 100
-    selected.value = new Date(year, month - 1, day, 12)
+    picked(new Date(year, month - 1, day))
   },
 })
 
@@ -272,10 +272,13 @@ function lunarLabel(date: Date): { text: string; isFestival: boolean } {
   const term = termDayOf(date)
   if (term.day === 1) return { text: term.name, isFestival: true }
 
-  const festival = festivalIndex.value.get(keyOf(date))
-  if (festival) return { text: festival, isFestival: true }
+  const solar = solarOf(date)
+  const lunar = solar.getLunarDay()
+  const festival = solar.getFestival()?.getName() || lunar.getFestival()?.getName() || ""
+  if (festival && NAV_FESTIVALS.includes(festival as (typeof NAV_FESTIVALS)[number])) {
+    return { text: festival, isFestival: true }
+  }
 
-  const lunar = solarOf(date).getLunarDay()
   return { text: lunar.getName() === "初一" ? lunar.getLunarMonth().getName() : lunar.getName(), isFestival: false } // i18n-keep
 }
 
@@ -299,31 +302,6 @@ function loadDiary() {
 watch(selectedKey, loadDiary, { immediate: true })
 const openOnDay = computed(() => dayItems.value.filter((item) => !item.done).length)
 const onToday = computed(() => selectedKey.value === todayKey())
-
-const cells = computed(() => {
-  const year = selected.value.getFullYear()
-  const month = selected.value.getMonth() + 1
-  return SolarMonth.fromYm(year, month)
-    .getWeeks(mondayFirst.value ? 1 : 0)
-    .flatMap((week) => week.getDays())
-    .map((solar) => {
-      const date = new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay())
-      const key = solar.getYear() * 10000 + solar.getMonth() * 100 + solar.getDay()
-      const label = lunarLabel(date)
-      return {
-        key,
-        date,
-        day: date.getDate(),
-        lunar: label.text,
-        dots: dayDots(dateKey(date)),
-        isFestival: label.isFestival,
-        isToday: key === keyOf(today),
-        isSelected: key === keyOf(selected.value),
-        isOther: solar.getMonth() !== month,
-        isWeekend: date.getDay() === 0 || date.getDay() === 6,
-      }
-    })
-})
 
 const detail = computed(() => {
   const date = selected.value

@@ -73,7 +73,7 @@
   white-space: nowrap;
 }
 :is([data-card="weather"][data-view="detail"]) .wx-main {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -83,6 +83,7 @@
   background-color: #184482;
   background-size: cover;
   background-position: center;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 :is([data-card="weather"][data-view="detail"]) .wx-main
@@ -116,7 +117,7 @@
   margin-left: auto;
 }
 :is([data-card="weather"][data-view="detail"]) .wx-main-state {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -256,7 +257,8 @@
 }
 /* ── 右：天气列表（iTab在 w-60 / bg-white-7 / p-4 pl-2）──── *//* 右侧地点栏：与日历/倒计日一致的双栏结构（统一令牌，不是浮层） */@container (max-width: 720px) {:is([data-card="weather"][data-view="detail"]) .wx-panel-inner {
     flex-direction: column;
-    overflow-y: auto;
+    overflow-x: hidden;
+  overflow-y: auto;
   }
 :is([data-card="weather"][data-view="detail"]) .wx-panel-inner
 

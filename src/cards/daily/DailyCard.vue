@@ -1,5 +1,5 @@
 <template>
-  <div class="dl-card">
+  <div class="dl-card desk-card-col">
     
 
     <!-- 正文就是思源渲染出来的那篇日记，只读、不拦点击（与快速记录卡共用 ui/DocPane） -->

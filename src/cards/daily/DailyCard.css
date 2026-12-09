@@ -1,46 +1,12 @@
-/* 由 DailyCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="daily"][data-view="card"]) */
-:is([data-card="daily"][data-view="card"]) .dl-card {
-  container-type: size;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(4px, 3cqh, 8px);
-  width: 100%;
-  height: 100%;
-  padding: clamp(10px, 7cqw, 18px);
-  min-height: 0;
-  color: var(--desk-text);
-}
-:is([data-card="daily"][data-view="card"]) .dl-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--desk-sp-2);
-  min-width: 0;
-}
-:is([data-card="daily"][data-view="card"]) .dl-title {
-  font-size: clamp(12px, 5.6cqh, 15px);
-  font-weight: var(--desk-fw-semibold);
-  white-space: nowrap;
-}
-:is([data-card="daily"][data-view="card"]) .dl-meta {
-  min-width: 0;
-  overflow: hidden;
-  font-size: clamp(10px, 4cqh, 11px);
-  color: var(--desk-text-3);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-/* 正文：思源渲染，卡片里只读——不吞点击，点卡仍开详情 */:is([data-card="daily"][data-view="card"]) .dl-body {
+/* 日记卡样式：根容器复用 .desk-card-col，只保留本卡正文与空态规则 */
+:is([data-card="daily"][data-view="card"]) .dl-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
   pointer-events: none;
   font-size: clamp(11px, 4.4cqh, 13px);
 }
+
 :is([data-card="daily"][data-view="card"]) .dl-empty {
   flex: 0 0 auto;
-}
-@container (max-width: 120px) {:is([data-card="daily"][data-view="card"]) .dl-meta {
-    display: none;
-  }
 }

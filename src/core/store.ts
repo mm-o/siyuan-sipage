@@ -35,13 +35,26 @@ const LS = {
 
 let driver: StorageDriver | null = null
 let ready = false
+let deskPaused = false
+let deskDirty = false
 const pending = new Map<string, number>()
+const lastWritten = new Map<string, string>()
 
 export function useStorage(d: StorageDriver | null) {
   driver = d
 }
 
-async function read<T extends object>(key: string, fallback: T): Promise<T> {  let saved: unknown
+/** 拖拽/缩放期间暂停 desk 写盘，松手后一次性落盘，避免拖动过程中频繁 IO */
+export function setDeskSavingPaused(paused: boolean) {
+  deskPaused = paused
+  if (!paused && deskDirty) {
+    deskDirty = false
+    save(LS.desk, deskSnapshot())
+  }
+}
+
+async function read<T extends object>(key: string, fallback: T): Promise<T> {
+  let saved: unknown
   try {
     saved = await driver?.load(key)
   } catch {
@@ -53,13 +66,20 @@ async function read<T extends object>(key: string, fallback: T): Promise<T> {  l
 
 function save(key: string, value: unknown) {
   if (!driver || !ready) return
+  if (key === LS.desk && deskPaused) {
+    deskDirty = true
+    return
+  }
   const timer = pending.get(key)
   if (timer) window.clearTimeout(timer)
   pending.set(
     key,
     window.setTimeout(() => {
       pending.delete(key)
-      void driver?.save(key, JSON.parse(JSON.stringify(value)))
+      const json = JSON.stringify(value)
+      if (lastWritten.get(key) === json) return
+      lastWritten.set(key, json)
+      void driver?.save(key, JSON.parse(json))
     }, 150),
   )
 }
@@ -323,8 +343,8 @@ export const PANEL_TOOLS = "@tools"
 
 export const desk: DeskState = (G.__sipageDesk ||= reactive<DeskState>({ cards: [] }))
 
-/* 新卡默认尺寸：与桌面现有卡片一致（6×6） */
-const ADD_W = 6
+/* 新卡兜底尺寸（8×6 黄金比例，与整行 h=6 模数对齐） */
+const ADD_W = 8
 const ADD_H = 6
 
 let seq = 0
@@ -335,10 +355,35 @@ function pushCard(cardId: string, w = ADD_W, h = ADD_H) {
   desk.cards.push({ uid: `${cardId}-${Date.now().toString(36)}-${(seq++).toString(36)}`, cardId, w, h, x: 0, y: 0 })
 }
 
-export function addToDesk(cardId: string) {
-  /* 添加卡片与「一键整理」共用同一套摆放：插入后交给 flowDesk 找空位 */
-  pushCard(cardId)
-  flowDesk(desk.cols ?? 0)
+/** 持久化快照：只落盘 cards 与 known，排除纯运行期的 cols 避免视口变化触发无谓写盘 */
+const deskSnapshot = () => ({ cards: desk.cards, known: desk.known })
+
+/** 运行期当前列数（不落盘） */
+let runtimeCols = 0
+export function setRuntimeCols(cols: number) {
+  if (cols > 0) runtimeCols = cols
+}
+
+export function addToDesk(cardId: string, dims?: { w: number; h: number }) {
+  addBatchToDesk([{ cardId, dims }])
+}
+
+/** 批量添加多张卡片，按视觉顺序只执行一次自动整理 */
+export function addBatchToDesk(items: ReadonlyArray<{ cardId: string; dims?: { w: number; h: number } }>): number {
+  if (!items.length) return 0
+  const uids = items.map((item) => {
+    pushCard(item.cardId, item.dims?.w ?? ADD_W, item.dims?.h ?? ADD_H)
+    return desk.cards[desk.cards.length - 1].uid
+  })
+  flowDesk(runtimeCols || desk.cols || 24, uids)
+  return uids.length
+}
+
+/** 清空桌面所有普通卡片（保留顶部时钟与工具组） */
+export function clearDeskCards(): number {
+  const uids = desk.cards.filter((c) => !c.cardId.startsWith("@")).map((c) => c.uid)
+  for (const uid of uids) removeFromDesk(uid)
+  return uids.length
 }
 
 /**
@@ -363,8 +408,21 @@ export function adoptNewCards(ids: readonly string[]) {
     fresh.push(desk.cards[desk.cards.length - 1])
   }
   if (added) desk.known = [...known]
-  /* 只摆新来的那张，已摆好的位置一律不动 */
-  placeNewCards(fresh, desk.cols ?? 0)
+  if (!fresh.length) return
+  /* 只摆新来的那几张，已摆好的位置一律不动 */
+  const cols = runtimeCols || desk.cols || 24
+  const clock = desk.cards.find((c) => c.cardId === PANEL_CLOCK)
+  const top = (clock ? clock.y + clock.h : 0) + 1
+  const freshSet = new Set(fresh.map((c) => c.uid))
+  const placed: DeskRect[] = desk.cards
+    .filter((c) => !c.cardId.startsWith("@") && !freshSet.has(c.uid) && c.x >= 0 && c.y >= 0)
+    .map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h }))
+  for (const card of fresh) {
+    const slot = findFreeSlot(placed, cols, top, card.w, card.h)
+    card.x = slot.x
+    card.y = slot.y
+    placed.push(slot)
+  }
 }
 
 /** 某张卡当前在桌面上有几个实例 */
@@ -386,12 +444,12 @@ export function renameCard(uid: string, label: string) {
   if (card) card.label = label.trim().slice(0, 24)
 }
 
-/** 改尺寸（格）：只钳制范围，不做任何避让（自由摆放） */
-export function setDeskDims(uid: string, w: number, h: number) {
+/** 改尺寸（格）：按卡片自身上限钳制，不做任何避让（自由摆放） */
+export function setDeskDims(uid: string, w: number, h: number, maxW = 20, maxH = 20) {
   const card = desk.cards.find((c) => c.uid === uid)
   if (!card) return
-  card.w = Math.max(1, Math.min(16, Math.round(w)))
-  card.h = Math.max(1, Math.min(16, Math.round(h)))
+  card.w = Math.max(1, Math.min(maxW, Math.round(w)))
+  card.h = Math.max(1, Math.min(maxH, Math.round(h)))
 }
 
 export function resetDesk() {
@@ -399,6 +457,13 @@ export function resetDesk() {
 }
 
 /* ── 几何：纯函数，输入只有「卡片 + 视口宽 + 目标单格」 ── */
+export interface DeskRect {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
 interface DeskGrid {
   cols: number
   rows: number
@@ -407,11 +472,98 @@ interface DeskGrid {
   height: number
 }
 
-export function computeGrid(cards: CardInstance[], viewport: number, cell = DEFAULT_CELL): DeskGrid {
+/** 仅由视口宽与目标单格算列数与单格像素（O(1) 纯函数） */
+export function computeCols(viewport: number, cell = DEFAULT_CELL): { cols: number; unit: number } {
   const target = Math.min(CELL_MAX, Math.max(CELL_MIN, cell))
   const cols = viewport > 0 ? Math.max(1, Math.round(viewport / target)) : 1
   const unit = viewport > 0 ? viewport / cols : target
-  const rows = cards.reduce((m, c) => Math.max(m, c.y + c.h), 1)
+  return { cols, unit }
+}
+
+const rectsOverlap = (x: number, y: number, w: number, h: number, o: DeskRect) =>
+  x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h
+
+/**
+ * 唯一二维无碰撞寻位引擎（projectDeskLayout / placeNewCards / flowDesk 共用）：
+ *   - 卡片四周留 1 格呼吸间距，绝不重叠；
+ *   - 窄视口（w >= cols）安全钳制到 x = 0，并设置行上限，绝不死循环。
+ */
+function findFreeSlot(placed: readonly DeskRect[], cols: number, top: number, rawW: number, h: number, fromX = 0): DeskRect {
+  const w = Math.max(1, Math.min(rawW, Math.max(1, cols)))
+  const padSide = cols - w >= 2 ? 1 : 0
+  const startX = padSide
+  const endX = Math.max(startX, cols - w - padSide)
+  const isFree = (x: number, y: number) => !placed.some((p) => rectsOverlap(x - 1, y - 1, w + 2, h + 2, p))
+
+  for (let y = Math.max(0, top); y < top + 500; y++) {
+    const x0 = y === top ? Math.max(startX, fromX) : startX
+    for (let x = x0; x <= endX; x++) {
+      if (isFree(x, y)) return { x, y, w, h }
+    }
+  }
+  const bottom = placed.reduce((m, p) => Math.max(m, p.y + p.h), top)
+  return { x: startX, y: bottom + 1, w, h }
+}
+
+/**
+ * 视口无碰撞投影（纯函数，不修改持久坐标 desk.cards）：
+ *   - 界内卡片 100% 原样保留用户手动坐标；
+ *   - 视口变窄（如打开侧边栏）导致越界的卡片，仅在视图层无碰撞折行到下方空位；
+ *   - 视口恢复（关闭侧边栏）时自动 100% 精准还原，绝不覆盖坐标、绝不重叠。
+ */
+export function projectDeskLayout(cards: readonly CardInstance[], cols: number): Map<string, DeskRect> {
+  const out = new Map<string, DeskRect>()
+  if (cols <= 0) {
+    for (const c of cards) out.set(c.uid, { x: c.x, y: c.y, w: c.w, h: c.h })
+    return out
+  }
+
+  let clockBottom = 0
+  for (const c of cards) {
+    if (!c.cardId.startsWith("@")) continue
+    const x = c.auto
+      ? c.cardId === PANEL_CLOCK
+        ? Math.max(0, Math.floor((cols - c.w) / 2))
+        : Math.max(0, cols - c.w - 1)
+      : Math.max(0, Math.min(c.x, Math.max(0, cols - c.w)))
+    const y = c.auto ? 1 : Math.max(0, c.y)
+    out.set(c.uid, { x, y, w: c.w, h: c.h })
+    if (c.cardId === PANEL_CLOCK) clockBottom = y + c.h
+  }
+
+  const placed: DeskRect[] = []
+  const overflow: CardInstance[] = []
+  for (const c of cards) {
+    if (c.cardId.startsWith("@")) continue
+    if (c.x >= 0 && c.x + c.w <= cols) {
+      const rect = { x: c.x, y: Math.max(0, c.y), w: c.w, h: c.h }
+      out.set(c.uid, rect)
+      placed.push(rect)
+    } else {
+      overflow.push(c)
+    }
+  }
+
+  if (!overflow.length) return out
+
+  /* 越界卡片按原顺序（先上后下、先左后右）无碰撞折行到下方空位 */
+  overflow.sort((a, b) => a.y - b.y || a.x - b.x)
+  const top = clockBottom + 1
+  for (const c of overflow) {
+    const slot = findFreeSlot(placed, cols, top, c.w, c.h)
+    out.set(c.uid, slot)
+    placed.push(slot)
+  }
+
+  return out
+}
+
+export function computeGrid(cards: CardInstance[], viewport: number, cell = DEFAULT_CELL, projected?: Map<string, DeskRect>): DeskGrid {
+  const { cols, unit } = computeCols(viewport, cell)
+  const rows = cards.reduce((m, c) => {
+    const r = projected?.get(c.uid) ?? c
+    return Math.max(m, r.y + r.h)
+  }, 1)
   return { cols, rows, unit, width: viewport, height: rows * unit }
 }
 
@@ -420,7 +572,7 @@ export function computeGrid(cards: CardInstance[], viewport: number, cell = DEFA
 /** 默认版式：用户调好的布局（坐标为细分后格子），面板位置自动 */
 const SEED: [string, number, number, number, number][] = [
   ["clock", 6, 6, 11, 20],
-  ["calendar", 4, 2, 2, 6],
+  ["calendar", 8, 4, 2, 6],
   ["english", 8, 6, 18, 20],
   ["yiyan", 10, 6, 13, 6],
   ["shici", 8, 6, 31, 6],
@@ -460,49 +612,36 @@ function seedDefaultDesk() {
 
 /** 按当前列数摆放「自动」面板：时钟居中、工具组最右（幂等，随时可调） */
 /**
- * 一键整理 / 自动补位（对齐 iTab 的 findFitPosition）。
- *
- * 规则：
- *   时钟那一块下方留 1 格，卡片从这里开始，逐行逐列找第一个空矩形；
- *   卡片横向 / 纵向各留 1 格间距；左边留 1 格、右边留 1 格；
- *   小卡片自然填补空隙，视觉始终补满；卡片尺寸保持不变。
+ * 一键整理 / 添加卡片自动整理（严格按顺序流式排布）：
+ *   - 既有卡片按视觉阅读顺序（先上后下、同行先左后右）保持相对次序，不按面积乱排；
+ *   - 传入 `tailUids` 时，对应新卡固定排在末尾；
+ *   - 游标单调推进（优先接在前一张右侧，放不下则换到下一可用行），不回头乱插前面小缝；
+ *   - 卡片四周留 1 格呼吸间距、左右留 1 格边距，绝不重叠。
  */
-export function flowDesk(cols: number) {
+export function flowDesk(cols: number, tailUids: readonly string[] = []) {
   if (cols <= 0) return
   alignPanels(cols, true)
-  const cards = desk.cards.filter((c) => !c.cardId.startsWith("@")).sort((a, b) => b.w * b.h - a.w * a.h)
-  for (const card of cards) card.x = card.y = -1
-  placeOnDesk(cards, cols)
-}
+  const tailSet = new Set(tailUids)
+  const existing = desk.cards
+    .filter((c) => !c.cardId.startsWith("@") && !tailSet.has(c.uid))
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+  const tails = desk.cards.filter((c) => !c.cardId.startsWith("@") && tailSet.has(c.uid))
+  const ordered = [...existing, ...tails]
+  if (!ordered.length) return
 
-/** 只给这几张新卡找位置：其他卡原地不动，用户摆好的布局不会被顶掉 */
-function placeNewCards(fresh: CardInstance[], cols: number) {
-  if (cols <= 0 || !fresh.length) return
-  for (const card of fresh) card.x = card.y = -1
-  placeOnDesk(fresh, cols)
-}
-
-function placeOnDesk(cards: CardInstance[], cols: number) {
-  if (!cards.length) return
   const clock = desk.cards.find((c) => c.cardId === PANEL_CLOCK)
   const top = (clock ? clock.y + clock.h : 0) + 1
-  const overlap = (x: number, y: number, w: number, h: number, o: { x: number; y: number; w: number; h: number }) =>
-    x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h
-  /* 四周各扩 1 格仍不重叠 → 卡片间至少留 1 格；只看已落位（x ≥ 0）的卡 */
-  const free = (x: number, y: number, w: number, h: number) =>
-    !desk.cards.some((c) => !c.cardId.startsWith("@") && c.x >= 0 && c.y >= 0 && overlap(x - 1, y - 1, w + 2, h + 2, c))
+  const placed: DeskRect[] = []
+  let cursorY = top
+  let cursorX = 1
 
-  for (const card of cards) {
-    const w = Math.min(card.w, cols - 1)
-    outer: for (let y = top; ; y++) {
-      for (let x = 1; x <= cols - w; x++) {
-        if (free(x, y, w, card.h)) {
-          card.x = x
-          card.y = y
-          break outer
-        }
-      }
-    }
+  for (const card of ordered) {
+    const slot = findFreeSlot(placed, cols, cursorY, card.w, card.h, cursorX)
+    card.x = slot.x
+    card.y = slot.y
+    placed.push(slot)
+    cursorY = slot.y
+    cursorX = slot.x + slot.w + 1
   }
 }
 
@@ -715,11 +854,11 @@ const PERSISTED: [object, string, () => unknown][] = [
     wallpaper,
     LS.wallpaper,
     () => {
-      const { type, value, source, blur, mask } = wallpaper
-      return { type, value, source, blur, mask }
+      const { type, value, source, blur, mask, scope } = wallpaper
+      return { type, value, source, blur, mask, scope }
     },
   ],
-  [desk, LS.desk, () => desk],
+  [desk, LS.desk, deskSnapshot],
   [appearance, LS.appearance, () => appearance],
   [weather, LS.weather, () => weather],
   [countdown, LS.countdown, () => countdown],

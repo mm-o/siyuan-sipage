@@ -1,9 +1,6 @@
 <template>
-  <div class="mm-card">
-    <div class="mm-body">
-      
-
-      <ul ref="list" class="mm-list desk-seq">
+  <div class="mm-card desk-card-col">
+    <ul ref="list" class="mm-list desk-list-reset desk-seq">
         <template v-for="row in rows" :key="row.key">
           <li v-if="row.kind === 'head'" class="mm-sec" @click.stop="openGroup(row.group)">
             <span>{{ row.text }}</span>
@@ -28,7 +25,6 @@
       <form v-if="showInput" class="mm-add" @submit.prevent="submit">
         <GlassField v-model="draft" class="mm-input" :label="t('card.memo.newTodayLabel')" :placeholder="t('card.memo.newTodayPlaceholder')" />
       </form>
-    </div>
   </div>
 </template>
 

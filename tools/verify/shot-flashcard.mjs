@@ -66,8 +66,8 @@ await frame.locator('.fc-btn[data-g="good"]').click()
 await page.waitForTimeout(400)
 await frame.screenshot({ path: path.join(out, 'flashcard-swipe.png') })
 
-/* 小圆钮打开详情，详情里也应该有牌与四档 */
-await frame.locator('.fc-open').click({ force: true })
+/* 点击卡片下方标题打开详情，详情里也应该有牌与四档 */
+await page.locator('.desk-item-caption[data-uid="fc"]').click()
 await page.waitForSelector('.desk-sheet', { timeout: 8000 })
 await page.waitForTimeout(900)
 await page.locator('.desk-sheet').screenshot({ path: path.join(out, 'flashcard-panel.png') })

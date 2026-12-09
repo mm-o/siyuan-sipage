@@ -30,15 +30,14 @@
 }
 
 /* ── 详情：左「最近搜索」 + 右「输入 + 范围 + 结果」 ── */
-[data-card="quicksearch"] .qs-panel {
+[data-card="quicksearch"] .qsp {
   display: flex;
   height: 100%;
   min-height: 0;
 }
 
-[data-card="quicksearch"] .qsp-col.is-left {
-  flex: 0 0 200px;
-}
+[data-card="quicksearch"] .qsp-col.is-left { flex: 0 0 210px; }
+[data-card="quicksearch"] .qsp-main { flex: 1 1 0; }
 
 [data-card="quicksearch"] .qsp-sub {
   margin: 0;

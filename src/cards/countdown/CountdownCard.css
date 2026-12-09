@@ -1,12 +1,4 @@
-/* 由 CountdownCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="countdown"][data-view="card"]) */
-/* 根节点只负责布局，表面由父卡框统一提供；照片主事件保留自己的内容背景。 */:is([data-card="countdown"][data-view="card"]) .cd-card {
-  container-type: size;
-  position: relative;
-  height: 100%;
-  min-height: 0;
-  color: var(--desk-text);
-  overflow: hidden;
-}
+/* 倒数日卡样式：复用 .desk-card-bleed / .desk-ellipsis / .desk-num，由 [data-layout] 驱动排布 */
 :is([data-card="countdown"][data-view="card"]) .cd-body {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
@@ -14,20 +6,43 @@
   height: 100%;
   min-height: 0;
 }
-/* ── 主事件块 ─────────────────────────────────────────── */:is([data-card="countdown"][data-view="card"]) .cd-hero {
+
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="split-h"] .cd-body:not(.no-rows) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  column-gap: clamp(6px, 2.4cqw, 14px);
+}
+
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="split-v"] .cd-body:not(.no-rows) {
+  grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+/* 主事件块 */
+:is([data-card="countdown"][data-view="card"]) .cd-hero {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: clamp(2px, 1.4cqh, 8px);
   min-height: 0;
   padding: clamp(10px, 6cqh, 22px) clamp(12px, 5cqw, 20px);
-  border-radius: 0;
   color: #fff;
   background-color: #0f172a;
   background-size: cover;
   background-position: center;
   overflow: hidden;
 }
+
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="strip"] .cd-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title date" "days date";
+  align-content: center;
+  column-gap: clamp(8px, 3cqw, 20px);
+}
+
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="strip"] .cd-hero-title { grid-area: title; }
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="strip"] .cd-hero-days { grid-area: days; }
+:is([data-card="countdown"][data-view="card"]) .cd-card[data-layout="strip"] .cd-hero-date { grid-area: date; align-self: center; text-align: right; }
+
 :is([data-card="countdown"][data-view="card"]) .cd-hero-title {
   display: flex;
   align-items: baseline;
@@ -35,16 +50,15 @@
   margin: 0;
   font-size: var(--desk-fs-card-title);
   font-weight: var(--desk-fw-semibold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-hero-prefix {
   font-size: var(--desk-fs-card-meta);
   font-weight: 400;
   color: rgb(255 255 255 / 80%);
 }
-/* 大数字：按卡片高度缩放，上限只在这里给 */:is([data-card="countdown"][data-view="card"]) .cd-hero-days {
+
+:is([data-card="countdown"][data-view="card"]) .cd-hero-days {
   display: flex;
   align-items: baseline;
   gap: var(--desk-sp-0);
@@ -52,33 +66,36 @@
   line-height: 1;
   white-space: nowrap;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-hero-days b {
-  font-size: clamp(24px, 26cqh, 92px);
+  font-size: clamp(24px, 24cqmin, 84px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-hero-days em {
   margin-left: var(--desk-sp-0);
   font-size: var(--desk-fs-card-meta);
   font-style: normal;
   color: rgb(255 255 255 / 84%);
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-hero-date {
   margin: 0;
   font-size: var(--desk-fs-card-meta);
   color: rgb(255 255 255 / 72%);
 }
-/* ── 列表行 ───────────────────────────────────────────── */:is([data-card="countdown"][data-view="card"]) .cd-rows {
+
+/* 列表行 */
+:is([data-card="countdown"][data-view="card"]) .cd-rows {
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
   gap: clamp(3px, 1.4cqh, 8px);
-  margin: 0;
-  /* 行不贴死卡片边：白的只在这里露一圈，和iTab卡片里的行一致 */
   padding: 0 clamp(4px, 2cqw, 10px) clamp(4px, 2cqh, 10px);
   min-height: 0;
-  list-style: none;
   overflow: hidden;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row {
   display: flex;
   align-items: center;
@@ -87,6 +104,7 @@
   padding: clamp(4px, 1.6cqh, 10px) clamp(6px, 2.4cqw, 12px);
   overflow: hidden;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-tile {
   flex: none;
   display: grid;
@@ -95,6 +113,7 @@
   height: clamp(20px, 12cqh, 40px);
   border-radius: var(--desk-r-control);
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-main {
   flex: 1 1 auto;
   min-width: 0;
@@ -102,18 +121,17 @@
   flex-direction: column;
   gap: 1px;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-title {
   font-size: clamp(11px, 5.6cqh, 18px);
   font-weight: var(--desk-fw-semibold);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-date {
   font-size: var(--desk-fs-card-sub);
   color: var(--desk-text-3);
-  white-space: nowrap;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-days {
   flex: none;
   display: flex;
@@ -121,16 +139,19 @@
   gap: var(--desk-sp-0);
   white-space: nowrap;
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-days b {
   font-size: clamp(14px, 7.4cqh, 28px);
   font-weight: var(--desk-fw-semibold);
 }
+
 :is([data-card="countdown"][data-view="card"]) .cd-row-days em {
   font-size: var(--desk-fs-card-sub);
   font-style: normal;
   color: var(--desk-text-3);
 }
-/* ── 空状态 ───────────────────────────────────────────── */:is([data-card="countdown"][data-view="card"]) .cd-empty {
+
+:is([data-card="countdown"][data-view="card"]) .cd-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -140,54 +161,6 @@
   text-align: center;
   color: var(--desk-text-2);
 }
-:is([data-card="countdown"][data-view="card"]) .cd-empty p {
-  margin: 0;
-  font-size: clamp(11px, 5.6cqh, 18px);
-}
-:is([data-card="countdown"][data-view="card"]) .cd-empty-hint {
-  color: var(--desk-text-3);
-  font-size: var(--desk-fs-card-sub);
-}
-/* ── 尺寸版式 ─────────────────────────────────────────── *//* 极小区：只留标题 + 数字，垂直居中 */:is([data-card="countdown"][data-view="card"]) .is-mini .cd-hero {
-  justify-content: center;
-}
-/* 2x1：主事件横排（标题在上、数字在下，右侧日期） */:is([data-card="countdown"][data-view="card"]) .is-wide:not(.is-big) .cd-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title date"
-    "days  date";
-  align-content: center;
-  column-gap: clamp(8px, 3cqw, 20px);
-}
-:is([data-card="countdown"][data-view="card"]) .is-wide:not(.is-big) .cd-hero-title {
-  grid-area: title;
-}
-:is([data-card="countdown"][data-view="card"]) .is-wide:not(.is-big) .cd-hero-days {
-  grid-area: days;
-}
-:is([data-card="countdown"][data-view="card"]) .is-wide:not(.is-big) .cd-hero-date {
-  grid-area: date;
-  align-self: center;
-  text-align: right;
-}
-/* 4x2：左主事件、右 3 行 */:is([data-card="countdown"][data-view="card"]) .is-wide.is-big .cd-body {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: clamp(6px, 2.4cqw, 14px);
-}
-/* 没有更多事件时，主事件铺满整张卡（不留白右半） */:is([data-card="countdown"][data-view="card"]) .cd-body.no-rows {
-  grid-template-columns: minmax(0, 1fr);
-}
-/* 竖卡：主事件在上、5 行在下 */:is([data-card="countdown"][data-view="card"]) .is-tall .cd-body {
-  grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr);
-}
-/* ── 按实际像素再降档 ─────────────────────────────────── *//* 尺寸档只说明「几格」，像素大小由桌面上的卡片数决定：6~7 张卡时单格只有 ~70px，
-   2x2 实际 152×152 —— 再塞两行列表会把标题和数字挤重叠，所以小块只留主事件（等于 1x1 的信息量）。 */@container (max-width: 260px) or (max-height: 260px) {/* 窄卡或矮卡：列表收起，网格收成一列，主事件铺满（不留白右半） */:is([data-card="countdown"][data-view="card"]) .cd-body {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr);
-  }
-:is([data-card="countdown"][data-view="card"]) .cd-rows {
-    display: none;
-  }
-}
+
+:is([data-card="countdown"][data-view="card"]) .cd-empty p { margin: 0; font-size: clamp(11px, 5.6cqh, 18px); }
+:is([data-card="countdown"][data-view="card"]) .cd-empty-hint { color: var(--desk-text-3); font-size: var(--desk-fs-card-sub); }

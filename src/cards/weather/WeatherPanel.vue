@@ -2,7 +2,7 @@
   <div class="wx-panel desk-seq">
     <div class="wx-panel-inner desk-seq">
       <!-- 左：天气（结构对齐 iTab 的 Content.vue：头 → 大温度 → 指标 → 天气状况 → 7日） -->
-      <section class="wx-main desk-pane is-left" :style="{ backgroundImage: sky }">
+      <section class="wx-main desk-pane is-left on-photo" :style="{ backgroundImage: sky }">
         <header class="wx-head">
           <p class="wx-main-place">
             <span v-if="place?.admin" class="wx-main-region">{{ place.admin }} · </span>{{ place?.name }}

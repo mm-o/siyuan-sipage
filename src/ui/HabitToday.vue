@@ -1,11 +1,11 @@
 <template>
   <!-- 今日打卡：日历详情右侧复用，和日程 / 日记同一套 .desk-block 结构 -->
   <section class="desk-block hb-today">
-    <header class="desk-block-head">
+    <header class="desk-block-head hb-today-head">
       <b>{{ t("card.habit.name") }}</b>
       <span class="desk-badge" :class="{ 'is-on': done < total }">{{ done }}/{{ total }}</span>
       <span class="desk-block-grow" />
-      <GlassButton text :icon="Settings2" :label="t('card.habit.manage')" @click="requestDetail('habit')" />
+      <GlassButton :icon="Settings2" :label="t('card.habit.manage')" @click="requestDetail('habit')" />
     </header>
 
     <ul class="desk-block-list mm-scroll">
@@ -54,20 +54,31 @@ const meta = (habit: Habit) =>
 </script>
 
 <style scoped>
+.hb-today-head {
+  min-height: 28px;
+  align-items: center;
+}
+
 .hb-today-row {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
   width: 100%;
-  padding: 4px 0;
+  padding: 5px 6px;
   border: 0;
+  border-radius: var(--c-radius-sm, 8px);
   background: transparent;
   color: var(--desk-text-2);
   font: inherit;
   font-size: var(--desk-fs-sm);
   text-align: left;
   cursor: pointer;
+  transition: background var(--desk-dur-fast) var(--desk-ease);
+}
+
+.hb-today-row:hover {
+  background: color-mix(in srgb, var(--c-text) 6%, transparent);
 }
 
 .hb-today-row.is-done {

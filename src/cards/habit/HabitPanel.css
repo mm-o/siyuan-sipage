@@ -16,7 +16,7 @@
 
 :is([data-card="habit"][data-view="detail"]) .hb-col { flex: 0 0 210px; }
 :is([data-card="habit"][data-view="detail"]) .hb-main {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   gap: var(--desk-sp-1);
 }
 

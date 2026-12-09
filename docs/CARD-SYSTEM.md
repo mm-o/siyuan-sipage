@@ -79,8 +79,8 @@ export interface CardSpec {
   readonly component: Component
   readonly detail?: Component
   readonly detailSize?: { width: string; height: string }
-  /** 尺寸 */
-  readonly constrain?: { step?: number; min?: number; max?: number }
+  /** 尺寸与版式契约（presets 阶梯预设 / grid 单元步长 / free 自由流式） */
+  readonly sizing: CardSizing
   /** 行为声明（必须能机器验证，见 §7） */
   readonly states?: readonly ("empty" | "loading" | "error")[] // 默认 ["empty"]
   readonly writable?: boolean                // 能在卡里改数据
@@ -340,8 +340,10 @@ export function useCardLifecycle(spec: CardSpec, opts: { heavy?: boolean }) {
 
 | 类 | 用于 | 提供什么 |
 | --- | --- | --- |
-| `desk-card-col` | **内容卡**：日记 / 快速记录 / 备忘 / 快速搜索 / 条件文档 / 番茄钟 | `container-type`、纵向 flex、整格尺寸、`--c-pad` 内边距、`--c-gap` 间距、正文色 |
-| `desk-card-bleed` | **出血卡**：时钟 / 天气 / 图文四张 / 日历 / 倒数日 / 热力图 / 思源块 / 快捷方式 / 快捷打开 / 最近文档 | 只负责 `container-type` 与整格尺寸；内边距与间距由各卡自己声明（照片类的背景层必须保持 `absolute`，不要给它挂布局类） |
+| `desk-card-col` | **内容卡**：日记 / 快速记录 / 备忘 / 快速搜索 / 条件文档 / 习惯打卡 | `container-type`、纵向 flex、整格尺寸、`--c-pad` 内边距、`--c-gap` 间距、正文色 |
+| `desk-card-bleed` | **出血卡**：时钟 / 天气 / 日历 / 番茄钟 / 倒数日 / 热力图 / 文档统计 / 思源块 | `container-type`、整格尺寸、`overflow: hidden`；内边距与间距由各卡自行控制（图文三卡使用 `PhotoCardShell.vue` + `.desk-photo-card`） |
+
+配套公共工具类：`.desk-ellipsis`（单行省略）、`.desk-num`（等宽数字）、`.desk-list-reset`（列表重置）。版式切换统一由 `CardFrame` 输出的 `data-layout` + `props.layout` 驱动，非当前档位的重型子模块使用 `v-if` 按需挂载。
 
 ### 7.2 四个插槽（按顺序，都可选）
 

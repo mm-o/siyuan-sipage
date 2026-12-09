@@ -17,7 +17,7 @@ const CSS = path.resolve(process.cwd(), 'src/styles/index.css')
 
 /** 历史遗留：短期保留，改样式时顺手迁到 desk- 前缀，并从这张表里删掉 */
 const LEGACY = new Set([
-  'cd-cat-chip', 'cd-chip', 'cd-nav-btn', 'chip', 'chips', 'db-block', 'doc-list',
+  'cd-cat-chip', 'cd-chip', 'cd-nav-btn', 'chip', 'chips', 'db-block',
   'frame', 'gb', 'gb-text', 'gs-arrow', 'gs-knob', 'gs-trigger', 'gs-value', 'gs-wrap',
   'lib-row', 'mm-row', 'mm-scroll', 'qp-item', 'rc-cell', 'sc-col', 'seg', 'seg-item',
   'source', 'tools', 'wx-hit', 'wx-hits', 'wx-loc', 'wx-loc-pick',

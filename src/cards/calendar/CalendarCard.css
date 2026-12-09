@@ -1,98 +1,224 @@
-/* 由 CalendarCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="calendar"][data-view="card"]) */
+/* 由 CalendarCard.vue 外置；作用域 :is([data-card="calendar"][data-view="card"])
+ * 盒模型与等宽数字复用 .desk-card-bleed / .desk-num；版式由 [data-layout="..."] 驱动。 */
 :is([data-card="calendar"][data-view="card"]) .cal-root {
-  container-type: size;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--c-gap);
+  gap: clamp(6px, 4cqmin, 14px);
+  padding: clamp(6px, 5cqmin, 14px);
+}
+
+/* ── 共用文字元素 ───────────────────────────────────────── */
+:is([data-card="calendar"][data-view="card"]) .cal-num-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-num {
+  font-size: clamp(22px, 34cqmin, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-num.wk5,
+:is([data-card="calendar"][data-view="card"]) .cal-num.wk6,
+:is([data-card="calendar"][data-view="card"]) .cal-bar-num.wk5,
+:is([data-card="calendar"][data-view="card"]) .cal-bar-num.wk6 {
+  color: var(--desk-danger);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-lunar {
+  font-size: clamp(10px, 9.5cqmin, 15px);
+  color: var(--desk-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-week {
+  font-size: clamp(10px, 8.8cqmin, 14px);
+  color: var(--desk-text-2);
+  white-space: nowrap;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  padding: 1px 3px;
+  font-size: clamp(9px, 7.5cqmin, 12px);
+  font-style: normal;
+  line-height: 1.1;
+  color: #fff;
+  border-radius: 4px;
+  background: var(--desk-danger);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-agenda {
+  font-size: clamp(9px, 7.8cqmin, 13px);
+  color: var(--desk-accent);
+  white-space: nowrap;
+}
+
+/* ── 1. micro（2×2）：极简大日号 + 右上角日程点 ────────── */
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="micro"] {
+  padding: 4px;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-micro {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  color: var(--desk-text);
-  font-variant-numeric: tabular-nums;
 }
-/* 今日格 */:is([data-card="calendar"][data-view="card"]) .cal-day {
-  position: relative;
+
+:is([data-card="calendar"][data-view="card"]) .cal-micro .cal-num {
+  font-size: clamp(22px, 52cqmin, 42px);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--desk-accent);
+}
+
+/* ── 2. compact（4×4）：今日信息居中 ───────────────────── */
+:is([data-card="calendar"][data-view="card"]) .cal-day {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.15em;
-  flex: 0 0 auto;
-  line-height: 1.1;
+  gap: clamp(2px, 2.2cqmin, 6px);
+  min-width: 0;
+  line-height: 1.15;
 }
-:is([data-card="calendar"][data-view="card"]) .cal-num {
-  font-size: 38cqmin;
+
+/* ── 3. strip（6×3）：横条左日号 + 右信息 ──────────────── */
+:is([data-card="calendar"][data-view="card"]) .cal-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 6cqw, 18px);
+  width: 100%;
+  min-width: 0;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-strip .cal-num {
+  font-size: clamp(28px, 48cqh, 54px);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-strip-info {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 2.5cqh, 5px);
+  min-width: 0;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-strip-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── 4. wide-month（8×4 / 12×6）：左今日 32% + 右月历 68% ── */
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="wide-month"] {
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(6px, 3cqw, 14px);
+  padding: clamp(6px, 4cqmin, 12px) clamp(8px, 4cqw, 14px);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="wide-month"] .cal-day {
+  flex: 0 0 31%;
+  max-width: 31%;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="wide-month"] .cal-num {
+  font-size: clamp(24px, min(32cqh, 15cqw), 56px);
+}
+
+/* ── 5. square-month（6×6 / 8×8）：上单行摘要 + 下月历 ─── */
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="square-month"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(4px, 2.5cqh, 8px);
+  padding: clamp(8px, 4.5cqmin, 14px);
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+  min-width: 0;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-bar-left {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(4px, 2cqw, 8px);
+  min-width: 0;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-bar-num {
+  font-size: clamp(16px, 11cqmin, 26px);
   font-weight: 700;
+  line-height: 1;
 }
-:is([data-card="calendar"][data-view="card"]) .cal-num.wk5,
-:is([data-card="calendar"][data-view="card"]) .cal-num.wk6 {
-  color: var(--desk-danger);
+
+/* ── 6. tall-month（4×8 / 6×12）：上今日区 + 下月历 ────── */
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="tall-month"] {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: clamp(6px, 3cqh, 12px);
+  padding: clamp(8px, 4.5cqmin, 14px);
 }
-:is([data-card="calendar"][data-view="card"]) .cal-num.wk6 {
-  font-weight: 400;
+
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="tall-month"] .cal-day {
+  flex: 0 0 auto;
+  padding-top: clamp(2px, 2cqh, 8px);
 }
-:is([data-card="calendar"][data-view="card"]) .cal-lunar {
-  font-size: 10cqmin;
-  color: var(--desk-text-2);
-  white-space: nowrap;
+
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="tall-month"] .cal-num {
+  font-size: clamp(26px, min(20cqh, 36cqw), 56px);
 }
-:is([data-card="calendar"][data-view="card"]) .cal-week {
-  font-size: 9cqmin;
-  color: var(--desk-text-2);
-  white-space: nowrap;
-}
-:is([data-card="calendar"][data-view="card"]) .cal-mark {
-  position: absolute;
-  right: -0.4em;
-  top: -0.4em;
-  padding: 0 0.15em;
-  font-size: 9cqmin;
-  font-style: normal;
-  color: #fff;
-  border-radius: 0.2em;
-  background: var(--desk-danger);
-}
-/* 今天还有几条没做：数字格最下面一行，小字，不抢日号 */:is([data-card="calendar"][data-view="card"]) .cal-agenda {
-  font-size: 8cqmin;
-  color: var(--desk-accent);
-  white-space: nowrap;
-}
-/* 月历：复用 ui/MiniCalendar，只给它一个字号（其余尺寸都是 em） */:is([data-card="calendar"][data-view="card"]) .cal-month {
-  display: none;
+
+/* ── 月历网格（正确作用于透传后的 .cal-month.cg）───────── */
+:is([data-card="calendar"][data-view="card"]) .cal-month {
   flex: 1 1 0;
   min-width: 0;
-  font-size: 5.2cqmin;
+  min-height: 0;
+  height: 100%;
+  font-size: clamp(9px, 5.2cqmin, 13px);
+  gap: 2px;
+  overflow: hidden;
 }
-@container (min-width: 200px) {:is([data-card="calendar"][data-view="card"]) .cal-day {
-    flex: 0 0 34%;
-    max-width: 34%;
-    gap: 0.1em;
-  }
-:is([data-card="calendar"][data-view="card"]) .cal-week {
-    font-size: 9cqmin;
-    color: var(--desk-text-2);
-  }
-:is([data-card="calendar"][data-view="card"]) .cal-month {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-  /* 月历铺满高度：行高按剩余空间均分，星期行不再被 aspect-ratio 顶出卡片 */
-  :is([data-card="calendar"][data-view="card"]) .cal-month .mc {
-    height: 100%;
-    min-height: 0;
-  }
-  :is([data-card="calendar"][data-view="card"]) .cal-month .mc-grid {
-    flex: 1 1 auto;
-    min-height: 0;
-    grid-auto-rows: minmax(0, 1fr);
-  }
-  :is([data-card="calendar"][data-view="card"]) .cal-month .mc-cell {
-    aspect-ratio: auto;
-    min-height: 0;
-  }
+
+:is([data-card="calendar"][data-view="card"]) .cal-root[data-layout="tall-month"] .cal-month {
+  /* 竖卡下不把日期格无限拉成瘦高长条，保持接近方格的比例 */
+  flex: 0 1 auto;
+  height: auto;
+  max-height: 62%;
+  aspect-ratio: 7 / 6.6;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-month .mc-week,
+:is([data-card="calendar"][data-view="card"]) .cal-month .mc-grid {
+  gap: 1px;
+}
+
+:is([data-card="calendar"][data-view="card"]) .cal-month .mc-cell {
+  border-radius: clamp(3px, 1.8cqmin, 6px);
 }

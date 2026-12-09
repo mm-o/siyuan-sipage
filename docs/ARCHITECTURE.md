@@ -11,8 +11,9 @@ src/index.ts             插件注册：存储、页签、顶栏、命令
 src/core/
   util.ts                共用底座：post()/sql() 内核出口、pad() 与正文块类型 BODY_TYPES
   i18n.ts                语言与词条出口：t() 是唯一的文案入口，语言在启动时定一次
-  card.ts                卡片契约：CardSpec / kind / skeleton / scope / placements / states / card()
-  registry.ts            17 种卡片的唯一装配点：每张卡一条 card({...})
+  card.ts                卡片契约：CardSpec / kind / skeleton / scope / placements / states / sizing / card()
+  sizing.ts              尺寸与版式引擎：三模态 CardSizing（presets / grid / free）、snapDims / stepDims / resolveLayout / defaultDims
+  registry.ts            22 种卡片的唯一装配点：每张卡一条 card({...})
   store.ts               状态与存储的唯一入口：桌面/壁纸/外观/领域数据/各卡状态、petal 读写、派生缓存、网格排版
   image.ts               图片清单、跨域代理、壁纸样式、图片收藏文件
   daily.ts               每日内容的共享序列、背景与翻页
@@ -22,12 +23,13 @@ src/core/
 src/ui/
   DeskShell.vue          画布、面板组装、整理入口、每卡一个详情弹窗与全屏宿主
   DeskClock.vue          桌面大时间：分钟刷新、日期、样式、生命周期
-  arrange.ts             指针/键盘移动缩放、fitDims 唯一尺寸约束
+  arrange.ts             指针/键盘移动缩放（统一走 core/sizing 的 snapDims / stepDims）
   shell.ts               外壳表：骨架 → 材质 / 滚动边界（加一套材质只改这里与令牌表）
+  PhotoCardShell.vue     图文内容卡公共外壳（english / yiyan / shici 共用背景、翻页与详情面板）
   observe.ts             全插件唯一的 ResizeObserver：卡片订阅，不自己 new
   visible.ts             卡片可见性：桌面按滚动位置算，卡片只读（useCardVisible）
   CardBoundary.vue       错误边界：单卡抛错只降级它自己（含重试）
-  CardFrame.vue          卡片外壳：读 shell.ts 派生材质、形状类、原生菜单、详情/全屏事件
+  CardFrame.vue          卡片外壳：读 shell.ts 派生材质、resolveLayout 输出 data-layout、原生菜单（含 presets 尺寸切档）、详情/全屏事件
   Sheet.vue              统一标题栏、弹层、钉住、顶栏拖动/四角缩放与 FLIP
   MiniCalendar.vue       可复用月格：月份切换 / 周首 / 今天 / 日程点，尺寸全用 em
   protyle.ts             Protyle 挂载：只读与就地编辑（含提示菜单出弹层）
@@ -83,15 +85,16 @@ src/styles/index.css     设计令牌、共享控件、设置骨架、整理模�
 桌面实例的 `x/y/w/h` 是唯一几何状态，单位为格。`computeGrid()` 仅依据可用宽度与 `appearance.cell` 计算列数与单格像素，手动移动不会触发避让重排。
 
 - 单格目标范围来自 `CELL_MIN/CELL_MAX`，默认 27px。
-- `registry.constrain` 定义 `step/min/max`；`arrange.fitDims()` 处理吸附与边界。
-- 快捷方式以 2 格、文档统计以 3 格为步长；日历、天气自由缩放。
-- 容器断点只使用 120/200/260/460/720px，`pnpm check:bp` 校验。
+- 卡片尺寸由 `registry.sizing`（`core/sizing.ts`）三模态契约唯一定义：`presets`（阶梯预设比例，如日历/天气/时钟/番茄钟/闪卡）、`grid`（单元步长拼接，如快捷方式 2×2、文档统计 3×3）、`free`（独立 `minW/minH` 自由拉伸，如列表与文档卡）。
+- 指针拖动、键盘 `Shift+方向键`、右键切档、卡片库预览与一键整理全部走 `snapDims()` / `stepDims()`；视口列数变化时走 `clampDeskToCols()` 保护用户手工排版不重排。
+- 版式结构由 `CardFrame` 调用纯函数 `resolveLayout(sizing, w, h)` 输出单一真源 `data-layout`（并透传 `layout` prop），重型子模块（如日历月历、天气预报、倒数日列表）按 `v-if` 懒挂载；字号/间距用 `clamp()` 平滑适配单格缩放。
+- 仍使用 `@container` 的卡片只允许 120/200/260/460/720px 五个刻度，`pnpm check:bp` 校验。
 - 一键整理大卡先放、小卡补缝：先把待排卡片全部抬到 `(-1,-1)` 再逐个落位（否则旧坐标会参与碰撞、把后面的卡挤下一行）；时钟下留 1 格，卡片四周各留 1 格。
 - 内嵌保留 `data-size` 标识，并解析为 `w/h` 传给组件。
 
 ## 状态与资源
 
-列表型卡片的布局由 `index.css` 的共享骨架承担（`desk-card-col/head/body/rows/row`、`desk-pane-col/main`、`desk-inline/stack`）；卡片 CSS 只写本卡独有的部分。
+列表型与出血型卡片的基础容器由 `index.css` 的共享原语承担（`desk-card-col/bleed/head/body/rows/row`、`desk-ellipsis`、`desk-num`、`desk-list-reset`、`desk-pane-col/main`、`desk-inline/stack`）；图文三卡共用 `ui/PhotoCardShell.vue`；卡片 CSS 只写本卡独有的部分。
 
 样式令牌只有两套：`--c-*`（颜色 / 面 / 字段 / 圆角 / 阴影）与 `--desk-*`（布局 / 字号 / 层级 / 动效）；卡片只允许引用 `--c-*`。
 

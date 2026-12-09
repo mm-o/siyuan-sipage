@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="bk-card">
+  <div class="bk-card desk-card-bleed">
     <div ref="host" class="bk-body db-block desk-seq" />
     <!-- 点击层：块预览只读，点哪儿都交给卡片去开详情 -->
     <div class="bk-hit" aria-hidden="true" />

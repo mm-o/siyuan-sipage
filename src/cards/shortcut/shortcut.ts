@@ -82,7 +82,7 @@ const GROUP_KEY: Record<ShortcutGroup, string> = {
   文档: "doc",
   视图: "view",
   数据: "data",
-  系统: "system",
+  系统: "sys",
 }
 // i18n-keep-end
 

@@ -1,17 +1,25 @@
 <template>
   <section class="lib desk-set-page">
-    <h2 class="desk-set-h2">{{ t('common.cardLibrary') }}</h2>
+    <div class="lib-head">
+      <h2 class="desk-set-h2">{{ t('common.cardLibrary') }}</h2>
+      <div class="lib-acts">
+        <GlassButton text :icon="Plus" :label="t('ui.lib.addAll')" :disabled="!missing.length" @click="addAll" />
+        <GlassButton text variant="danger" :icon="Trash2" :label="t('ui.lib.clearAll')" :disabled="!placedTotal" @click="clearAll" />
+      </div>
+    </div>
     <p class="desk-set-p">{{ t('ui.lib.intro') }}</p>
 
     <div v-for="group in groups" :key="group.key" class="lib-group">
       <h3 class="lib-group-title">{{ group.label }}</h3>
       <ul class="lib-list">
         <li v-for="def in group.cards" :key="def.id">
-          <button
+          <div
             class="lib-row"
             :class="{ 'is-active': def.id === selected }"
-            type="button"
+            role="button"
+            tabindex="0"
             @click="emit('select', def.id)"
+            @keydown.enter.space.prevent="emit('select', def.id)"
           >
             <span class="lib-icon"><component :is="def.icon" :size="16" :stroke-width="1.7" /></span>
             <span class="lib-main">
@@ -19,8 +27,12 @@
               <small>{{ def.desc }}</small>
             </span>
             <span v-if="def.writable" class="lib-write">{{ t('ui.lib.writable') }}</span>
-            <span v-if="countOnDesk(def.id)" class="lib-count desk-badge is-on">{{ countOnDesk(def.id) }}</span>
-          </button>
+            <span class="lib-step" @click.stop>
+              <GlassButton v-if="countOnDesk(def.id)" :icon="Minus" variant="danger" :label="t('common.remove')" @click="removeOne(def.id)" />
+              <span v-if="countOnDesk(def.id)" class="lib-count desk-badge is-on">{{ countOnDesk(def.id) }}</span>
+              <GlassButton :icon="Plus" :label="t('common.add')" @click="addToDesk(def.id, defaultDims(def.sizing))" />
+            </span>
+          </div>
         </li>
       </ul>
     </div>
@@ -31,16 +43,15 @@
 /**
  * 卡片库（设置第三栏的中间列表）
  *
- * 只负责「选哪张卡」：点一行 → 右侧栏显示预览、已放张数与添加/移除按钮，
- * 添加动作统一在右栏完成，列表本身不再塞两个按钮。
- *
- * 按 `category` 分组：分组顺序固定（registry 的 CARD_CATEGORIES），空分组不显示；
- * 「可写」标记来自 `writable`——能在卡片里直接动思源数据的那几张。
+ * 点行预览，行尾常驻 - / 数量 / + 步进器可连续增删，顶部一键添加未放卡片或清空桌面。
  */
 import { computed } from "vue"
+import { Minus, Plus, Trash2 } from "lucide-vue-next"
 import { CARD_CATEGORIES, CARDS } from "@/core/registry"
-import { countOnDesk } from "@/core/store"
+import { defaultDims } from "@/core/sizing"
+import { addBatchToDesk, addToDesk, clearDeskCards, countOnDesk, desk, removeFromDesk } from "@/core/store"
 import { t } from "@/core/i18n"
+import { GlassButton, toast } from "./controls"
 
 defineProps<{ selected: string }>()
 const emit = defineEmits<{ select: [string] }>()
@@ -50,9 +61,41 @@ const groups = computed(() =>
     .map((key) => ({ key, label: t(`ui.lib.group.${key}`), cards: CARDS.filter((c) => c.category === key) }))
     .filter((group) => group.cards.length > 0),
 )
+
+const placedTotal = computed(() => desk.cards.filter((c) => !c.cardId.startsWith("@")).length)
+const missing = computed(() => CARDS.filter((c) => countOnDesk(c.id) === 0))
+
+function removeOne(id: string) {
+  const hit = [...desk.cards].reverse().find((c) => c.cardId === id)
+  if (hit) removeFromDesk(hit.uid)
+}
+
+function addAll() {
+  const n = addBatchToDesk(missing.value.map((c) => ({ cardId: c.id, dims: defaultDims(c.sizing) })))
+  if (n) toast(t("ui.lib.batchAdded", { n }), 1800)
+}
+
+function clearAll() {
+  const n = clearDeskCards()
+  if (n) toast(t("ui.lib.batchRemoved", { n }), 1800)
+}
 </script>
 
 <style scoped>
+.lib-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--desk-sp-2);
+}
+
+.lib-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-sp-1h);
+  flex: none;
+}
+
 .lib-group + .lib-group {
   margin-top: var(--desk-sp-3);
 }
@@ -91,6 +134,7 @@ const groups = computed(() =>
   place-items: center;
   width: 28px;
   height: 28px;
+  flex: none;
   border-radius: var(--desk-r-sm);
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
   color: var(--desk-text-2);
@@ -130,9 +174,15 @@ const groups = computed(() =>
   line-height: 1.5;
 }
 
-.lib-count {
+.lib-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex: none;
 }
 
-/* 标题/说明与其它分区一致 */
+.lib-count {
+  min-width: 20px;
+  text-align: center;
+}
 </style>

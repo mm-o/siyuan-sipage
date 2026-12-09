@@ -8,6 +8,9 @@
  *   3. **定义里不放可翻译文本**：名字与说明一律走 `card.<id>.name` / `.desc`（过渡期保留可选字段）。
  */
 import type { Component } from "vue"
+import type { CardSizing } from "@/core/sizing"
+
+export type { CardPreset, CardSizing } from "@/core/sizing"
 
 /** 契约版本：字段改名/语义变化时递增，并配一个 codemod（见 CARD-SYSTEM.md §9.4） */
 export const CARD_SPEC_VERSION = 1 as const
@@ -49,13 +52,6 @@ export type CardState = "empty" | "loading" | "error"
 /** 尺寸标识：桌面壳按实际格数算出来（如 "4x2"、"12x6"），卡片据此切版式 */
 export type CardSize = `${number}x${number}`
 
-/** 尺寸约束：拖动、整理、补位都过同一套实现 */
-export interface CardConstrain {
-  step?: number
-  min?: number
-  max?: number
-}
-
 export interface CardSpec {
   /** 唯一 id：同时是内嵌属性值、i18n 前缀、目录与验证选择器 */
   readonly id: string
@@ -70,7 +66,8 @@ export interface CardSpec {
   readonly detail?: Component
   /** 详情弹层尺寸（只有三栏这类需要横向空间的卡才给） */
   readonly detailSize?: { readonly width: string; readonly height: string }
-  readonly constrain?: CardConstrain
+  /** 尺寸与版式契约（presets 阶梯预设 / grid 单元步长 / free 自由流式） */
+  readonly sizing: CardSizing
   /** 卡片的线性图标（对话框标题栏与卡片库共用） */
   readonly icon?: Component
   /** 裸卡：内容自己就是卡面（如闪卡），外壳不再画底色 / 描边 / 阴影 */

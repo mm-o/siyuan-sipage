@@ -2,23 +2,22 @@
   <article
     ref="frameRef"
     class="frame desk-surface"
-    :class="[`is-${tier}`, { 'is-big': big, 'is-solid': solid, 'is-bare': !!def?.bare }]"
+    :class="{ 'is-solid': solid, 'is-bare': !!def?.bare }"
     :data-skeleton="def?.skeleton"
     :data-scope="shell.scope"
     :data-surface="shell.frame"
     :data-content="shell.content"
     :data-card="cardId"
+    :data-layout="layout"
     data-view="card"
     @click.capture="markInteractive"
     @click.stop="onClick"
     @contextmenu.prevent.stop="openMenu($event)"
   >
-    <!-- 内容铺满整张卡片（无标题栏） -->
+    <!-- 内容铺满整张卡片（无标题栏；自定义名称统一由桌面下方标题展示） -->
     <div class="body">
       <slot />
     </div>
-
-    <span v-if="label" class="frame-name">{{ label }}</span>
   </article>
 </template>
 
@@ -36,6 +35,7 @@
 import { computed, ref } from "vue"
 import { Menu } from "siyuan"
 import { getCard } from "@/core/registry"
+import { matchPreset, resolveLayout } from "@/core/sizing"
 import { shellOf } from "@/ui/shell"
 import { t } from "@/core/i18n"
 
@@ -44,25 +44,16 @@ const props = defineProps<{ cardId: string; w: number; h: number; preview?: bool
 
 const emit = defineEmits<{
   rename: []
+  resize: [w: number, h: number]
+  arrange: []
   expand: [DOMRect]
   refresh: []
   remove: []
 }>()
 
 const def = computed(() => getCard(props.cardId))
-/**
- * 形状档：宽高比决定 wide / tall / square，面积 ≤2 格算 mini。
- * 只此一处，不再单开一个 sizes 模块。
- */
-const tier = computed(() => {
-  const { w, h } = props
-  if (w * h <= 2) return "mini"
-  const ratio = w / h
-  if (ratio >= 1.6) return "wide"
-  if (ratio <= 0.625) return "tall"
-  return "square"
-})
-const big = computed(() => props.w * props.h >= 8)
+/** 语义版式（单一真源）：presets 精确命中档位，grid/free 按比例与面积派生 */
+const layout = computed(() => resolveLayout(def.value?.sizing, props.w, props.h))
 /** 外壳由「视觉骨架」派生（`ui/shell.ts`）：材质只换令牌值，不在这里按卡写特例 */
 const shell = computed(() => ({ ...shellOf(def.value), scope: def.value?.scope ?? "full" }))
 /** 厚实卡面（列表/数字/文档）沿用既有 `is-solid` 类名与样式，视觉不变 */
@@ -103,6 +94,20 @@ function openMenu(e: MouseEvent) {
   if (props.preview) return
   const menu = new Menu("desk-card")
   menu.addItem({ icon: "iconOpen", label: t("common.open"), click: () => emit("expand", rect() as DOMRect) })
+  const sizing = def.value?.sizing
+  if (sizing?.mode === "presets" && sizing.presets.length > 1) {
+    const active = matchPreset(sizing, props.w, props.h)
+    menu.addItem({
+      icon: "iconLayoutGrid",
+      label: t("common.size"),
+      submenu: sizing.presets.map((p) => ({
+        icon: active && active.w === p.w && active.h === p.h ? "iconCheck" : undefined,
+        label: p.labelKey ? `${p.w} × ${p.h} · ${t(p.labelKey)}` : `${p.w} × ${p.h}`,
+        click: () => emit("resize", p.w, p.h),
+      })),
+    })
+  }
+  menu.addItem({ icon: "iconLayout", label: t("common.resize"), click: () => emit("arrange") })
   menu.addItem({ icon: "iconEdit", label: t("common.rename"), click: () => emit("rename") })
   menu.addItem({ icon: "iconRefresh", label: t("common.refresh"), click: () => emit("refresh") })
   menu.addSeparator()
@@ -119,24 +124,6 @@ function anchorOf(target: EventTarget | null) {
 </script>
 
 <style scoped>
-.frame-name {
-  position: absolute;
-  z-index: 3;
-  top: 6px;
-  right: 8px;
-  max-width: calc(100% - 16px);
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--c-text) 7%, transparent);
-  color: var(--c-text-3);
-  font-size: 10px;
-  line-height: 16px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
 .frame {
   position: relative;
   width: 100%;

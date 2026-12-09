@@ -1,19 +1,16 @@
-/* 由 DocStatsCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="docstats"][data-view="card"]) */
-:is([data-card="docstats"][data-view="card"]) .ds-card {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-/* 缩放交给 viewBox，不做任何拉扯 */:is([data-card="docstats"][data-view="card"]) .pie {
+/* 文档统计卡样式：根容器复用 .desk-card-bleed */
+:is([data-card="docstats"][data-view="card"]) .ds-pie {
   display: block;
   width: 100%;
   height: 100%;
 }
+
 :is([data-card="docstats"][data-view="card"]) .ds-piece {
   stroke: var(--desk-surface);
   stroke-width: 1.2;
   stroke-linejoin: round;
 }
+
 :is([data-card="docstats"][data-view="card"]) .ds-num {
   text-anchor: middle;
   font-weight: var(--desk-fw-semibold);
@@ -22,6 +19,7 @@
   stroke: rgb(0 0 0 / 18%);
   stroke-width: 2.5px;
 }
+
 :is([data-card="docstats"][data-view="card"]) .ds-lab {
   text-anchor: middle;
   fill: rgb(255 255 255 / 90%);

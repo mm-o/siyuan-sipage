@@ -2,6 +2,8 @@
 :is([data-card="countdown"][data-view="detail"]) .cd-detail-inner {
   flex: 0 0 var(--desk-detail-w);
   width: var(--desk-detail-w);
+  max-width: var(--desk-detail-w);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   }

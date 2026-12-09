@@ -15,6 +15,10 @@
     "colors": 0,
     "deepTokens": 0
   },
+  "src/cards/bookshelf/BookShelfCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
   "src/cards/calendar/CalendarCard.css": {
     "colors": 1,
     "deepTokens": 0
@@ -29,10 +33,6 @@
   },
   "src/cards/calendar/CalendarPanel.vue": {
     "colors": 0,
-    "deepTokens": 0
-  },
-  "src/cards/bookshelf/BookShelfCard.vue": {
-    "colors": 2,
     "deepTokens": 0
   },
   "src/cards/clock/ClockCard.css": {
@@ -56,6 +56,18 @@
     "deepTokens": 0
   },
   "src/cards/clock/FlipClock.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/condition/ConditionCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/condition/ConditionPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/condition/ConditionPanel.vue": {
     "colors": 0,
     "deepTokens": 0
   },
@@ -128,6 +140,30 @@
     "deepTokens": 0
   },
   "src/cards/english/EnglishCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/flashcard/FlashcardCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/flashcard/FlashcardPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/habit/Habit.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/habit/HabitCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/habit/HabitPanel.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/habit/HabitPanel.vue": {
     "colors": 0,
     "deepTokens": 0
   },
@@ -207,15 +243,19 @@
     "colors": 0,
     "deepTokens": 0
   },
+  "src/cards/quicksearch/QuickSearch.css": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quicksearch/QuickSearchCard.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
+  "src/cards/quicksearch/QuickSearchPanel.vue": {
+    "colors": 0,
+    "deepTokens": 0
+  },
   "src/cards/recent/RecentCard.vue": {
-    "colors": 0,
-    "deepTokens": 0
-  },
-  "src/cards/recent/RecentPanel.css": {
-    "colors": 0,
-    "deepTokens": 0
-  },
-  "src/cards/recent/RecentPanel.vue": {
     "colors": 0,
     "deepTokens": 0
   },
@@ -261,10 +301,6 @@
   },
   "src/cards/weather/WeatherPanel.vue": {
     "colors": 2,
-    "deepTokens": 0
-  },
-  "src/cards/yiyan/YiyanCard.css": {
-    "colors": 0,
     "deepTokens": 0
   },
   "src/cards/yiyan/YiyanCard.vue": {

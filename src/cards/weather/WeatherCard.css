@@ -1,187 +1,114 @@
-/* 由 WeatherCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="weather"][data-view="card"]) */
+/* 天气卡样式：结构由 [data-layout] 驱动，盒模型与省略号复用 .desk-card-bleed / .desk-ellipsis */
 :is([data-card="weather"][data-view="card"]) .wx-card {
-  container-type: size;
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--c-gap);
-  width: 100%;
-  height: 100%;
-  padding: var(--c-pad);
-  overflow: hidden;
+  justify-content: space-between;
+  gap: clamp(4px, 3cqmin, 10px);
+  padding: clamp(8px, 5cqmin, 14px);
   background-color: #184482;
   background-size: cover;
   background-position: center;
   color: #fff;
 }
-/* 上半：左右两栏 */:is([data-card="weather"][data-view="card"]) .wx-top {
+
+:is([data-card="weather"][data-view="card"]) .wx-top {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
   justify-content: space-between;
-  gap: 3cqmin;
+  gap: clamp(4px, 3cqmin, 12px);
   min-width: 0;
   min-height: 0;
 }
-:is([data-card="weather"][data-view="card"]) .left,
+
+:is([data-card="weather"][data-view="card"]) .wx-left,
 :is([data-card="weather"][data-view="card"]) .wx-right {
   display: flex;
   flex-direction: column;
-  gap: 0.5cqmin;
+  gap: clamp(2px, 1.5cqmin, 5px);
   min-width: 0;
 }
-/* 左栏（地名 + 温度）优先占宽，右栏只拿它需要的宽度 */:is([data-card="weather"][data-view="card"]) .left {
-  flex: 1 1 auto;
-}
-:is([data-card="weather"][data-view="card"]) .wx-right {
-  flex: 0 0 auto;
-}
-:is([data-card="weather"][data-view="card"]) .wx-temp {
-  flex: none;
-}
-:is([data-card="weather"][data-view="card"]) .wx-right {
-  align-items: flex-end;
-  text-align: right;
-}
-/* 所有文字单行，绝不溢出 */:is([data-card="weather"][data-view="card"]) .place,
-:is([data-card="weather"][data-view="card"]) .wx-temp,
-:is([data-card="weather"][data-view="card"]) .wx-desc,
-:is([data-card="weather"][data-view="card"]) .wx-range,
-:is([data-card="weather"][data-view="card"]) .d-week,
-:is([data-card="weather"][data-view="card"]) .d-temp {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-:is([data-card="weather"][data-view="card"]) .place {
+
+:is([data-card="weather"][data-view="card"]) .wx-left { flex: 1 1 auto; }
+:is([data-card="weather"][data-view="card"]) .wx-right { flex: 0 0 auto; align-items: flex-end; text-align: right; }
+
+:is([data-card="weather"][data-view="card"]) .wx-place,
+:is([data-card="weather"][data-view="card"]) .wx-desc {
   display: inline-flex;
   align-items: center;
-  gap: 0.5cqmin;
-  font-size: min(11cqmin, 7cqh);
+  gap: 3px;
+  font-size: clamp(10px, min(10cqmin, 8cqh), 14px);
   font-weight: 500;
 }
+
 :is([data-card="weather"][data-view="card"]) .wx-temp {
-  font-size: min(30cqmin, 22cqh);
+  font-size: clamp(22px, min(30cqmin, 28cqh), 52px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
 }
-:is([data-card="weather"][data-view="card"]) .wx-desc {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4cqmin;
-  font-size: min(11cqmin, 7cqh);
-}
-:is([data-card="weather"][data-view="card"]) .icon {
-  width: 1.15em;
-  height: 1.15em;
-  flex: none;
-}
+
+:is([data-card="weather"][data-view="card"]) .wx-icon { width: 1.15em; height: 1.15em; flex: none; }
+
 :is([data-card="weather"][data-view="card"]) .wx-range {
-  display: none;
-  font-size: min(9.5cqmin, 6cqh);
+  font-size: clamp(9px, min(9cqmin, 7cqh), 13px);
   opacity: 0.86;
 }
-/* 逐时：默认不显示，卡片够高才长出来 */:is([data-card="weather"][data-view="card"]) .wx-hours {
-  display: none;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 1cqmin;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+
+/* compact（4×4）：纵向居中，只留地名 + 大温度 + 天气 */
+:is([data-card="weather"][data-view="card"]) .wx-card[data-layout="compact"] .wx-top {
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
 }
-:is([data-card="weather"][data-view="card"]) .wx-hours li {
+
+:is([data-card="weather"][data-view="card"]) .wx-card[data-layout="compact"] .wx-right {
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* 逐时与未来多日预报 */
+:is([data-card="weather"][data-view="card"]) .wx-hours,
+:is([data-card="weather"][data-view="card"]) .wx-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(2px, 1.5cqmin, 6px);
+  flex: none;
+}
+
+:is([data-card="weather"][data-view="card"]) .wx-hours li,
+:is([data-card="weather"][data-view="card"]) .wx-days li {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4cqmin;
+  gap: 2px;
   min-width: 0;
   line-height: 1.15;
 }
-:is([data-card="weather"][data-view="card"]) .h-time,
-:is([data-card="weather"][data-view="card"]) .h-temp {
-  font-size: min(8.5cqmin, 5.5cqh);
-  font-variant-numeric: tabular-nums;
+
+:is([data-card="weather"][data-view="card"]) .wx-h-time,
+:is([data-card="weather"][data-view="card"]) .wx-h-temp,
+:is([data-card="weather"][data-view="card"]) .wx-d-week,
+:is([data-card="weather"][data-view="card"]) .wx-d-temp {
+  font-size: clamp(9px, min(8cqmin, 6cqh), 12px);
 }
-/* 图标尺寸：今日与未来几天同一档 */:is([data-card="weather"][data-view="card"]) .h-icon,
-:is([data-card="weather"][data-view="card"]) .d-icon {
-  width: min(9cqmin, 9cqh);
-  height: min(9cqmin, 9cqh);
+
+:is([data-card="weather"][data-view="card"]) .wx-d-temp { opacity: 0.9; }
+
+:is([data-card="weather"][data-view="card"]) .wx-h-icon,
+:is([data-card="weather"][data-view="card"]) .wx-d-icon {
+  width: clamp(12px, min(9cqmin, 8cqh), 18px);
+  height: clamp(12px, min(9cqmin, 8cqh), 18px);
 }
-/* 下半：未来 6 天等分列 */:is([data-card="weather"][data-view="card"]) .days {
-  display: none;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 1cqmin;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-:is([data-card="weather"][data-view="card"]) .days li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5cqmin;
-  min-width: 0;
-  line-height: 1.15;
-}
-:is([data-card="weather"][data-view="card"]) .d-week {
-  font-size: min(8.5cqmin, 5.5cqh);
-}
-:is([data-card="weather"][data-view="card"]) .d-temp {
-  font-size: min(8.5cqmin, 5.5cqh);
-  opacity: 0.9;
-  font-variant-numeric: tabular-nums;
-}
-/* 形态：窄卡只给温度 → 够宽加地名与天气 → 再宽才加高低温与预报 */@container (min-width: 120px) {:is([data-card="weather"][data-view="card"]) .place,
-:is([data-card="weather"][data-view="card"]) .wx-desc {
-    display: inline-flex;
-  }
-}
-@container (min-width: 120px) {:is([data-card="weather"][data-view="card"]) .wx-range {
-    display: inline-flex;
-  }
-}
-@container (min-width: 120px) {:is([data-card="weather"][data-view="card"]) .days {
-    display: grid;
-  }
-}
-/* 再高一档（≥460px）：逐时改竖排，一条一行，把高度用起来 */@container (min-height: 460px) {:is([data-card="weather"][data-view="card"]) .wx-hours {
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
-    gap: 0.8cqmin;
-  }
-:is([data-card="weather"][data-view="card"]) .wx-hours li {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 1cqmin;
-    padding-inline: 2cqmin;
-  }
-}
-/* 形态分界点：够高（≥260px）才长逐时那一行，保证上/中/下三块都放得下 */@container (min-height: 120px) {:is([data-card="weather"][data-view="card"]) .wx-hours {
-    display: grid;
-  }
-}
-:is([data-card="weather"][data-view="card"]) .state {
+
+:is([data-card="weather"][data-view="card"]) .wx-state {
   display: grid;
   place-items: center;
   gap: 4px;
   width: 100%;
   height: 100%;
-  font-size: 8cqmin;
+  font-size: clamp(11px, 8cqmin, 14px);
   opacity: 0.9;
-}
-
-/* 逐时最多 6 列、未来几天按宽度 4/6 列，保证文字不挤在一起 */
-:is([data-card="weather"][data-view="card"]) .wx-hours li:nth-child(n+7) {
-  display: none;
-}
-@container (max-width: 260px) {
-  :is([data-card="weather"][data-view="card"]) .days li:nth-child(n+5) {
-    display: none;
-  }
 }

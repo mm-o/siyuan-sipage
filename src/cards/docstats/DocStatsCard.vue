@@ -1,7 +1,7 @@
 <template>
-  <div class="ds-card">
+  <div class="ds-card desk-card-bleed">
     <svg
-      class="pie desk-seq"
+      class="ds-pie desk-seq"
       :viewBox="`0 0 ${box.w} ${box.h}`"
       preserveAspectRatio="xMidYMid meet"
       role="img"
@@ -123,7 +123,8 @@ const grid = computed(() => {
   const w = props.w ?? 6
   const h = props.h ?? 6
   /* 段落取自注册表（统计 = 3）：一块拼图占 3×3 格 */
-  const UNIT = getCard("docstats")?.constrain?.step ?? 3
+  const sizing = getCard("docstats")?.sizing
+  const UNIT = sizing?.mode === "grid" ? sizing.unitW : 3
   /* 一块拼图占 3×3 格：3×3 一块、6×6 四块、6×9 六块、9×9 九块 */
   let cols = Math.min(4, Math.max(1, Math.floor(w / UNIT)))
   let rows = Math.min(4, Math.max(1, Math.floor(h / UNIT)))

@@ -10,7 +10,7 @@
   >
     <template #default="{ cell }">
       <span class="mc-day">{{ cell.day }}</span>
-      <i v-if="dots" class="mc-dots" aria-hidden="true">
+      <i v-if="dots && dayDots(cell.key).length" class="mc-dots" aria-hidden="true">
         <b v-for="(dot, i) in dayDots(cell.key)" :key="i" class="mc-dot" :class="`is-${dot}`" />
       </i>
     </template>
@@ -25,7 +25,7 @@
  * 桌面日历卡用容器单位，同一份组件两处复用。
  */
 import { ref, watch } from "vue"
-import { dayDots, dateKey, todayKey } from "@/core/agenda"
+import { dayDots, todayKey } from "@/core/agenda"
 import CalendarGrid from "./CalendarGrid.vue"
 
 const props = withDefaults(defineProps<{
@@ -52,7 +52,7 @@ watch(() => [props.month, props.modelValue], ([pin, key]) => {
 })
 
 function pick(key: string) {
-  month.value = dateKey(new Date(key))
+  month.value = key
   emit("update:modelValue", key)
 }
 </script>
@@ -63,9 +63,14 @@ function pick(key: string) {
 }
 
 .mc-dots {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   gap: .12em;
-  height: .3em;
+  height: .28em;
+  pointer-events: none;
 }
 
 .mc-dot {

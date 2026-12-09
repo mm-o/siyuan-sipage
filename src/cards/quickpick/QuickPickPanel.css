@@ -4,14 +4,18 @@
   flex-direction: column;
   gap: var(--desk-sp-2);
   padding: var(--desk-sp-3);
+  min-width: 0;
   min-height: 0;
   overflow: auto;
 }
 :is([data-card="quickopen"][data-view="detail"]) .qp-col.is-left {
-  flex: 0 0 192px;
+  flex: 0 0 260px;
+  width: 260px;
+  max-width: 260px;
 }
 :is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
 }
 :is([data-card="quickopen"][data-view="detail"]) .qp-list {
   list-style: none;
@@ -25,11 +29,14 @@
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
+  min-width: 0;
   height: 32px;
   padding: 0 6px;
   font-size: var(--desk-fs-sm);
 }
-:is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right .qp-item { cursor: pointer; }
+:is([data-card="quickopen"][data-view="detail"]) .qp-col.is-right .qp-item {
+  cursor: pointer;
+}
 :is([data-card="quickopen"][data-view="detail"]) .qp-grip {
   display: grid;
   place-items: center;

@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from "vue"
-import { getCard, type CardConstrain } from "@/core/registry"
-import { PANEL_TOOLS, appearance, computeGrid, desk, setDeskDims } from "@/core/store"
+import { getCard } from "@/core/registry"
+import { boundsOf, snapDims, stepDims, type CardSizing } from "@/core/sizing"
+import { PANEL_TOOLS, appearance, computeCols, computeGrid, desk, projectDeskLayout, setDeskDims, setDeskSavingPaused } from "@/core/store"
 
 type Edge = "n" | "s" | "e" | "w"
 
@@ -17,28 +18,19 @@ interface Drag {
   bh: number
 }
 
-/**
- * 尺寸约束的唯一实现：谁改尺寸都过这一关（拖动 / 整理 / 补位）
- *
- *   step   → 段落式：落到 step 的倍数上（5×5 直接跳成 6×6）
- *   min/max→ 边长夹取
- */
-export function fitDims(lim: CardConstrain | undefined, w: number, h: number) {
-  const min = lim?.min ?? 1
-  const max = lim?.max ?? 16
-  const step = lim?.step || 1
-  const fit = (n: number) => Math.min(max, Math.max(min, step, Math.round(n / step) * step))
-  return { w: fit(w), h: fit(h) }
+/** 读取卡片的 sizing 契约（面板类 @clock/@tools 返回 undefined） */
+export function sizingOf(cardId: string): CardSizing | undefined {
+  return getCard(cardId)?.sizing
 }
 
 /**
- * 整理时把每张卡按它自己的段落/范围归位（修好历史遗留的越界或半格尺寸）。
+ * 整理时把每张普通卡按它的 sizing 契约归位（修好历史遗留的越界或非预设尺寸）。
  */
-export function normalizeSizes() {
+export function normalizeSizes(maxCols?: number) {
   for (const card of desk.cards) {
-    const lim = getCard(card.cardId)?.constrain
-    if (!lim) continue
-    const next = fitDims(lim, card.w, card.h)
+    if (card.cardId.startsWith("@")) continue
+    const sizing = sizingOf(card.cardId)
+    const next = snapDims(sizing, card.w, card.h, maxCols ? { maxCols } : undefined)
     if (next.w !== card.w || next.h !== card.h) {
       card.w = next.w
       card.h = next.h
@@ -52,17 +44,30 @@ export function normalizeSizes() {
  * 几何（列数 / 单格）只由「视口宽 + 目标单格」决定，与卡片内容、拖拽过程无关，
  * 所以拖动不会触发重排，不存在任何反馈回路。
  *
- * 干涉：吸附整格；x 钳在 [0, cols−w]、y ≥ 0；允许重叠、允许堆叠（不做任何避让）。
+ * 干涉：吸附整格（presets 按档位、grid 按步长、free 按独立 minW/minH）；
+ * 四边缩放严格锚定对边，不会把对边推走，也不会超出画布右边界。
  */
 export function useDeskGrid(viewport: Ref<number>) {
   const arranging = ref(false)
-  const grid = computed(() => computeGrid(desk.cards, viewport.value, appearance.cell))
+  const colsInfo = computed(() => computeCols(viewport.value, appearance.cell))
+  const projected = computed(() => projectDeskLayout(desk.cards, colsInfo.value.cols))
+  const grid = computed(() => computeGrid(desk.cards, viewport.value, appearance.cell, projected.value))
   const drag = ref<Drag | null>(null)
+
+  /** 仅当用户在窄视口下主动操作某张卡时，才将其当前视觉投影位置落盘为操作起点 */
+  function syncFromProjected(card: { uid: string; x: number; y: number; w: number; h: number }) {
+    const r = projected.value.get(card.uid)
+    if (!r) return
+    card.x = r.x
+    card.y = r.y
+  }
 
   function grab(index: number, e: PointerEvent, resize: Edge | null = null) {
     if (!arranging.value || e.button !== 0 || !e.isPrimary || drag.value) return
     const card = desk.cards[index]
     if (!card) return
+    setDeskSavingPaused(true)
+    syncFromProjected(card)
     /* 一旦手动拖动/缩放，位置就交还给用户（面板不再自动居中 / 靠右） */
     if (card.auto) card.auto = false
     ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
@@ -87,27 +92,34 @@ export function useDeskGrid(viewport: Ref<number>) {
     const dy = Math.round((e.clientY - d.sy) / grid.value.unit)
 
     if (d.resize) {
-      /* 四边缩放：拖哪边改哪边，对角保持不动 */
+      /* 四边缩放：拖哪边改哪边，严格锚定对边不漂移 */
       const left = d.resize === "w"
       const right = d.resize === "e"
       const top = d.resize === "n"
       const bottom = d.resize === "s"
-      let w = left ? d.bw - dx : right ? d.bw + dx : d.bw
-      let h = top ? d.bh - dy : bottom ? d.bh + dy : d.bh
 
-      const lim = getCard(card.cardId)?.constrain
-      if (lim) {
-        const fit = fitDims(lim, w, h)
-        w = fit.w
-        h = fit.h
-      }
+      const maxSpanW = left ? d.bx + d.bw : Math.max(1, grid.value.cols - d.bx)
+      const maxSpanH = top ? d.by + d.bh : 20
 
-      const nx = left ? d.bx + (d.bw - w) : d.bx
-      const ny = top ? d.by + (d.bh - h) : d.by
-      if (w !== card.w || h !== card.h) setDeskDims(card.uid, w, h)
+      const rawW = left ? Math.min(maxSpanW, d.bw - dx) : right ? Math.min(maxSpanW, d.bw + dx) : d.bw
+      const rawH = top ? Math.min(maxSpanH, d.bh - dy) : bottom ? d.bh + dy : d.bh
+
+      const sizing = card.cardId.startsWith("@") ? undefined : sizingOf(card.cardId)
+      const b = boundsOf(sizing)
+      const fit = card.cardId.startsWith("@")
+        ? { w: Math.max(2, Math.min(maxSpanW, rawW)), h: Math.max(2, Math.min(maxSpanH, rawH)) }
+        : snapDims(sizing, rawW, rawH, { axis: left || right ? "x" : "y", maxCols: maxSpanW })
+
+      /* 若 presets 吸附导致另一轴也变化，确保左/上边界不越界、右边界不超视口 */
+      const w = Math.min(fit.w, maxSpanW)
+      const h = top ? Math.min(fit.h, maxSpanH) : fit.h
+      const nx = left ? Math.max(0, d.bx + (d.bw - w)) : Math.min(d.bx, Math.max(0, grid.value.cols - w))
+      const ny = top ? Math.max(0, d.by + (d.bh - h)) : d.by
+
+      if (w !== card.w || h !== card.h) setDeskDims(card.uid, w, h, b.maxW, b.maxH)
       if (nx !== card.x || ny !== card.y) {
-        card.x = Math.max(0, nx)
-        card.y = Math.max(0, ny)
+        card.x = nx
+        card.y = ny
       }
       return
     }
@@ -121,12 +133,14 @@ export function useDeskGrid(viewport: Ref<number>) {
   }
 
   function endMove() {
+    if (!drag.value) return
     drag.value = null
+    setDeskSavingPaused(false)
   }
 
   function toggle(on?: boolean) {
     arranging.value = on ?? !arranging.value
-    if (!arranging.value) drag.value = null
+    if (!arranging.value) endMove()
   }
 
   /** 指针与键盘共用尺寸约束；方向表不在每次按键时重新创建。 */
@@ -141,10 +155,12 @@ export function useDeskGrid(viewport: Ref<number>) {
     e.preventDefault()
     e.stopPropagation()
     const c = desk.cards[index]
-    const lim = getCard(c.cardId)?.constrain
+    syncFromProjected(c)
     if (e.shiftKey && c.cardId !== PANEL_TOOLS) {
-      const step = lim?.step || 1
-      Object.assign(c, fitDims(lim, c.w + delta.x * step, c.h + delta.y * step))
+      const sizing = c.cardId.startsWith("@") ? undefined : sizingOf(c.cardId)
+      const b = boundsOf(sizing)
+      const next = stepDims(sizing, c.w, c.h, delta.x, delta.y, grid.value.cols - c.x)
+      setDeskDims(c.uid, next.w, next.h, b.maxW, b.maxH)
     } else {
       c.x = Math.max(0, Math.min(Math.max(0, grid.value.cols - c.w), c.x + delta.x))
       c.y = Math.max(0, c.y + delta.y)
@@ -157,16 +173,18 @@ export function useDeskGrid(viewport: Ref<number>) {
     if (!arranging.value || drag.value || !delta) return
     e.preventDefault()
     const c = desk.cards[index]
-    const lim = getCard(c.cardId)?.constrain
-    const step = lim?.step || 1
-    const next = fitDims(lim,
-      c.w + (edge === "e" ? delta.x : edge === "w" ? -delta.x : 0) * step,
-      c.h + (edge === "s" ? delta.y : edge === "n" ? -delta.y : 0) * step)
+    syncFromProjected(c)
+    const sizing = c.cardId.startsWith("@") ? undefined : sizingOf(c.cardId)
+    const b = boundsOf(sizing)
+    const dx = edge === "e" ? delta.x : edge === "w" ? -delta.x : 0
+    const dy = edge === "s" ? delta.y : edge === "n" ? -delta.y : 0
+    const maxCols = edge === "w" ? c.x + c.w : grid.value.cols - c.x
+    const next = stepDims(sizing, c.w, c.h, dx, dy, maxCols)
     if (edge === "w") c.x = Math.max(0, c.x + c.w - next.w)
     if (edge === "n") c.y = Math.max(0, c.y + c.h - next.h)
-    Object.assign(c, next)
+    setDeskDims(c.uid, next.w, next.h, b.maxW, b.maxH)
     c.auto = false
   }
 
-  return { arranging, grid, drag, grab, onMove, endMove, toggle, arrangeKey, resizeKey }
+  return { arranging, grid, projected, drag, grab, onMove, endMove, toggle, arrangeKey, resizeKey }
 }

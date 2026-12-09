@@ -1,67 +1,53 @@
 <template>
-  <div class="desk-photo-card en" :class="[`is-${size}`, { 'desk-detail': isDetail, 'on-photo': isDetail }]">
-    <!-- 背景：卡片与详情同一张 -->
-    <div class="desk-photo" :class="{ 'is-detail': isDetail }" :style="bgStyle" />
-
-    <!-- 详情：玻璃面板 + 文字列 + 动作条（三张内容卡同一结构） -->
-    <div v-if="isDetail" class="desk-detail-panel">
+  <PhotoCardShell :series="series" :detail="isDetail" :layout="activeLayout">
+    <template #detail>
       <div class="desk-detail-body">
         <p class="desk-detail-en desk-chars is-fast">
           <span v-for="(w, i) in words" :key="i" :style="{ '--i': i }">{{ w }}&nbsp;</span>
         </p>
         <p v-if="data.note" class="desk-detail-text">{{ data.note }}</p>
       </div>
+    </template>
 
-      <div class="desk-detail-foot">
-        <SeriesNav :series="series" />
+    <template #actions>
+      <GlassButton :icon="playing ? Pause : Play" :label="playing ? t('card.english.pauseRead') : t('card.english.read')" @click="togglePlay" />
+      <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copyAll" />
+      <GlassButton :icon="BookOpen" :label="t('card.english.dict')" @click="openDict" />
+    </template>
 
-        <div class="desk-fab" data-no-expand>
-          <GlassButton :icon="playing ? Pause : Play" :label="playing ? t('card.english.pauseRead') : t('card.english.read')" @click="togglePlay" />
-          <GlassButton :icon="copied ? Check : Copy" :label="t('common.copy')" @click="copyAll" />
-          <GlassButton :icon="BookOpen" :label="t('card.english.dict')" @click="openDict" />
-          <GlassButton :icon="ImageIcon" :label="t('common.shuffleCover')" @click="series.shuffleCover" />
-        </div>
-      </div>
-    </div>
+    <p class="desk-photo-text en-line">{{ data.content || t("common.loading") }}</p>
+    <p v-if="data.note" class="desk-photo-sub">{{ data.note }}</p>
 
-    <!-- 卡片：与详情同一份文字，垂直居中；朗读键悬浮在右下角 -->
-    <div v-else class="desk-photo-body">
-      <p class="desk-photo-text line">{{ data.content || t("common.loading") }}</p>
-      <p v-if="data.note" class="desk-photo-sub note">{{ data.note }}</p>
-    </div>
-
-    <GlassButton
-      v-if="!isDetail"
-      class="play"
-      mini
-      data-no-expand
-      :icon="playing ? Pause : Play"
-      :label="playing ? t('card.english.pauseRead') : t('card.english.read')"
-      @click="togglePlay"
-    />
-  </div>
+    <template #overlay>
+      <GlassButton
+        v-if="activeLayout !== 'compact'"
+        class="en-play"
+        mini
+        data-no-expand
+        :icon="playing ? Pause : Play"
+        :label="playing ? t('card.english.pauseRead') : t('card.english.read')"
+        @click="togglePlay"
+      />
+    </template>
+  </PhotoCardShell>
 </template>
 
 <script setup lang="ts">
 /**
- * 每日英语
- *
- * 接口 `API_EN` 只按「今天」返回一句（不支持 ?date=），
- * 所以「上一条 / 下一条」用一条本地句库循环：offset 0 = 今天的接口内容，
- * 其余在本地 24 句里循环 —— 离线也有内容可翻。
- * 朗读：接口给了 tts 就播音频，本地句库用系统语音合成。
+ * 每日英语：接口按天返回一句，其余翻页在本地 24 句里循环，支持音频/语音合成朗读。
  */
-import { GlassButton, SeriesNav } from "@/ui/controls"
 import { computed, onBeforeUnmount, ref } from "vue"
-import { BookOpen, Check, Copy, Image as ImageIcon, Pause, Play } from "lucide-vue-next"
+import { BookOpen, Check, Copy, Pause, Play } from "lucide-vue-next"
+import { GlassButton, copyText } from "@/ui/controls"
+import PhotoCardShell from "@/ui/PhotoCardShell.vue"
 import { dailySeries } from "@/core/daily"
 import { API_EN } from "@/core/api"
-import { photoBg } from "@/ui/controls"
-import { copyText } from "@/ui/controls"
+import { getCard } from "@/core/registry"
+import { resolveLayout } from "@/core/sizing"
 import { t } from "@/core/i18n"
 import "./EnglishCard.css"
-const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; mode?: "card" | "detail" }>(), {
-  size: "2x2",
+
+const props = withDefaults(defineProps<{ size?: string; w?: number; h?: number; layout?: string; mode?: "card" | "detail" }>(), {
   mode: "card",
 })
 
@@ -71,9 +57,6 @@ interface English {
   tts: string
 }
 
-const API = API_EN
-
-/** 本地句库：接口一天只给一句，翻页靠它循环（与今天的接口内容互不重复地混在一起） */
 // i18n-keep-begin（内容型数据：中英成对的句库，翻译会破坏配对）
 const POOL: Array<[content: string, note: string]> = [
   ["The only way to do great work is to love what you do.", "做出伟大工作的唯一方法，是热爱你所做的事。"],
@@ -102,19 +85,17 @@ const POOL: Array<[content: string, note: string]> = [
   ["To be or not to be, that is the question.", "生存还是毁灭，这是一个问题。"],
 ]
 // i18n-keep-end
-// i18n-keep-end
 
 const series = dailySeries<English>("english", {
   initial: { content: "", note: "", tts: "" },
   load: async (offset) => {
     if (offset === 0) {
       try {
-        const res = await fetch(API)
+        const res = await fetch(API_EN)
         const json = await res.json()
         const d = json?.data
         if (d?.content) return { content: d.content, note: d.note || "", tts: d.tts || "" }
       } catch {}
-      // 接口挂了就用句库顶上
     }
     const index = (((offset - 1) % POOL.length) + POOL.length) % POOL.length
     const [content, note] = POOL[index]
@@ -122,16 +103,10 @@ const series = dailySeries<English>("english", {
   },
 })
 
-/** 逐词浮现：按空格切词（保留标点） */
 const words = computed(() => (series.item.value?.content || "").split(/\s+/).filter(Boolean))
-
 const data = series.item
-const cover = series.cover
-const size = computed(() => props.size)
 const isDetail = computed(() => props.mode === "detail")
-
-/** 背景：与另两张卡一致，只用共享的思源本地题头图（跟着内容切换） */
-const bgStyle = computed(() => photoBg(cover.value))
+const activeLayout = computed(() => props.layout || resolveLayout(getCard("english")?.sizing, props.w ?? 8, props.h ?? 6))
 
 const playing = ref(false)
 const copied = ref(false)
@@ -145,10 +120,7 @@ function stopPlay() {
 }
 
 function togglePlay() {
-  if (playing.value) {
-    stopPlay()
-    return
-  }
+  if (playing.value) { stopPlay(); return }
   if (data.value.tts) {
     audio = new Audio(data.value.tts)
     audio.addEventListener("ended", () => (playing.value = false))
@@ -156,7 +128,6 @@ function togglePlay() {
     playing.value = true
     return
   }
-  // 本地句库没有音频：用系统语音合成
   if (!window.speechSynthesis) return
   const utter = new SpeechSynthesisUtterance(data.value.content)
   utter.lang = "en-US"
@@ -165,7 +136,6 @@ function togglePlay() {
   playing.value = true
 }
 
-/** 复制英文 + 中文释义 */
 async function copyAll() {
   await copyText([data.value.content, data.value.note].filter(Boolean).join("\n"))
   copied.value = true
@@ -178,4 +148,3 @@ function openDict() {
 
 onBeforeUnmount(stopPlay)
 </script>
-

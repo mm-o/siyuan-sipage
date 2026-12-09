@@ -65,7 +65,7 @@
             <!-- 真卡片：同一份组件、同一个外框，只是这里不响应点击 -->
             <div class="desk-set-card-live">
               <CardFrame :card-id="picked.id" :w="pv.w" :h="pv.h" preview>
-                <component :is="picked.component" :size="`${pv.w}x${pv.h}`" :w="pv.w" :h="pv.h" />
+                <component :is="picked.component" :size="`${pv.w}x${pv.h}`" :w="pv.w" :h="pv.h" :layout="pvLayout" />
               </CardFrame>
             </div>
             <b class="desk-set-card-name">{{ picked.name }}</b>
@@ -73,7 +73,7 @@
             <span class="desk-set-count desk-badge" :class="{ 'is-on': countOnDesk(picked.id) }">
               {{ countOnDesk(picked.id) ? t('ui.set.addedCount', { n: countOnDesk(picked.id) }) : t('ui.set.notAdded') }}
             </span>
-            <GlassButton class="desk-set-add" text :variant="countOnDesk(picked.id) ? 'default' : 'primary'" :icon="Plus" :label="t('common.addToDesk')" @click="addToDesk(picked.id)" />
+            <GlassButton class="desk-set-add" text :variant="countOnDesk(picked.id) ? 'default' : 'primary'" :icon="Plus" :label="t('common.addToDesk')" @click="addToDesk(picked.id, defaultDims(picked.sizing))" />
             <GlassButton v-if="countOnDesk(picked.id)" class="desk-set-remove" text variant="danger" :icon="Minus" :label="t('common.removeOne')" @click="removeOne(picked.id)" />
           </div>
         </template>
@@ -136,6 +136,7 @@ import { GlassButton, toast } from "./controls"
 import { SOURCE_LABEL, favUrl, wallpaperBg, wallSource } from "@/core/image"
 import { t } from "@/core/i18n"
 import { CARDS } from "@/core/registry"
+import { defaultDims, resolveLayout } from "@/core/sizing"
 import pkg from "../../package.json"
 
 const props = defineProps<{ tab?: string; origin?: DOMRect | null }>()
@@ -211,15 +212,10 @@ async function dropFav(name: string) {
 }
 
 /**
- * 预览尺寸：用注册表的约束推出来，不另写一套。
- *   step  → 两段（6×3），拼图正好两块
- *   其它  → 4×2
+ * 预览尺寸：直接从卡片的 sizing 契约推出默认尺寸。
  */
-const pv = computed(() => {
-  const step = picked.value?.constrain?.step ?? 1
-  /* 有段落的卡：给两段（快捷方式 4×2、统计 6×3），正好一眼看出它的颗粒度 */
-  return step > 1 ? { w: step * 2, h: step } : { w: 4, h: 2 }
-})
+const pv = computed(() => defaultDims(picked.value?.sizing))
+const pvLayout = computed(() => resolveLayout(picked.value?.sizing, pv.value.w, pv.value.h))
 
 /* 卡片库：选中一张卡，右栏预览并添加 */
 const selected = ref(CARDS[0]?.id ?? "")

@@ -24,7 +24,6 @@
 }
 /* ── 左：分类 ──────────────────────────────────────────── */:is([data-card="countdown"][data-view="detail"]) .cd-aside {
   flex: 0 0 var(--desk-aside-w);
-  width: var(--desk-aside-w);
   display: flex;
   flex-direction: column;
   padding: var(--desk-sp-2);
@@ -104,7 +103,7 @@
 }
 :is([data-card="countdown"][data-view="detail"]) .cd-time-tabs {
   flex: 0 0 auto;
-  min-width: var(--desk-aside-w);
+  min-width: 0;
 }
 /* 按钮只保留布局，材质与状态统一由 GlassButton 提供。 */:is([data-card="countdown"][data-view="detail"]) .cd-primary {
   flex: 0 0 auto;

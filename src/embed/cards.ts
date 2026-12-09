@@ -1,5 +1,6 @@
 import { Menu } from "siyuan"
 import { CARDS, getCard, type CardSize } from "@/core/registry"
+import { resolveLayout } from "@/core/sizing"
 import { t } from "@/core/i18n"
 import { post } from "@/core/util"
 import { toast } from "@/ui/controls"
@@ -38,9 +39,12 @@ export function hydrateCards(root: ParentNode = document) {
     el.style.height = el.style.height || `${heightOf(size)}px`
 
     const [w, h] = size.split("x").map(Number)
+    const def = getCard(cardId)
+    const layout = resolveLayout(def?.sizing, w, h)
+    el.dataset.layout = layout
     /* 文档内嵌也按实例算：用宿主块 id 当 uid，同一块里的卡片共享一份状态 */
     const host = el.closest("[data-node-id]")?.getAttribute("data-node-id") || cardId
-    const m = mountCard(el, cardId, { size, w, h, uid: `embed-${host}` })
+    const m = mountCard(el, cardId, { size, w, h, layout, uid: `embed-${host}` })
     if (m) mounted.set(el, m)
   })
 }

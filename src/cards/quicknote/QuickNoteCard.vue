@@ -1,5 +1,5 @@
 <template>
-  <div class="qn-card">
+  <div class="qn-card desk-card-col">
     <!-- 输入条与详情共用：写一行 → 点三个动作之一直接落盘 -->
     <QuickNoteComposer :uid="uid" @written="onWritten" />
 

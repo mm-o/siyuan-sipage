@@ -52,7 +52,7 @@ import WeatherCard from "@/cards/weather/WeatherCard.vue"
 import WeatherPanel from "@/cards/weather/WeatherPanel.vue"
 import YiyanCard from "@/cards/yiyan/YiyanCard.vue"
 
-export type { CardConstrain, CardKind, CardPlacement, CardScope, CardSkeleton, CardSpec, CardState } from "@/core/card"
+export type { CardKind, CardPlacement, CardPreset, CardScope, CardSizing, CardSkeleton, CardSpec, CardState } from "@/core/card"
 export type { CardSize }
 
 /**
@@ -79,7 +79,19 @@ export const CARDS: CardSpec[] = [
     component: ClockCard,
     detail: ClockPanel,
     icon: Clock,
-    constrain: { min: 3, max: 16 },
+    sizing: {
+      mode: "presets",
+      defaultIndex: 4,
+      presets: [
+        { w: 4, h: 2, layout: "wide" },
+        { w: 6, h: 3, layout: "wide" },
+        { w: 8, h: 4, layout: "wide" },
+        { w: 4, h: 4, layout: "square" },
+        { w: 6, h: 6, layout: "square" },
+        { w: 3, h: 6, layout: "tall" },
+        { w: 4, h: 8, layout: "tall" },
+      ],
+    },
   }),
   card({
     id: "calendar",
@@ -93,7 +105,21 @@ export const CARDS: CardSpec[] = [
     detail: CalendarPanel,
     /* 左黄历 240 + 中月历 + 右「日程 / 日记」上下各半 */
     detailSize: DETAIL_WIDE,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: {
+      mode: "presets",
+      defaultIndex: 7,
+      presets: [
+        { w: 2, h: 2, layout: "micro", labelKey: "card.calendar.preset.micro" },
+        { w: 4, h: 4, layout: "compact", labelKey: "card.calendar.preset.compact" },
+        { w: 6, h: 3, layout: "strip", labelKey: "card.calendar.preset.strip" },
+        { w: 8, h: 4, layout: "wide-month", labelKey: "card.calendar.preset.wideMonth" },
+        { w: 6, h: 6, layout: "square-month", labelKey: "card.calendar.preset.squareMonth" },
+        { w: 4, h: 8, layout: "tall-month", labelKey: "card.calendar.preset.tallMonth" },
+        { w: 8, h: 8, layout: "square-month", labelKey: "card.calendar.preset.squareMonthLg" },
+        { w: 12, h: 6, layout: "wide-month", labelKey: "card.calendar.preset.wideMonthLg" },
+        { w: 6, h: 12, layout: "tall-month", labelKey: "card.calendar.preset.tallMonthLg" },
+      ],
+    },
     // iTab 的日历是白卡（--bg-card: #fff / #222），不是玻璃
   }),
   card({
@@ -105,6 +131,7 @@ export const CARDS: CardSpec[] = [
     desc: cardDesc("english"),
     component: EnglishCard,
     icon: Languages,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 12, defaultW: 8, defaultH: 6 },
   }),
   card({
     id: "yiyan",
@@ -115,6 +142,7 @@ export const CARDS: CardSpec[] = [
     desc: cardDesc("yiyan"),
     component: YiyanCard,
     icon: Quote,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 12, defaultW: 10, defaultH: 6 },
   }),
   card({
     id: "shici",
@@ -125,6 +153,7 @@ export const CARDS: CardSpec[] = [
     desc: cardDesc("shici"),
     component: ShiciCard,
     icon: ScrollText,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 12, defaultW: 8, defaultH: 6 },
   }),
   card({
     id: "weather",
@@ -136,7 +165,18 @@ export const CARDS: CardSpec[] = [
     component: WeatherCard,
     icon: CloudSun,
     detail: WeatherPanel,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: {
+      mode: "presets",
+      defaultIndex: 5,
+      presets: [
+        { w: 4, h: 4, layout: "compact" },
+        { w: 6, h: 3, layout: "strip" },
+        { w: 8, h: 4, layout: "wide" },
+        { w: 6, h: 6, layout: "square" },
+        { w: 8, h: 8, layout: "large" },
+        { w: 12, h: 6, layout: "large" },
+      ],
+    },
     states: ["loading", "error"],
   }),
   card({
@@ -152,6 +192,7 @@ export const CARDS: CardSpec[] = [
     // 详情是三栏（200 / 自适应 / 300），要宽一点才站得住
     detailSize: DETAIL_STD,
     // 对齐 iTab 的倒数日：白卡片面，不是玻璃
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     states: ["empty"],
   }),
   card({
@@ -166,6 +207,7 @@ export const CARDS: CardSpec[] = [
     detail: HeatmapPanel,
     // 一年 53 周 + 右侧统计栏，弹层要宽、别太高（格子高度按宽度推）
     detailSize: DETAIL_NARROW,
+    sizing: { mode: "free", minW: 6, minH: 3, maxW: 16, maxH: 12, defaultW: 12, defaultH: 6 },
     // 和日历一样是纯色卡面
   }),
   card({
@@ -179,6 +221,16 @@ export const CARDS: CardSpec[] = [
     icon: Timer,
     detail: PomodoroPanel,
     detailSize: DETAIL_NARROW,
+    sizing: {
+      mode: "presets",
+      defaultIndex: 1,
+      presets: [
+        { w: 4, h: 4, layout: "compact" },
+        { w: 6, h: 6, layout: "square" },
+        { w: 8, h: 4, layout: "wide" },
+        { w: 8, h: 8, layout: "large" },
+      ],
+    },
   }),
   card({
     id: "daily",
@@ -191,7 +243,7 @@ export const CARDS: CardSpec[] = [
     component: DailyCard,
     icon: NotebookPen,
     detail: DailyPanel,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
@@ -207,6 +259,7 @@ export const CARDS: CardSpec[] = [
     icon: SquarePen,
     detail: QuickNotePanel,
     writable: true,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     /* 详情是两栏（目标文档 / 格式与历史），不需要三栏那么宽 */
     detailSize: DETAIL_WIDE,
     states: ["empty"],
@@ -222,6 +275,7 @@ export const CARDS: CardSpec[] = [
     icon: ListTodo,
     detail: MemoPanel,
     writable: true,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     // 左分组 / 中列表 / 右编辑，编辑栏带日期与时间，要留够横向空间
     detailSize: DETAIL_WIDE,
     states: ["empty"],
@@ -237,7 +291,7 @@ export const CARDS: CardSpec[] = [
     icon: BarChart3,
     detail: DocStatsPanel,
     detailSize: DETAIL_WIDE,
-    constrain: { step: 3, min: 3, max: 12 },
+    sizing: { mode: "grid", unitW: 3, unitH: 3, minW: 3, minH: 3, maxW: 12, maxH: 12, defaultW: 6, defaultH: 6 },
   }),
   card({
     id: "quickopen",
@@ -250,6 +304,7 @@ export const CARDS: CardSpec[] = [
     icon: FolderOpen,
     detail: QuickPickPanel,
     detailSize: DETAIL_STD,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     states: ["empty"],
   }),
   card({
@@ -263,6 +318,7 @@ export const CARDS: CardSpec[] = [
     icon: History,
     detail: RecentDocsCard,
     detailSize: DETAIL_WIDE,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
   }),
   card({
     id: "shortcut",
@@ -275,7 +331,7 @@ export const CARDS: CardSpec[] = [
     icon: Zap,
     detail: ShortcutPanel,
     writable: true,
-    constrain: { step: 2, min: 2, max: 16 },
+    sizing: { mode: "grid", unitW: 2, unitH: 2, minW: 2, minH: 2, maxW: 16, maxH: 16, defaultW: 6, defaultH: 6 },
     detailSize: DETAIL_WIDE,
   }),
   card({
@@ -290,6 +346,7 @@ export const CARDS: CardSpec[] = [
     icon: Boxes,
     detail: BlockPanel,
     detailSize: DETAIL_WIDE,
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     states: ["empty"],
   }),
   card({
@@ -303,7 +360,7 @@ export const CARDS: CardSpec[] = [
     icon: Search,
     detail: QuickSearchPanel,
     writable: true,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     detailSize: DETAIL_STD,
     states: ["empty", "loading", "error"],
   }),
@@ -318,7 +375,7 @@ export const CARDS: CardSpec[] = [
     icon: Filter,
     detail: ConditionPanel,
     writable: true,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     detailSize: DETAIL_WIDE,
     states: ["empty", "loading", "error"],
   }),
@@ -333,7 +390,7 @@ export const CARDS: CardSpec[] = [
     icon: CheckCircle2,
     detail: HabitPanel,
     writable: true,
-    constrain: { step: 1, min: 2, max: 16 },
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     detailSize: DETAIL_WIDE,
     states: ["empty"],
   }),
@@ -350,6 +407,7 @@ export const CARDS: CardSpec[] = [
     detailSize: DETAIL_WIDE,
     writable: true,
     bare: true,
+    sizing: { mode: "free", minW: 6, minH: 6, maxW: 20, maxH: 18, defaultW: 12, defaultH: 12 },
   }),
   card({
     /* 书架：数据来自思阅（sireader:request-books 事件桥），画法为等轴测 2.5D */
@@ -363,7 +421,7 @@ export const CARDS: CardSpec[] = [
     detail: BookShelfCard,
     detailSize: DETAIL_WIDE,
     icon: BookOpen,
-    constrain: { step: 1, min: 2, max: 20 },
+    sizing: { mode: "free", minW: 4, minH: 4, maxW: 20, maxH: 12, defaultW: 10, defaultH: 6 },
     states: ["empty", "loading", "error"],
   }),
 ]

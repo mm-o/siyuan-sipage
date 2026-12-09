@@ -1,58 +1,63 @@
 /**
- * 书架几何 —— 数值来自 Wenku8_Flutter 的 `archive_shelf_geometry.dart`（GPL-2.0，只借数值，代码自写）。
+ * 书架几何 —— 对齐同级思阅插件 `ShelfWall.vue` 的等轴测书架公式。
  *
- * 源项目按 520 宽的「实体书架」排版，这里把那一套算成 REF 常量；卡片只乘一个等比 k，
- * 比例一个不改：投影 (.66, −.30)、书脊 18、间距 29、封面 128、书体 205.93、抽出 107.5。
+ * 重点：将对称弧度 `railY` 与自然抖动 `MAX_JITTER` 纳入 `TOTAL_H`，
+ * 确保任何卡片/弹窗尺寸下书脚 100% 落在视口内，绝不被底部裁切。
  */
-
 export const DEPTH_X = 0.66
 export const DEPTH_Y = -0.3
 const RADIUS = 1.48
-const ROW_STEP = 2.5
 
 export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v)
 
-/* 源公式（视口 → 尺寸） */
-const spineFor = (w: number) => clamp(w * 0.043, 14, 18)
-const pitchFor = (w: number) => spineFor(w) + 11
-const coverFor = (w: number) => clamp(w * 0.32, 100, 128)
-const bodyHeight = (cover: number) => ((cover - 20) * 166) / 118 + 54
-const baseY = (cover: number, body: number) => -cover * DEPTH_Y + body * 0.6 + 12
-
-const VIEWPORT = 520
-const COVER = coverFor(VIEWPORT)
-const BODY = bodyHeight(COVER)
-const SPINE = spineFor(VIEWPORT)
-
-/** k = 1 时的基准尺寸 */
+/** k = 1 时的基准尺寸（与思阅 ShelfWall.vue 一致） */
 export const REF = {
-  spine: SPINE,
-  pitch: pitchFor(VIEWPORT),
-  cover: COVER,
-  bodyH: BODY,
-  baseY: baseY(COVER, BODY),
-  pull: COVER * 0.84,
-  footprint: SPINE + COVER * DEPTH_X,
-  dx: COVER * DEPTH_X,
-  dy: COVER * DEPTH_Y,
+  spine: 18,
+  pitch: 29,
+  cover: 128,
+  bodyH: 205.93,
+  baseY: 173.96,
+  pull: 107.52,
+  footprint: 18 + 128 * DEPTH_X,
+  dx: 128 * DEPTH_X,
+  dy: 128 * DEPTH_Y,
 }
 
-/** 抽出：往左上走多远（weight 0…1 连续） */
+/** 抽出：往左上位移（weight 0…1 连续） */
 export function origin(weight: number) {
   const pull = REF.pull * weight * (1.24 - 0.24 * weight)
   const lift = weight * weight * (3 - 2 * weight)
   return { x: -pull * DEPTH_X, y: REF.baseY - pull * DEPTH_Y - REF.bodyH * 0.6 * lift }
 }
 
-/** 抽出那本的封面顶 → 书脚：一排真正要占的高度（k = 1） */
+/** 抽出封面顶 → 静止书脚的基础高度（k = 1） */
 export const CONTENT_TOP = origin(1).y + REF.spine * 0.1 + REF.cover * DEPTH_Y
-export const CONTENT_H = REF.baseY + REF.bodyH + REF.spine * 0.1 - CONTENT_TOP
+const CONTENT_H = REF.baseY + REF.bodyH + REF.spine * 0.1 - CONTENT_TOP
 
-/** 整排轻微起伏，让一排书不那么死板（左右不对称是源里就有的） */
+/** 对称弧度：中间略高、两侧微沉（与思阅 ShelfWall.vue 一致） */
 export const railY = (d: number) => {
   const v = clamp(d, -7, 7)
-  return v * ROW_STEP + v * v * 0.45
+  return v * v * 0.52
 }
+
+/** 每本书的稳定纵向微抖动（±6.5，避免整排死板） */
+export function bookJitter(title: string) {
+  let h = 2166136261
+  for (let i = 0; i < title.length; i++) h = Math.imul(h ^ title.charCodeAt(i), 16777619)
+  return (((Math.abs(h) % 1000) / 1000) * 2 - 1) * 6.5
+}
+
+/** 无封面书皮的渐变色阶（与思阅 ShelfWall.vue 一致） */
+export const coverStops = (title: string): [string, string, string] => {
+  let h = 0
+  for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) % 360
+  const hue = Math.abs(h)
+  return [`hsl(${hue} 44% 58%)`, `hsl(${hue} 38% 42%)`, `hsl(${hue} 42% 28%)`]
+}
+
+/** 含弧度与微抖动的一整排真实安全高度（k = 1），彻底防止底部书脚被裁切 */
+const MAX_DROP = railY(7) + 6.5
+export const SAFE_ROW_H = CONTENT_H + MAX_DROP + 8
 
 /** 焦点权重：1 步 ≈ .23，1.48 步归零 */
 export const weightOf = (d: number) => {
@@ -60,13 +65,4 @@ export const weightOf = (d: number) => {
   if (a >= RADIUS) return 0
   const v = Math.cos((a / RADIUS) * (Math.PI / 2))
   return v * v
-}
-
-/** 循环列表里 i 相对 focus 的带符号最短距离 */
-export const wrapDelta = (i: number, focus: number, count: number) => {
-  if (count < 2) return i - focus
-  let d = (i - focus) % count
-  if (d > count / 2) d -= count
-  if (d < -count / 2) d += count
-  return d
 }

@@ -1,5 +1,6 @@
 /* 由 calendar/styles.css 改名并加作用域（阶段 4 统一） */
-/* 日历详情：左黄历 / 中月历 / 右日程。只用共享令牌与共享行样式（.mm-line / .mm-dot）。 */:is([data-card="calendar"][data-view="detail"]) .cal-panel {
+/* 日历详情：左黄历 / 中月历 / 右日程。只用共享令牌与共享行样式（.mm-line / .mm-dot）。 */
+:is([data-card="calendar"][data-view="detail"]) .cal-panel {
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
@@ -8,17 +9,17 @@
   font-size: var(--desk-fs-body);
   container-type: inline-size;
 }
-/* 布局壳：三栏在这里排，窄窗才改成上下叠（容器不能查询自己） */:is([data-card="calendar"][data-view="detail"]) .cal-body {
+/* 布局壳：三栏在这里排，窄窗才改成上下叠（容器不能查询自己） */
+:is([data-card="calendar"][data-view="detail"]) .cal-body {
   height: 100%;
 }
-/* ── 左：这一天的黄历 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-side {
+/* ── 左：这一天的黄历 ───────────────────────────────────── */
+:is([data-card="calendar"][data-view="detail"]) .cal-side {
   flex: 0 0 var(--desk-aside-w);
-  width: var(--desk-aside-w);
   display: flex;
   flex-direction: column;
   gap: var(--desk-detail-gap);
   padding: var(--desk-detail-pad);
-  min-height: 0;
 }
 :is([data-card="calendar"][data-view="detail"]) .cal-day {
   flex: 0 0 auto;
@@ -91,7 +92,8 @@
   padding-top: var(--desk-sp-2);
   border-top: 1px solid var(--desk-stroke);
 }
-/* ── 中：月历 ───────────────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap {
+/* ── 中：月历 ───────────────────────────────────────────── */
+:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap {
   flex: 1 1 auto;
   min-height: 0;
   font-size: clamp(11px, 1.5cqmin, 14px);
@@ -107,8 +109,35 @@
   line-height: 1;
 }
 
+:is([data-card="calendar"][data-view="detail"]) .cal-grid-wrap .cal-cell-lunar.is-fest {
+  color: var(--desk-accent);
+  font-weight: var(--desk-fw-medium);
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-dots {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--desk-accent);
+}
+
+:is([data-card="calendar"][data-view="detail"]) .cal-dot.is-done {
+  background: var(--desk-text-3);
+  opacity: .55;
+}
+
 :is([data-card="calendar"][data-view="detail"]) .cal-main {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -119,12 +148,11 @@
   flex: 0 0 auto;
   display: flex;
   align-items: center;
-  gap: var(--desk-sp-2);
-  /* 一律单行：空间不够时压缩下拉，不换行 */
-  flex-wrap: nowrap;
+  gap: var(--desk-sp-1h);
+  flex-wrap: wrap;
 }
 :is([data-card="calendar"][data-view="detail"]) .cal-select {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-width: 0;
 }
 :is([data-card="calendar"][data-view="detail"]) .cal-select .gs-trigger {
@@ -134,46 +162,99 @@
 :is([data-card="calendar"][data-view="detail"]) .cal-cell:hover {
   background: color-mix(in srgb, var(--desk-text) 7%, transparent);
 }
-/* 日程点：贴底一行，不参与文字排版 *//* ── 右：这一天的日程 ───────────────────────────────────── */:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
+/* ── 右：日程 + 日记 + 习惯（三段规整微容器） ───────────── */
+:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
   flex: 0 0 var(--desk-detail-w);
-  width: var(--desk-detail-w);
   display: flex;
   flex-direction: column;
-  gap: var(--desk-sp-2);
+  gap: 10px;
   padding: var(--desk-detail-pad);
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec {
+  min-height: 0;
+  padding: 10px 12px;
+  gap: 8px;
+  border-top: 0;
+  border-radius: var(--c-radius-sm, 10px);
+  background: color-mix(in srgb, var(--c-text) 4%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 42%, transparent);
+  overflow: hidden;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec-agenda .desk-block-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec-habit .desk-block-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec .desk-form-row {
+  flex: 0 0 auto;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec-agenda {
+  flex: 1.15 1 0;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-day-diary {
+  flex: 1 1 0;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec-habit {
+  flex: 0 0 auto;
+  max-height: 36%;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-sec-head {
+  min-height: 28px;
+  align-items: center;
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-empty-line {
+  padding: 6px 2px;
+  font-size: var(--desk-fs-caption);
+  color: var(--desk-text-3);
+}
+:is([data-card="calendar"][data-view="detail"]) .cal-diary-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
   min-height: 0;
 }
 :is([data-card="calendar"][data-view="detail"]) .cal-new-field {
   flex: 1 1 auto;
   min-width: 0;
 }
-/* 窄窗：先收起黄历，工具栏宁可换行也不截成省略号 */@container (max-width: 720px) {:is([data-card="calendar"][data-view="detail"]) .cal-side {
-    display: none;
-  }
-:is([data-card="calendar"][data-view="detail"]) .cal-toolbar {
-    flex-wrap: wrap;
-    row-gap: var(--desk-sp-1);
-  }
-}
-/* 再窄：月历与日程上下叠放，日程最多占四成高度 */@container (max-width: 460px) {:is([data-card="calendar"][data-view="detail"]) .cal-body {
-    flex-direction: column;
-  }
-:is([data-card="calendar"][data-view="detail"]) .cal-main {
-    min-height: 0;
-  }
-:is([data-card="calendar"][data-view="detail"]) .cal-agenda {
-    flex: 0 0 auto;
-    width: auto;
-    max-height: 45%;
-  }
-}
-/* 日记摘要：贴着右栏底部，三行封顶，跟日程同一条视觉线 *//* 右栏：日程与日记上下一半，各自内部滚动 */:is([data-card="calendar"][data-view="detail"]) .cal-agenda > .desk-block {
-  flex: 1 1 0;
-  min-height: 0;
-}
-/* 日记正文：思源渲染，占满下半块 */:is([data-card="calendar"][data-view="detail"]) .cal-diary-body {
+/* 日记正文：思源渲染，占满日记区块 */
+:is([data-card="calendar"][data-view="detail"]) .cal-diary-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
   font-size: var(--desk-fs-caption);
+}
+/* 窄窗：先收起黄历，工具栏宁可换行也不截成省略号 */
+@container (max-width: 720px) {
+  :is([data-card="calendar"][data-view="detail"]) .cal-side {
+    display: none;
+  }
+  :is([data-card="calendar"][data-view="detail"]) .cal-toolbar {
+    flex-wrap: wrap;
+    row-gap: var(--desk-sp-1);
+  }
+}
+/* 再窄：月历与日程上下叠放，日程最多占四成高度 */
+@container (max-width: 460px) {
+  :is([data-card="calendar"][data-view="detail"]) .cal-body {
+    flex-direction: column;
+  }
+  :is([data-card="calendar"][data-view="detail"]) .cal-main {
+    min-height: 0;
+  }
+  :is([data-card="calendar"][data-view="detail"]) .cal-agenda {
+    flex: 0 0 auto;
+    width: auto;
+    max-height: 45%;
+  }
 }

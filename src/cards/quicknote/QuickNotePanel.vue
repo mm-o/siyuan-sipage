@@ -58,6 +58,7 @@
         ref="pane"
         :key="`${docId}-${renderKey}`"
         :id="docId"
+        plain
         editable
         full
         :empty-text="t('card.quicknote.previewEmpty')"

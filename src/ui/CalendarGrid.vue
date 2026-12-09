@@ -8,7 +8,7 @@
     </header>
 
     <ul class="mc-week">
-      <li v-for="(w, i) in head" :key="i" :class="{ 'is-end': i >= 5 }">{{ w }}</li>
+      <li v-for="(w, i) in head" :key="i" :class="{ 'is-end': w.isEnd }">{{ w.label }}</li>
     </ul>
 
     <ul class="mc-grid">
@@ -16,7 +16,7 @@
         <button
           class="mc-cell"
           type="button"
-          :class="{ 'is-today': cell.isToday, 'is-selected': cell.isSelected, 'is-other': !cell.inMonth }"
+          :class="{ 'is-today': cell.isToday, 'is-selected': cell.isSelected, 'is-other': !cell.inMonth, 'is-weekend': cell.isWeekend }"
           :aria-label="cell.key"
           :aria-current="cell.isSelected ? 'date' : undefined"
           @click="pick(cell.key)"
@@ -54,13 +54,13 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ "update:month": [string]; pick: [string] }>()
 
 const head = computed(() => {
-  const week = [1, 2, 3, 4, 5, 6, 0].map(weekdayTiny)
-  return props.weekBegin === "mon" ? week : [week[6], ...week.slice(0, 6)]
+  const order = props.weekBegin === "sun" ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0]
+  return order.map((d) => ({ label: weekdayTiny(d), isEnd: d === 0 || d === 6 }))
 })
 
 const parse = (key: string) => {
   const [y, m, d] = key.split("-").map(Number)
-  return y && m && d ? new Date(y, m - 1, d) : new Date()
+  return y && m ? new Date(y, m - 1, d || 1) : new Date()
 }
 const pad = (n: number) => (n < 10 ? `0${n}` : String(n))
 const keyOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -80,7 +80,15 @@ const cells = computed(() => {
   return Array.from({ length: 42 }, (_, i) => {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)
     const key = keyOf(d)
-    return { key, day: d.getDate(), inMonth: d.getMonth() === m, isToday: key === today, isSelected: key === props.selected }
+    const dow = d.getDay()
+    return {
+      key,
+      day: d.getDate(),
+      inMonth: d.getMonth() === m,
+      isToday: key === today,
+      isSelected: key === props.selected,
+      isWeekend: dow === 0 || dow === 6,
+    }
   })
 })
 
@@ -155,6 +163,7 @@ function pick(key: string) {
 }
 
 .mc-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;

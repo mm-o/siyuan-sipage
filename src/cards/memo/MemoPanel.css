@@ -5,6 +5,9 @@
 /* ── 左：分组 ──────────────────────────────────────────── */:is([data-card="memo"][data-view="detail"]) .mm-side {
   flex: 0 0 var(--desk-aside-w);
   width: var(--desk-aside-w);
+  max-width: var(--desk-aside-w);
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--desk-detail-gap);
@@ -80,8 +83,8 @@
   opacity: 0;
   transition: opacity var(--desk-dur-fast) var(--desk-ease);
 }
-:is([data-card="memo"][data-view="detail"]) .mm-item:is(:hover,
-:is([data-card="memo"][data-view="detail"]) .is-active) > .gb,
+:is([data-card="memo"][data-view="detail"]) .mm-item:hover > .gb,
+:is([data-card="memo"][data-view="detail"]) .mm-item.is-active > .gb,
 :is([data-card="memo"][data-view="detail"]) .mm-item > .gb:focus-visible {
   opacity: 1;
 }
@@ -92,6 +95,9 @@
 /* ── 右：编辑 ──────────────────────────────────────────── */:is([data-card="memo"][data-view="detail"]) .mm-detail {
   flex: 0 0 var(--desk-detail-w);
   width: var(--desk-detail-w);
+  max-width: var(--desk-detail-w);
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 0;

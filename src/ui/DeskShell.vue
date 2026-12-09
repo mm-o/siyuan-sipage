@@ -57,6 +57,8 @@
             :card-id="inst.cardId"
             :label="inst.label || ''"
             @rename="startRename(inst)"
+            @resize="(w, h) => resizeCard(inst, w, h)"
+            @arrange="() => { if (!arranging) toggle() }"
             :w="inst.w"
             :h="inst.h"
             @expand="(r) => expand(inst, r)"
@@ -64,7 +66,7 @@
             @refresh="refreshKey++"
           >
             <CardBoundary>
-              <component :is="cardOf(inst.cardId)" :key="refreshKey" :size="label(inst)" :w="inst.w" :h="inst.h" :uid="inst.uid" />
+              <component :is="cardOf(inst.cardId)" :key="refreshKey" :size="label(inst)" :w="inst.w" :h="inst.h" :layout="layoutOf(inst)" :uid="inst.uid" />
             </CardBoundary>
           </CardFrame>
 
@@ -87,15 +89,18 @@
           <span v-if="arranging" class="arrange-caption" aria-hidden="true">{{ itemName(inst) }}<span>{{ inst.w }} × {{ inst.h }}</span></span>
         </div>
 
-        <!-- 卡片标题：浮在卡片下方（不参与布局、不改卡片尺寸） -->
-        <div v-if="a.cardCaptions || renameUid" class="desk-caption-layer" aria-hidden="true">
+        <!-- 卡片标题：浮在卡片下方（不参与布局、不改卡片尺寸；点击可打开详情弹窗） -->
+        <div v-if="a.cardCaptions || renameUid" class="desk-caption-layer">
           <span
             v-for="inst in captionCards"
             :key="inst.uid"
             class="desk-item-caption"
+            :class="{ 'is-clickable': !arranging && renameUid !== inst.uid }"
             :data-uid="inst.uid"
+            :role="!arranging && renameUid !== inst.uid ? 'button' : undefined"
             :style="captionStyle(inst)"
             v-show="a.cardCaptions || renameUid === inst.uid"
+            @click.stop="openFromCaption(inst, $event)"
           >
             <input
               v-if="renameUid === inst.uid"
@@ -179,9 +184,10 @@ import { syncDeskStyle } from "@/ui/style"
 import { Check, LayoutGrid, Maximize2, Minimize2, Move, MoveHorizontal, MoveVertical, Plus, Settings } from "lucide-vue-next"
 import { Menu } from "siyuan"
 import { getCard, type CardSize } from "@/core/registry"
-import { PANEL_CLOCK, PANEL_TOOLS, captions, desk, favoriteWallpaper, flowDesk, removeFromDesk, wallpaper } from "@/core/store"
+import { boundsOf, matchPreset, resolveLayout } from "@/core/sizing"
+import { PANEL_CLOCK, PANEL_TOOLS, captions, desk, favoriteWallpaper, flowDesk, removeFromDesk, setDeskDims, setRuntimeCols, wallpaper } from "@/core/store"
 import { wallpaperBg } from "@/core/image"
-import { useDeskGrid, normalizeSizes } from "./arrange"
+import { useDeskGrid, normalizeSizes, sizingOf } from "./arrange"
 import DeskClock from "./DeskClock.vue"
 import CardFrame from "./CardFrame.vue"
 import { observeSize } from "@/ui/observe"
@@ -224,7 +230,7 @@ function replayEnter() {
     enterRaf = requestAnimationFrame(() => (enterOn.value = true))
   })
 }
-const { arranging, grid, drag, grab, onMove, endMove, toggle, arrangeKey, resizeKey } = useDeskGrid(viewport)
+const { arranging, grid, projected, drag, grab, onMove, endMove, toggle, arrangeKey, resizeKey } = useDeskGrid(viewport)
 
 /* 底部多留一屏：滚到底不会贴住最后一张卡 */
 const canvasStyle = computed(() => ({
@@ -255,9 +261,12 @@ function commitRename() {
   else if (next && next !== inst.label) renameCard(uid, next)
 }
 
-const captionStyle = (c: { x: number; y: number; w: number; h: number }) => {
+const rectOf = (c: { uid: string; x: number; y: number; w: number; h: number }) => projected.value.get(c.uid) ?? c
+
+const captionStyle = (c: { uid: string; x: number; y: number; w: number; h: number }) => {
   const u = grid.value.unit
-  return { left: `${c.x * u}px`, top: `${(c.y + c.h) * u + 2}px`, width: `${c.w * u}px` }
+  const r = rectOf(c)
+  return { left: `${r.x * u}px`, top: `${(r.y + r.h) * u + 2}px`, width: `${r.w * u}px` }
 }
 const cardCount = computed(() => desk.cards.filter((c) => !panel(c)).length)
 /** 卡片下方那行字：卡片自己写的（日期 / 视图名 / 目标…）优先，没写就用卡片名 */
@@ -272,16 +281,20 @@ const arrangeFeedback = ref("")
 let feedbackTimer = 0
 const arrangeHint = computed(() => {
   const active = drag.value && desk.cards[drag.value.index]
-  return active ? `${drag.value?.resize ? t('ui.desk.hintResize') : t('ui.desk.hintMove')} · ${itemName(active)} · ${active.w} × ${active.h}` : arrangeFeedback.value || t("ui.desk.hintIdle")
+  if (!active) return arrangeFeedback.value || t("ui.desk.hintIdle")
+  const preset = matchPreset(sizingOf(active.cardId), active.w, active.h)
+  const tag = preset?.labelKey ? ` · ${t(preset.labelKey)}` : ""
+  return `${drag.value?.resize ? t('ui.desk.hintResize') : t('ui.desk.hintMove')} · ${itemName(active)} · ${active.w} × ${active.h}${tag}`
 })
 const originStyle = computed(() => {
   const d = drag.value
-  return d ? itemStyle({ x: d.bx, y: d.by, w: d.bw, h: d.bh }) : {}
+  const u = grid.value.unit
+  return d ? { left: `${d.bx * u}px`, top: `${d.by * u}px`, width: `${d.bw * u}px`, height: `${d.bh * u}px` } : {}
 })
 
 function tidyDesk() {
   endMove()
-  normalizeSizes()
+  normalizeSizes(grid.value.cols)
   flowDesk(grid.value.cols)
   const message = t("ui.desk.tidyDone", { n: cardCount.value })
   if (arranging.value) {
@@ -291,13 +304,23 @@ function tidyDesk() {
   } else toast(message)
 }
 
-function itemStyle(c: { x: number; y: number; w: number; h: number }) {
+function itemStyle(c: { uid: string; x: number; y: number; w: number; h: number }) {
   const u = grid.value.unit
-  return { left: `${c.x * u}px`, top: `${c.y * u}px`, width: `${c.w * u}px`, height: `${c.h * u}px` }
+  const r = rectOf(c)
+  return { left: `${r.x * u}px`, top: `${r.y * u}px`, width: `${r.w * u}px`, height: `${r.h * u}px` }
 }
 
 const label = (c: { w: number; h: number }) => `${c.w}x${c.h}` as CardSize
 const cardOf = (id: string) => getCard(id)?.component
+const layoutOf = (c: { cardId: string; w: number; h: number }) => resolveLayout(sizingOf(c.cardId), c.w, c.h)
+
+/** 右键尺寸子菜单直接切档 */
+function resizeCard(inst: { uid: string; cardId: string; x: number; w: number; h: number }, w: number, h: number) {
+  const b = boundsOf(sizingOf(inst.cardId))
+  setDeskDims(inst.uid, w, h, b.maxW, b.maxH)
+  const maxX = Math.max(0, grid.value.cols - w)
+  if (inst.x > maxX) inst.x = maxX
+}
 
 /* 详情 / 全屏：每张卡一个独立弹窗。钉住的那个不被顶替，可以同时钉住多个。 */
 interface DetailSheet {
@@ -335,6 +358,13 @@ function expand(inst: { uid: string; cardId: string; w: number; h: number }, ori
   const spare = sheets.value.find((s) => !s.pinned)
   if (spare) Object.assign(spare, { uid: inst.uid, cardId: inst.cardId, origin: origin || null, size: label(inst) })
   else sheets.value.push({ key: ++sheetSeq, uid: inst.uid, cardId: inst.cardId, origin: origin || null, size: label(inst), open: true, pinned: false })
+}
+
+/** 点击卡片下方标题：统一打开该卡片的详情弹窗 */
+function openFromCaption(inst: { uid: string; cardId: string; w: number; h: number }, e: MouseEvent) {
+  if (arranging.value || renameUid.value === inst.uid) return
+  const rect = (e.currentTarget as HTMLElement | null)?.getBoundingClientRect()
+  expand(inst, rect)
 }
 
 function fullFromDetail(s: DetailSheet) {
@@ -425,7 +455,8 @@ function updateVisible() {
   const top = el.scrollTop - margin
   const bottom = el.scrollTop + el.clientHeight + margin
   for (const c of desk.cards) {
-    const shown = c.y * unit < bottom && (c.y + c.h) * unit > top
+    const r = rectOf(c)
+    const shown = r.y * unit < bottom && (r.y + r.h) * unit > top
     if (shown) visibleUids.add(c.uid)
     else visibleUids.delete(c.uid)
   }
@@ -440,13 +471,12 @@ function onScroll() {
 }
 
 /**
- * 这一侧到没到边界？只用于手柄变淡与提示文案（夹取在 arrange.ts 里做）。
+ * 这一侧还能不能继续调尺寸？只要该轴不是固定值（min < max）即可拖拽；
+ * 仅在 presets 卡所有档位该轴相等时变淡。
  */
 function canResize(inst: { cardId: string; w: number; h: number }, edge: string) {
-  const lim = getCard(inst.cardId)?.constrain
-  const span = edge === "n" || edge === "s" ? inst.h : inst.w
-  const outward = edge === "e" || edge === "s"
-  return outward ? span < (lim?.max ?? 16) : span > (lim?.min ?? 1)
+  const b = boundsOf(sizingOf(inst.cardId))
+  return edge === "n" || edge === "s" ? b.minH < b.maxH : b.minW < b.maxW
 }
 
 /** 视口宽度只读一次；之后的尺寸变化全部由 ResizeObserver 事件驱动，不轮询 */
@@ -460,10 +490,8 @@ function measure() {
   if (!enterOn.value) replayEnter()
   if (grid.value.cols !== lastCols) {
     lastCols = grid.value.cols
-    /* 列数变了（开关侧栏、改窗口宽）→ 自动补位：卡片保持尺寸、按行重排 */
-    desk.cols = lastCols
-    normalizeSizes()
-    flowDesk(lastCols)
+    setRuntimeCols(lastCols)
+    /* 视口列数变化只更新运行期列数，绝不写盘、绝不改写用户持久坐标 */
   }
   updateVisible()
 }
@@ -496,12 +524,8 @@ onMounted(() => {
 /* 风格变了先同步给控件层：它决定用我们的 DOM 还是思源的 b3-* 组件 */
 watch(() => appearance.style, (value) => syncDeskStyle(value), { immediate: true })
 
-/* 卡片增删 / 换位置后重算可见性：启动时 desk.cards 是异步灌入的，第一次算完要补一次 */
-watch(
-  () => desk.cards.map((c) => `${c.uid}:${c.y}:${c.h}`).join("|"),
-  () => updateVisible(),
-  { flush: "post" },
-)
+/* 投影位置变化（增删 / 拖放 / 侧栏折行）后同步更新可见性 */
+watch(projected, () => updateVisible(), { flush: "post" })
 
 /* 卡片点了自己的某个入口（分组、某一天）→ 这里替它打开详情 */
 watch(
@@ -558,6 +582,11 @@ onBeforeUnmount(() => {
 
 /* 整理模式的材质、网格与操作控件统一由 styles/index.css 提供。 */
 .item.is-panel { overflow: visible; z-index: 6; }
+.item.is-dragging {
+  z-index: 20;
+  transition: none;
+  will-change: left, top, width, height;
+}
 .item.is-dragging :deep(.frame),
 .item.is-dragging :deep(.frame *) { pointer-events: none; }
 

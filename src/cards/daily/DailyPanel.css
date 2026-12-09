@@ -2,11 +2,15 @@
 :is([data-card="daily"][data-view="detail"]) .dl-side {
   flex: 0 0 var(--desk-aside-w);
   width: var(--desk-aside-w);
+  max-width: var(--desk-aside-w);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--desk-detail-gap);
   padding: var(--desk-detail-pad);
   min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 :is([data-card="daily"][data-view="detail"]) .dl-day {
   display: flex;
@@ -25,14 +29,16 @@
 :is([data-card="daily"][data-view="detail"]) .dl-day-label {
   font-size: var(--desk-fs-body);
 }
-/* 统计行固定高度：没有数据也占位，日历不上下跳 */:is([data-card="daily"][data-view="detail"]) .dl-meta {
+/* 统计行固定高度：没有数据也占位，日历不上下跳 */
+:is([data-card="daily"][data-view="detail"]) .dl-meta {
   min-height: 1.5em;
   font-variant-numeric: tabular-nums;
 }
 :is([data-card="daily"][data-view="detail"]) .dl-cal {
   font-size: var(--desk-fs-sm);
 }
-/* 待办直接挂在日历下面：分隔线常驻，日期一换内容跟着换 */:is([data-card="daily"][data-view="detail"]) .dl-todos {
+/* 待办直接挂在日历下面：分隔线常驻，日期一换内容跟着换 */
+:is([data-card="daily"][data-view="detail"]) .dl-todos {
   padding-top: var(--desk-sp-2);
   border-top: 1px solid var(--desk-stroke);
   font-size: var(--desk-fs-caption);
@@ -45,6 +51,8 @@
   flex: 0 0 auto;
   align-self: flex-start;
 }
-/* 正文栏的外观（内边距 / 字号 / 空态）已收进 ui/DocPane，这里只留本栏的占位规则 */:is([data-card="daily"][data-view="detail"]) .dl-body {
-  flex: 1 1 auto;
+/* 正文栏的外观（内边距 / 字号 / 空态）已收进 ui/DocPane，这里只留本栏的占位规则 */
+:is([data-card="daily"][data-view="detail"]) .dl-body {
+  flex: 1 1 0;
+  min-width: 0;
 }

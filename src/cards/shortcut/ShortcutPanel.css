@@ -1,15 +1,28 @@
 /* 由 ShortcutPanel.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="shortcut"][data-view="detail"]) */
-/* 三栏同构：分类 / 可选 / 已启用共用行、图标块与按钮 */:is([data-card="shortcut"][data-view="detail"]) .sc-col {
+/* 三栏均衡布局：左分类 160px / 中可选（双列网格） / 右已启用 */
+:is([data-card="shortcut"][data-view="detail"]) .sc-col {
   display: flex;
   flex-direction: column;
   gap: var(--desk-sp-2);
   padding: var(--desk-sp-3);
+  min-width: 0;
   min-height: 0;
   overflow: auto;
 }
-:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-left { flex: 0 0 124px; }
-:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-mid { flex: 1 1 auto; }
-:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-right { flex: 0 0 232px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-left {
+  flex: 0 0 160px;
+  width: 160px;
+  max-width: 160px;
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-mid {
+  flex: 1.25 1 0;
+  min-width: 0;
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-right {
+  flex: 1 1 0;
+  min-width: 220px;
+  max-width: 300px;
+}
 :is([data-card="shortcut"][data-view="detail"]) .sc-list {
   list-style: none;
   margin: 0;
@@ -18,20 +31,38 @@
   flex-direction: column;
   gap: var(--desk-sp-0);
 }
+/* 中栏空间宽裕：自动排成双列紧凑网格，避免单列拉出大片空白 */
+:is([data-card="shortcut"][data-view="detail"]) .sc-col.is-mid .sc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--desk-sp-1) var(--desk-sp-2);
+  align-content: start;
+}
 :is([data-card="shortcut"][data-view="detail"]) .sc-row {
   display: flex;
   align-items: center;
   gap: var(--desk-sp-1h);
-  height: 32px;
+  min-width: 0;
+  height: 34px;
   padding: 0 var(--desk-sp-1h);
   border-radius: var(--desk-r-control);
   font-size: var(--desk-fs-sm);
   color: var(--desk-text-2);
 }
-/* 只有可点击的两栏有指针与悬停反馈。 */:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row { cursor: pointer; }
-:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row:hover { background: var(--c-hover); }
-:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-on { background: color-mix(in srgb, var(--desk-accent) 14%, transparent); color: var(--desk-accent); }
-:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-drag { opacity: 0.5; }
+/* 只有可点击的两栏有指针与悬停反馈 */
+:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row {
+  cursor: pointer;
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-col:not(.is-right) .sc-row:hover {
+  background: var(--c-hover);
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-on {
+  background: color-mix(in srgb, var(--desk-accent) 14%, transparent);
+  color: var(--desk-accent);
+}
+:is([data-card="shortcut"][data-view="detail"]) .sc-row.is-drag {
+  opacity: 0.5;
+}
 :is([data-card="shortcut"][data-view="detail"]) .sc-tile {
   display: grid;
   place-items: center;
@@ -40,7 +71,10 @@
   flex: none;
   border-radius: var(--desk-r-sm);
 }
-:is([data-card="shortcut"][data-view="detail"]) .sc-tile svg { width: 14px; height: 14px; }
+:is([data-card="shortcut"][data-view="detail"]) .sc-tile svg {
+  width: 14px;
+  height: 14px;
+}
 :is([data-card="shortcut"][data-view="detail"]) .sc-num {
   font-style: normal;
   font-size: var(--desk-fs-caption);

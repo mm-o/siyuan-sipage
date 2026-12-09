@@ -1,69 +1,95 @@
 <template>
-  <div class="rc" :class="{ 'desk-pane is-solo': detail }" :data-mode="detail ? 'detail' : 'card'">
-    <button
-      v-for="(d, i) in cells"
-      :key="i"
-      class="rc-cell"
-      :class="{ 'is-empty': !d, 'is-hero': d && i === 0 }"
-      type="button"
-      :style="{ '--h': hue(d ? d.id : String(i)), '--r': tilt(d ? d.id : String(i)) + 'deg' }"
-      :title="d ? `${d.title}${d.notebook ? ' · ' + d.notebook : ''}${d.updated ? ' · ' + d.updated : ''}` : t('card.recent.noDoc')"
-      @click="d && openDoc(d.id)"
-    >
-      <template v-if="d">
-        <span class="rc-name">{{ d.title }}</span>
-        <span v-if="detail && d.notebook" class="rc-pill">{{ d.notebook }}</span>
-        <span v-if="detail" class="rc-foot">
-          <span>{{ d.updated }}</span>
-          <span v-if="d.words">{{ t("common.words", { n: fmtWords(d.words) }) }}</span>
-        </span>
-        <span v-else-if="d.words" class="rc-time">{{ t("common.words", { n: fmtWords(d.words) }) }}</span>
-      </template>
-      <span v-else class="rc-dash">—</span>
-    </button>
+  <div class="rc-card" :class="detail ? 'desk-pane is-solo' : 'desk-card-col'" :data-mode="detail ? 'detail' : 'card'">
+    <div v-if="!list.length" class="rc-empty desk-card-body desk-empty is-tight">
+      <Clock :size="20" :stroke-width="1.6" />
+      <span>{{ t("card.recent.noDoc") }}</span>
+    </div>
+
+    <!-- 详情弹窗态：清爽双列现代文档卡片网格 -->
+    <template v-else-if="detail">
+      <header class="rc-detail-head">
+        <b>{{ t("card.recent.title", { n: list.length }) }}</b>
+      </header>
+      <ul class="rc-detail-grid desk-list-reset desk-seq">
+        <li v-for="(d, i) in list" :key="d.id">
+          <button class="rc-tile" :class="{ 'is-latest': i === 0 }" type="button" @click="openDoc(d.id)">
+            <div class="rc-tile-top">
+              <span class="rc-ic"><FileText :size="14" :stroke-width="1.9" /></span>
+              <span class="rc-tile-title desk-ellipsis">{{ d.title }}</span>
+              <ArrowUpRight class="rc-go" :size="13" :stroke-width="1.8" aria-hidden="true" />
+            </div>
+            <div class="rc-tile-meta">
+              <span v-if="d.notebook" class="rc-pill desk-ellipsis">{{ d.notebook }}</span>
+              <span class="rc-meta-right desk-num">
+                <span v-if="d.words">{{ t("common.words", { n: fmtWords(d.words) }) }}</span>
+                <span>{{ d.updated }}</span>
+              </span>
+            </div>
+          </button>
+        </li>
+      </ul>
+    </template>
+
+    <!-- 桌面卡片态：首篇聚焦卡 + 清爽时间线列表 -->
+    <template v-else>
+      <button v-if="hero" class="rc-hero" type="button" :title="hero.title" @click.stop="openDoc(hero.id)">
+        <div class="rc-hero-top">
+          <span class="rc-hero-dot" aria-hidden="true" />
+          <span class="rc-hero-title desk-ellipsis">{{ hero.title }}</span>
+          <ArrowUpRight class="rc-go" :size="13" :stroke-width="1.8" aria-hidden="true" />
+        </div>
+        <div class="rc-hero-meta">
+          <span v-if="hero.notebook" class="rc-pill desk-ellipsis">{{ hero.notebook }}</span>
+          <span class="rc-meta-right desk-num">
+            <span v-if="hero.words">{{ t("common.words", { n: fmtWords(hero.words) }) }}</span>
+            <span>{{ hero.updated }}</span>
+          </span>
+        </div>
+      </button>
+
+      <ul v-if="rest.length" class="rc-list desk-list-reset desk-seq">
+        <li v-for="d in rest" :key="d.id">
+          <button class="rc-row" type="button" :title="d.title" @click.stop="openDoc(d.id)">
+            <FileText class="rc-row-ic" :size="13" :stroke-width="1.8" aria-hidden="true" />
+            <span class="rc-row-title desk-ellipsis">{{ d.title }}</span>
+            <span class="rc-row-time desk-num">{{ d.shortTime }}</span>
+          </button>
+        </li>
+      </ul>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 /**
- * 最近文档 —— Bento 便当格：卡片 6 格、弹窗 13 格，格子按字数档位排大小。
- * 卡片与弹窗共用这一个组件（`mode="detail"` 时多带笔记本 / 时间 / 字数）。
+ * 最近文档 —— 极简文档时间线
+ * 真正按最近更新时间倒序排列：卡片态「首篇聚焦 + 清爽文档流」，弹窗态「现代双列文档卡片网格」。
+ * 纯令牌驱动，彻底告别高饱和彩虹色块，原生适配三套材质与浅/深色主题。
  */
 import { computed, onMounted, ref } from "vue"
+import { ArrowUpRight, Clock, FileText } from "lucide-vue-next"
 import { openDoc } from "@/core/quickdocs"
 import { BODY_TYPES, post, sql } from "@/core/util"
 import { t } from "@/core/i18n"
 
-const props = defineProps<{ size?: string; w?: number; h?: number; mode?: string }>()
+const props = defineProps<{ size?: string; w?: number; h?: number; layout?: string; mode?: string }>()
 
 interface Row {
   id: string
   title: string
   notebook?: string
   updated?: string
+  shortTime?: string
   words?: number
 }
 
 const detail = computed(() => props.mode === "detail")
 const list = ref<Row[]>([])
-const cells = computed(() => Array.from({ length: detail.value ? 13 : 6 }, (_, i) => list.value[i]))
+const hero = computed(() => list.value[0] ?? null)
+const rest = computed(() => list.value.slice(1))
 
-/** 按文档 id 取稳定色相：同一篇永远是同一个颜色 */
-const hue = (seed: string) => {
-  let h = 0
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360 // css-literal-ok
-  return h
-}
-/** 同一个 hash 再给一个 ±0.6° 的倾角，格与格错开但不跳 */
-const tilt = (seed: string) => ((hue(seed) % 5) - 2) * 0.28
-
-/** 字数档位：短篇 / 中篇 / 长篇 / 巨幅 —— 跨档才换尺寸，同档内不互相压 */
-const TIERS = [200, 2000, 20000]
-const tierOf = (words = 0) => (words >= TIERS[2] ? 3 : words >= TIERS[1] ? 2 : words >= TIERS[0] ? 1 : 0)
-/** 过千用「千/万」：几万字不会把格子撑爆 */
 const fmtWords = (n = 0) => (n >= 10000 ? `${(n / 10000).toFixed(1)}万` : n >= 1000 ? `${(n / 1000).toFixed(1)}千` : String(n))
 
-/* 笔记本名：官方接口，模块级缓存，整页只请求一次 */
 let notebookPromise: Promise<Map<string, string>> | null = null
 function notebookNames() {
   notebookPromise ||= post<{ notebooks?: { id: string; name: string }[] }>("/api/notebook/lsNotebooks")
@@ -74,8 +100,7 @@ function notebookNames() {
 
 async function load() {
   try {
-    const want = detail.value ? 13 : 6
-    /* 一次查完：标题 + 笔记本 + 更新时间 + 字数（字数按思源口径只数正文块） */
+    const want = detail.value ? 16 : 8
     const rows = await sql(
       `select b.id as id, b.content as title, b.box as box, b.updated as updated,
               coalesce(sum(x.length), 0) as words
@@ -83,19 +108,22 @@ async function load() {
         where b.type = 'd'
         group by b.id
         order by b.updated desc
-        limit ${want + 8}`,
+        limit ${want}`,
     ).catch(() => [])
     const names = await notebookNames()
-    const fmt = (v: string) => (v.length >= 12 ? `${v.slice(4, 6)}-${v.slice(6, 8)} ${v.slice(8, 10)}:${v.slice(10, 12)}` : v)
-    list.value = rows.slice(0, want).map((r) => ({
-      id: String(r.id),
-      title: String(r.title || t("core.doc.untitled")),
-      notebook: names.get(String(r.box || "")) || "",
-      updated: fmt(String(r.updated || "")),
-      words: Number(r.words) || 0,
-    }))
-    /* 先按档位、再按字数：巨幅 → 长篇 → 中篇 → 短篇 */
-    list.value.sort((a, b) => tierOf(b.words) - tierOf(a.words) || (b.words || 0) - (a.words || 0))
+    const fmtFull = (v: string) => (v.length >= 12 ? `${v.slice(4, 6)}-${v.slice(6, 8)} ${v.slice(8, 10)}:${v.slice(10, 12)}` : v)
+    const fmtShort = (v: string) => (v.length >= 12 ? `${v.slice(4, 6)}/${v.slice(6, 8)}` : v)
+    list.value = rows.map((r) => {
+      const u = String(r.updated || "")
+      return {
+        id: String(r.id),
+        title: String(r.title || t("core.doc.untitled")),
+        notebook: names.get(String(r.box || "")) || "",
+        updated: fmtFull(u),
+        shortTime: fmtShort(u),
+        words: Number(r.words) || 0,
+      }
+    })
   } catch {
     list.value = []
   }
@@ -108,151 +136,230 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.rc {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  padding: 6px;
-  min-height: 0;
-}
-.rc[data-mode="card"] {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-}
-/* 大小交织：3×2 主角 + 两张 3×1 + 三张 2×1 */
-.rc[data-mode="card"] .rc-cell:nth-child(1) {
-  grid-column: span 3;
-  grid-row: span 2;
-}
-.rc[data-mode="card"] .rc-cell:nth-child(2),
-.rc[data-mode="card"] .rc-cell:nth-child(3) {
-  grid-column: span 3;
-}
-.rc[data-mode="card"] .rc-cell:nth-child(n + 4) {
-  grid-column: span 2;
-}
-
-/* 弹窗：更疏，3×2 主角 + 2/3 交替 */
-.rc[data-mode="detail"] {
-  gap: var(--desk-detail-gap, 8px);
-  padding: var(--desk-detail-pad, 20px);
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  overflow: hidden;
-}
-.rc[data-mode="detail"] .rc-cell:nth-child(1) {
-  grid-column: span 3;
-  grid-row: span 2;
-}
-.rc[data-mode="detail"] .rc-cell:nth-child(2),
-.rc[data-mode="detail"] .rc-cell:nth-child(4),
-.rc[data-mode="detail"] .rc-cell:nth-child(n + 6) {
-  grid-column: span 2;
-}
-.rc[data-mode="detail"] .rc-cell:nth-child(3),
-.rc[data-mode="detail"] .rc-cell:nth-child(5) {
-  grid-column: span 3;
-}
-
-.rc-cell {
+.rc-card[data-mode="detail"] {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  padding: 7px 8px;
-  min-width: 0;
+  gap: var(--desk-detail-gap, 12px);
+  width: 100%;
+  height: 100%;
   min-height: 0;
+  padding: var(--desk-detail-pad, 20px);
+}
+
+.rc-empty {
+  gap: 6px;
+  color: var(--c-text-3);
+}
+
+/* ── 卡片态：首篇聚焦卡 ── */
+.rc-hero {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--c-radius-sm, 10px);
+  background: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 24%, transparent);
   color: var(--c-text);
-  background: linear-gradient(155deg, hsl(var(--h) 86% 94%), hsl(var(--h) 76% 86%)); /* css-literal-ok */
-  box-shadow: inset 0 0 0 1px hsl(var(--h) 70% 74% / 0.55); /* css-literal-ok */
-  transform: rotate(var(--r, 0deg));
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  overflow: hidden;
-  transition:
-    transform 0.18s ease,
-    filter 0.18s ease,
-    box-shadow 0.18s ease;
-}
-.rc-cell:hover {
-  transform: rotate(var(--r, 0deg)) translateY(-2px) scale(1.02);
-  filter: brightness(1.04) saturate(1.12);
-  box-shadow:
-    inset 0 0 0 1px hsl(var(--h) 72% 52%), /* css-literal-ok */
-    var(--c-shadow);
-}
-.rc-cell:active {
-  transform: rotate(var(--r, 0deg)) scale(0.985);
-}
-.rc-cell.is-hero {
-  background: linear-gradient(155deg, hsl(var(--h) 88% 90%), hsl(var(--h) 74% 78%)); /* css-literal-ok */
-}
-.rc-cell.is-empty {
-  align-items: center;
-  justify-content: center;
-  color: var(--c-text-3);
-  background: color-mix(in srgb, var(--c-surface-solid) 34%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 40%, transparent);
-  cursor: default;
+  transition: background var(--desk-dur-fast) var(--desk-ease), box-shadow var(--desk-dur-fast) var(--desk-ease);
 }
 
-.rc-name {
-  max-height: 100%;
-  font-size: 10px;
-  line-height: 1.32;
-  font-weight: 700;
-  overflow: hidden;
-  word-break: break-word;
+.rc-hero:hover {
+  background: color-mix(in srgb, var(--c-accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 40%, transparent);
 }
-.rc-cell.is-hero .rc-name {
-  font-size: 12px;
-}
-.rc-time,
-.rc-foot {
-  margin-top: auto;
-  font-size: 7.5px;
-  color: hsl(var(--h) 32% 40%); /* css-literal-ok */
-  font-variant-numeric: tabular-nums;
-}
-.rc-foot {
+
+.rc-hero-top {
   display: flex;
-  gap: 8px;
-  width: 100%;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
+
+.rc-hero-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+
+.rc-hero-title {
+  flex: 1 1 auto;
+  font-size: var(--desk-fs-body, 13px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.rc-hero-meta,
+.rc-tile-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--desk-fs-caption, 11px);
+  color: var(--c-text-3);
+}
+
 .rc-pill {
-  max-width: 100%;
-  padding: 0 5px;
+  flex: 0 1 auto;
+  padding: 1px 6px;
   border-radius: 999px;
-  background: hsl(var(--h) 80% 96% / 0.9); /* css-literal-ok */
-  color: hsl(var(--h) 55% 32%); /* css-literal-ok */
-  font-size: 7.5px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
+  color: var(--c-text-2);
+  font-size: 10px;
+}
+
+.rc-meta-right {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   white-space: nowrap;
 }
-.rc-dash {
-  opacity: 0.5;
+
+/* ── 卡片态：后续清爽文档流 ── */
+.rc-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rc-list::-webkit-scrollbar { display: none; }
+
+.rc-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: max(28px, var(--c-item-h));
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--c-radius-sm, 8px);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--desk-dur-fast) var(--desk-ease);
 }
 
-/* 弹窗里字更大、块更厚 */
-.rc[data-mode="detail"] .rc-cell {
-  gap: 5px;
-  padding: 10px 12px;
-  border-radius: 12px;
+.rc-row:hover {
+  background: color-mix(in srgb, var(--c-text) 7%, transparent);
 }
-.rc[data-mode="detail"] .rc-name {
-  font-size: 12px;
-  line-height: 1.35;
+
+.rc-row-ic {
+  flex: none;
+  color: var(--c-text-3);
 }
-.rc[data-mode="detail"] .rc-cell.is-hero .rc-name {
-  font-size: 17px;
+
+.rc-row:hover .rc-row-ic {
+  color: var(--c-accent);
 }
-.rc[data-mode="detail"] .rc-time,
-.rc[data-mode="detail"] .rc-foot,
-.rc[data-mode="detail"] .rc-pill {
-  font-size: 10px;
+
+.rc-row-title {
+  flex: 1 1 auto;
+  font-size: var(--desk-fs-sm, 12px);
+}
+
+.rc-row-time {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--c-text-3);
+}
+
+/* ── 详情弹窗态：现代双列文档卡片网格 ── */
+.rc-detail-head b {
+  font-size: 14px;
+  color: var(--c-text);
+}
+
+.rc-detail-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rc-detail-grid::-webkit-scrollbar { display: none; }
+
+.rc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: var(--c-radius-sm, 12px);
+  background: color-mix(in srgb, var(--c-text) 4.5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-border) 45%, transparent);
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--desk-dur-fast) var(--desk-ease), box-shadow var(--desk-dur-fast) var(--desk-ease), transform var(--desk-dur-fast) var(--desk-ease);
+}
+
+.rc-tile.is-latest {
+  background: color-mix(in srgb, var(--c-accent) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 28%, transparent);
+}
+
+.rc-tile:hover {
+  background: color-mix(in srgb, var(--c-accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-accent) 42%, transparent);
+  transform: translateY(-1px);
+}
+
+.rc-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rc-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--c-accent) 13%, transparent);
+  color: var(--c-accent);
+}
+
+.rc-tile-title {
+  flex: 1 1 auto;
+  font-size: var(--desk-fs-body, 13.5px);
+  font-weight: 600;
+}
+
+.rc-go {
+  flex: none;
+  color: var(--c-text-3);
+  opacity: 0;
+  transform: translateX(-2px);
+  transition: opacity var(--desk-dur-fast) var(--desk-ease), transform var(--desk-dur-fast) var(--desk-ease);
+}
+
+.rc-hero:hover .rc-go,
+.rc-tile:hover .rc-go {
+  opacity: 0.9;
+  color: var(--c-accent);
+  transform: translateX(0);
 }
 </style>

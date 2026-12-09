@@ -1,45 +1,12 @@
-/* 由 EnglishCard.vue 的 <style scoped> 外置（阶段 4）；作用域 :is([data-card="english"][data-view="card"]) */
-/* 结构来自 styles/index.css 的 .desk-photo-*；这里只管字体家族与行数 */:is([data-card="english"][data-view="card"]) .line {
+/* 每日英语卡样式：结构与字号档位复用 .desk-photo-*，这里只保留衬线体与右下朗读键 */
+:is([data-card="english"][data-view="card"]) .en-line {
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1.45;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  overflow: hidden;
 }
-:is([data-card="english"][data-view="card"]) .note {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-}
-/* 卡片上的朗读键：右下角悬浮 */:is([data-card="english"][data-view="card"]) .play {
+
+:is([data-card="english"][data-view="card"]) .en-play {
   position: absolute;
   right: 8px;
   bottom: 8px;
-  /* 正文层是 z-index: 1，朗读键必须更高，否则点不到、会冒泡成打开详情 */
   z-index: 2;
-}
-/* 1×1 / 2×1 空间不够：不显示朗读键（详情里仍可朗读） */:is([data-card="english"][data-view="card"]) .is-mini .play,
-:is([data-card="english"][data-view="card"]) .is-wide:not(.is-big) .play {
-  display: none;
-}
-/* 1×1：只留句子 */:is([data-card="english"][data-view="card"]) .is-mini .note {
-  display: none;
-}
-:is([data-card="english"][data-view="card"]) .is-mini .line {
-  font-size: var(--desk-fs-card-text);
-  -webkit-line-clamp: 3;
-}
-/* 2×1：句子两行 + 释义一行 */:is([data-card="english"][data-view="card"]) .is-wide:not(.is-big) .line {
-  -webkit-line-clamp: 2;
-}
-:is([data-card="english"][data-view="card"]) .is-wide:not(.is-big) .note {
-  -webkit-line-clamp: 1;
-}
-/* 宽卡：（正文字号由 styles/index.css 的 .is-wide.is-big .desk-photo-text 统一给） */:is([data-card="english"][data-view="card"]) .is-wide.is-big .line {
-  -webkit-line-clamp: 3;
-}
-:is([data-card="english"][data-view="card"]) .is-wide.is-big .note {
-  font-size: var(--desk-fs-card-meta);
 }

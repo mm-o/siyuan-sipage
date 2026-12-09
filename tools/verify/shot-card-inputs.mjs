@@ -51,7 +51,7 @@ try {
   assert.equal(await sheets(), 0, '点卡片里的按钮不应打开详情')
 
   /* 5) 点卡片空白处仍然打开详情 */
-  await page.click('.mm-card .mm-body', { position: { x: 5, y: 5 } })
+  await page.click('.mm-card', { position: { x: 5, y: 5 } })
   await page.waitForSelector('.desk-expanded', { timeout: 5000 })
   checks.push('点卡片正文 → 详情已打开')
   await page.keyboard.press('Escape')

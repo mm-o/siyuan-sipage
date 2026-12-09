@@ -1,5 +1,5 @@
 <template>
-  <aside class="wx-places desk-pane is-right" :class="{ 'is-open': open }" :style="{ backgroundImage: sky }">
+  <aside class="wx-places desk-pane is-right on-photo" :class="{ 'is-open': open }" :style="{ backgroundImage: sky }">
         <h2 class="wx-places-title">{{ t("card.weather.places.title") }}</h2>
 
         <GlassField v-model="keyword" class="wx-search" :label="t('card.weather.places.search')" tone="photo" :placeholder="t('card.weather.places.placeholder')" @input="onInput" />

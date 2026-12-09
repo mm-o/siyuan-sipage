@@ -1,29 +1,4 @@
-/* 卡片 / 详情 / 输入条共用（阶段 4 统一命名） */
-/* ── 卡片 ───────────────────────────────────────────── */:is([data-card="quicknote"]) .qn-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--desk-sp-1h);
-  height: 100%;
-  padding: var(--desk-sp-2h);
-  min-height: 0;
-}
-:is([data-card="quicknote"]) .qn-head {
-  display: flex;
-  align-items: center;
-  gap: var(--desk-sp-1h);
-  min-width: 0;
-  font-size: var(--desk-fs-caption);
-  color: var(--desk-text-3);
-}
-:is([data-card="quicknote"]) .qn-target {
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--desk-text-2);
-}
-:is([data-card="quicknote"]) .qn-count {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
+/* 卡片 / 详情 / 输入条共用（根容器复用 .desk-card-col） */
 /* 输入条（卡片与详情共用） */:is([data-card="quicknote"]) .qn-compose {
   position: relative;
   z-index: 2;
@@ -99,9 +74,7 @@
   min-height: 0;
   overflow: auto;
 }
-:is([data-card="quicknote"]) .qnp-col.is-left {
-  flex: 0 0 264px;
-}
+:is([data-card="quicknote"]) .qnp-col.is-left { flex: 0 0 264px; }
 :is([data-card="quicknote"]) .qnp-col.is-right {
   flex: 1 1 auto;
 }
@@ -177,7 +150,7 @@
 /* 右栏：输入条 + 文档本体 */:is([data-card="quicknote"]) .qnp-doc {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
