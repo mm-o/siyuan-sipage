@@ -1635,6 +1635,38 @@ html.dark,
 }
 .desk-num { font-variant-numeric: tabular-nums; }
 .desk-list-reset { margin: 0; padding: 0; list-style: none; }
+/* 小尺寸单文档徽章磁贴（2×2 / 4×2 快捷文档与最近文档共用）：纯色质感底 + 居中粗体白字 */
+.desk-doc-pill {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px;
+  border: 0;
+  background: var(--pill-bg, var(--c-accent));
+  color: #fff;
+  font: inherit;
+  font-size: clamp(12px, 22cqmin, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+  cursor: pointer;
+  transition: filter var(--desk-dur-fast) var(--desk-ease);
+}
+.desk-doc-pill:hover { filter: brightness(1.07); }
+.desk-doc-pill[data-tone="0"] { --pill-bg: color-mix(in srgb, var(--c-accent) 88%, #000); }
+.desk-doc-pill[data-tone="1"] { --pill-bg: var(--fc-tone-4, #d97706); }
+.desk-doc-pill[data-tone="2"] { --pill-bg: var(--fc-tone-2, #2563eb); }
+.desk-doc-pill[data-tone="3"] { --pill-bg: var(--fc-tone-3, #059669); }
+.desk-doc-pill[data-tone="4"] { --pill-bg: var(--fc-tone-5, #7c3aed); }
+.desk-doc-pill > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  word-break: break-all;
+}
 .desk-card-count {
   flex: none;
   font-size: var(--desk-fs-caption);
@@ -1906,16 +1938,16 @@ html.dark,
 :is(.desk-root, .desk-sheet-mask, .desk-embed-card) :is(.cd-scroll, .mm-scroll, .wx-hits, .sc-col)::-webkit-scrollbar { width: 0; height: 0; }
 
 /* 可选择行：导航、卡片库、来源、分类、地点、文档和备忘共用一个悬停与选中反馈。 */
-:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row, .rc-cell) { color: var(--desk-text); border: 0; background: transparent; border-radius: var(--desk-r-control); transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease), color var(--desk-dur-fast) var(--desk-ease); }
+:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row) { color: var(--desk-text); border: 0; background: transparent; border-radius: var(--desk-r-control); transition: background var(--desk-dur-fast) var(--desk-ease), border-color var(--desk-dur-fast) var(--desk-ease), color var(--desk-dur-fast) var(--desk-ease); }
 /* 带描边的选项只在需要边界时出现边线，底色仍由上面统一。 */
-:is(.desk-sheet-mask, .desk-root) :is(.source, .cd-chip, .cd-cat-chip, .rc-cell) { border: 1px solid var(--c-field-rim); }
-:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row, .rc-cell):not(.is-empty):not(:disabled):hover { background: var(--c-hover); }
-:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.desk-set-nav-item, .lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row, .rc-cell):focus-visible { outline: var(--desk-ring); outline-offset: 2px; }
+:is(.desk-sheet-mask, .desk-root) :is(.source, .cd-chip, .cd-cat-chip) { border: 1px solid var(--c-field-rim); }
+:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row):not(.is-empty):not(:disabled):hover { background: var(--c-hover); }
+:is(.desk-sheet-mask, .desk-root, .desk-embed-card) :is(.desk-set-nav-item, .lib-row, .source, .cd-nav-btn, .cd-chip, .cd-cat-chip, .wx-hit, .qp-item, .mm-row):focus-visible { outline: var(--desk-ring); outline-offset: 2px; }
 /* 天气抽屉在天空底上，行反馈改用亮色。 */
 .desk-sheet-mask :is(.wx-hit, .wx-loc) { color: #fff; }
 .desk-sheet-mask :is(.wx-hit, .wx-loc-pick):hover { background: rgb(255 255 255 / 14%); }
 /* 空槽保持虚线语义，不参与悬停高亮。 */
-:is(.desk-root, .desk-sheet-mask) :is(.rc-cell, .qp-item).is-empty { background: transparent; border-style: dashed; }
+:is(.desk-root, .desk-sheet-mask) .qp-item.is-empty { background: transparent; border-style: dashed; }
 
 /* 日记详情跑的是真编辑器：栏不再裁切，斜杠 / 引用提示菜单才能出栏 */
 .desk-expanded.desk-pane:has(.dl-panel) {

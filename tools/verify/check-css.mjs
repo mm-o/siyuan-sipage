@@ -19,7 +19,7 @@ const CSS = path.resolve(process.cwd(), 'src/styles/index.css')
 const LEGACY = new Set([
   'cd-cat-chip', 'cd-chip', 'cd-nav-btn', 'chip', 'chips', 'db-block',
   'frame', 'gb', 'gb-text', 'gs-arrow', 'gs-knob', 'gs-trigger', 'gs-value', 'gs-wrap',
-  'lib-row', 'mm-row', 'mm-scroll', 'qp-item', 'rc-cell', 'sc-col', 'seg', 'seg-item',
+  'lib-row', 'mm-row', 'mm-scroll', 'qp-item', 'sc-col', 'seg', 'seg-item',
   'source', 'tools', 'wx-hit', 'wx-hits', 'wx-loc', 'wx-loc-pick',
 ])
 

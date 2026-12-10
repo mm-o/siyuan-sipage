@@ -1,13 +1,24 @@
 <template>
-  <div class="qp-card desk-card-col" :data-layout="activeLayout">
+  <div class="qp-card" :class="isSingle ? 'desk-card-bleed' : 'desk-card-col'">
     <div v-if="!docs.length" class="qp-empty desk-card-body desk-empty is-tight" data-state="empty">
       <Bookmark :size="20" :stroke-width="1.6" />
       <span>{{ t("card.quickopen.emptyAdded") }}</span>
     </div>
 
-    <ul v-else class="qp-grid desk-list-reset desk-seq" :class="{ 'is-two': twoCols }">
+    <!-- 仅 1 篇文档：整卡作为纯色大字徽章，点击直达 -->
+    <button
+      v-else-if="isSingle"
+      class="desk-doc-pill"
+      :data-tone="tone"
+      type="button"
+      :title="docs[0].title"
+      @click.stop="openDocRow($event, docs[0])"
+    ><span>{{ docs[0].title }}</span></button>
+
+    <!-- 多篇文档：算上间距每 2 格高精确排 1 篇，绝不显示半行；窄卡去图标支持 2 行换行 -->
+    <ul v-else class="qp-grid desk-list-reset desk-seq" :class="{ 'is-two': twoCols, 'is-narrow': isNarrow }" :style="{ '--rows': rows }">
       <li v-for="(doc, i) in docs" :key="doc.id">
-        <button class="qp-row" type="button" :title="doc.title" @click="openDocRow($event, doc)">
+        <button class="qp-row" type="button" :title="doc.title" @click.stop="openDocRow($event, doc)">
           <span class="qp-badge" :data-tone="i % 5">
             <FileText :size="13" :stroke-width="1.9" />
           </span>
@@ -25,19 +36,22 @@
  * 纯令牌驱动（自适应液态玻璃 / 思源原生 / Material 3 及浅深色）：
  * 常规/竖卡为清爽单列书签行，宽卡/大卡自动切换为双列文档磁贴。
  */
-import { computed } from "vue"
+import { computed, watchEffect } from "vue"
 import { ArrowUpRight, Bookmark, FileText } from "lucide-vue-next"
 import { openDocRow, quickOf } from "@/core/quickdocs"
-import { getCard } from "@/core/registry"
-import { resolveLayout } from "@/core/sizing"
+import { setCaption } from "@/core/store"
 import { t } from "@/core/i18n"
 
 const props = defineProps<{ size?: string; w?: number; h?: number; layout?: string; uid?: string }>()
 
 const state = quickOf(props.uid || "quickopen")
-const activeLayout = computed(() => props.layout || resolveLayout(getCard("quickopen")?.sizing, props.w ?? 8, props.h ?? 6))
-const twoCols = computed(() => (props.w ?? 8) >= 12)
 const docs = computed(() => state.docs)
+const isSingle = computed(() => docs.value.length === 1)
+const isNarrow = computed(() => (props.w ?? 8) <= 4)
+const twoCols = computed(() => (props.w ?? 8) >= 12)
+const rows = computed(() => Math.max(1, Math.floor((props.h ?? 6) / 2)))
+const tone = computed(() => Math.abs([...(docs.value[0]?.title || "")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 5, 0)))
+watchEffect(() => setCaption(props.uid || "quickopen", isSingle.value ? docs.value[0].title : ""))
 </script>
 
 <style scoped>
@@ -47,20 +61,40 @@ const docs = computed(() => state.docs)
 }
 
 .qp-grid {
+  --qp-gap: 6px;
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: calc((100% - (var(--rows, 3) - 1) * var(--qp-gap)) / var(--rows, 3));
   align-content: start;
-  gap: 4px;
+  gap: var(--qp-gap);
   overflow-y: auto;
   scrollbar-width: none;
 }
+.qp-grid > li { min-height: 0; }
 .qp-grid::-webkit-scrollbar { display: none; }
 
 .qp-grid.is-two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+}
+
+/* 窄卡多文档：省去图标与右箭头，整行纯文字支持 2 行换行，看得清标题也绝不漏掉任一篇 */
+.qp-grid.is-narrow .qp-badge,
+.qp-grid.is-narrow .qp-go {
+  display: none;
+}
+.qp-grid.is-narrow .qp-row {
+  padding: 4px 7px;
+}
+.qp-grid.is-narrow .qp-title {
+  white-space: normal;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 11.5px;
+  line-height: 1.25;
 }
 
 .qp-row {
@@ -68,8 +102,9 @@ const docs = computed(() => state.docs)
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: max(30px, var(--c-item-h));
-  padding: 5px 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 4px 8px;
   border: 0;
   border-radius: var(--c-radius-sm, 10px);
   background: color-mix(in srgb, var(--c-text) 4.5%, transparent);

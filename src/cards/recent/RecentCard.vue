@@ -1,9 +1,19 @@
 <template>
-  <div class="rc-card" :class="detail ? 'desk-pane is-solo' : 'desk-card-col'" :data-mode="detail ? 'detail' : 'card'">
+  <div class="rc-card" :class="detail ? 'desk-pane is-solo' : isPill ? 'desk-card-bleed' : 'desk-card-col'" :data-mode="detail ? 'detail' : 'card'">
     <div v-if="!list.length" class="rc-empty desk-card-body desk-empty is-tight">
-      <Clock :size="20" :stroke-width="1.6" />
-      <span>{{ t("card.recent.noDoc") }}</span>
+      <Clock :size="isPill ? 18 : 20" :stroke-width="1.6" />
+      <span v-if="!isPill">{{ t("card.recent.noDoc") }}</span>
     </div>
+
+    <!-- 小尺寸（2×2 ~ 4×3）：纯色大字徽章磁贴 -->
+    <button
+      v-else-if="!detail && isPill && hero"
+      class="desk-doc-pill"
+      data-tone="0"
+      type="button"
+      :title="hero.title"
+      @click.stop="openDoc(hero.id)"
+    ><span>{{ hero.title }}</span></button>
 
     <!-- 详情弹窗态：清爽双列现代文档卡片网格 -->
     <template v-else-if="detail">
@@ -84,6 +94,7 @@ interface Row {
 }
 
 const detail = computed(() => props.mode === "detail")
+const isPill = computed(() => !detail.value && (props.w ?? 8) <= 3 && (props.h ?? 6) <= 3)
 const list = ref<Row[]>([])
 const hero = computed(() => list.value[0] ?? null)
 const rest = computed(() => list.value.slice(1))

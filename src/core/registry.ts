@@ -304,7 +304,7 @@ export const CARDS: CardSpec[] = [
     icon: FolderOpen,
     detail: QuickPickPanel,
     detailSize: DETAIL_STD,
-    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
+    sizing: { mode: "grid", unitW: 2, unitH: 2, minW: 2, minH: 2, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
     states: ["empty"],
   }),
   card({
@@ -318,7 +318,7 @@ export const CARDS: CardSpec[] = [
     icon: History,
     detail: RecentDocsCard,
     detailSize: DETAIL_WIDE,
-    sizing: { mode: "free", minW: 4, minH: 4, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
+    sizing: { mode: "free", minW: 2, minH: 2, maxW: 16, maxH: 16, defaultW: 8, defaultH: 6 },
   }),
   card({
     id: "shortcut",
